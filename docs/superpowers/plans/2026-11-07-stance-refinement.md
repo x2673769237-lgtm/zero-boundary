@@ -31,4 +31,4 @@
 ### Task 3: Delivery
 - [x] Review and resolve findings; run complete old/new suites and resource audit.
 - [x] Capture real-main new-size/profile comparison and moving-reload sequence; build/test new EXE/PCK.
-- [ ] Update use/evidence docs, copy local artifact, commit/push/update PR and verify remote SHA.
+- [x] Update use/evidence docs, copy local artifact, commit/push/update PR and verify remote SHA.
