@@ -9,8 +9,11 @@ Windows 单人 2.5D 像素俯视战术射击原型，使用 Godot 标准版与 G
 - **M03 协议基础系统**：主入口仍为 `scenes/main.tscn`；独立协议试验场支持获得、单槽装备和卸载“动能回收”。有效命中积累 3 层，下一次有效命中额外造成 10 点伤害。尚无正式战利品、背包、撤离成长或完整关卡。详见 [M03 交付记录](../reports/m03/DELIVERY.md)。
 - **M04.1 独立工程预览**：`scenes/art_preview.tscn` 展示七种箱体规格、排序与透明遮挡对照。它是程序绘制的工程样板，没有真实战斗运行态，也没有接入正式游戏美术。五类计划 PNG 仍为 `planned`。详见 [实施规格](../docs/M04-ART-IMPLEMENTATION.md)。
 - **主角静止身体设计母版**：已有透明背景设计 PNG，实际为 **1254×1254**；不是 48×48 游戏切片，未完成动画、锚点对齐或正式接入。详见 [母版验收记录](../art/protagonist/v1/验收记录.md)。
+- **主角动画包**：新增44个48×48透明帧、四方向行走及七类动作状态，附可操作的独立动画预览。原战斗玩家尚未替换。启动方法、动作规格和构建见 [动画说明](../docs/PLAYER-ANIMATIONS.md)。
 
-![主角静止身体设计母版，尚非游戏切片](/art/protagonist/v1/player-idle-design-v1.png)
+![主角四方向行走动画预览](/reports/player-animations/walk-preview.gif)
+
+[查看原主角静止设计母版](/art/protagonist/v1/player-idle-design-v1.png)
 
 M03 历史报告记录了 585 项断言通过；M04.1 历史证据见 [该阶段交付报告](../reports/m04.1/DELIVERY.md)。这些数字属于对应日期的历史运行，不能作为本次 clone 或你的设备已经验证通过的证明。
 

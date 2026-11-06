@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "frame_size": [48, 48],
+  "anchor": [24, 36],
+  "directions": ["south", "north", "west", "east"],
+  "atlases": {
+    "walk": "res://art/protagonist/animations/walk.png",
+    "actions": "res://art/protagonist/animations/actions.png",
+    "death": "res://art/protagonist/animations/death.png"
+  },
+  "states": {
+    "idle": {"atlas":"actions","columns":[0],"fps":2.0,"loop":true},
+    "walk": {"atlas":"walk","columns":[0,1,2,3],"fps":8.0,"loop":true},
+    "shoot": {"atlas":"actions","columns":[1,0],"fps":16.0,"loop":false},
+    "reload": {"atlas":"actions","columns":[2,3],"fps":1.4285714286,"loop":false},
+    "hit": {"atlas":"actions","columns":[4],"fps":8.3333333333,"loop":false},
+    "dash": {"atlas":"actions","columns":[5],"fps":7.1428571429,"loop":false},
+    "death": {"atlas":"death","columns":[0,1,2,3],"row":0,"fps":6.0,"loop":false,"shared_direction":true}
+  },
+  "source": {"tool":"built-in image_gen","reference":"res://art/protagonist/v1/player-idle-design-v1.png","prompts":"source/prompts.json","exporter":"res://tools/export-player-animations.ps1"},
+  "notes": "Visual-only preview. No gameplay integration. Idle/hit/dash use key poses; dash trail and hit tint are runtime feedback. Shared south-facing fall rolls onto the side."
+}

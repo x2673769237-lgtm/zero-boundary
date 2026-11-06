@@ -1,0 +1,67 @@
+[
+  {
+    "Suite": "tests-core-integration",
+    "Checks": 49,
+    "Failures": 0
+  },
+  {
+    "Suite": "tests-depth",
+    "Checks": 24,
+    "Failures": 0
+  },
+  {
+    "Suite": "tests-enemy",
+    "Checks": 28,
+    "Failures": 0
+  },
+  {
+    "Suite": "tests-hud",
+    "Checks": 81,
+    "Failures": 0
+  },
+  {
+    "Suite": "tests-m02-ai",
+    "Checks": 30,
+    "Failures": 0
+  },
+  {
+    "Suite": "tests-m02-audio",
+    "Checks": 6,
+    "Failures": 0
+  },
+  {
+    "Suite": "tests-m02-combat",
+    "Checks": 30,
+    "Failures": 0
+  },
+  {
+    "Suite": "tests-m02-hud",
+    "Checks": 65,
+    "Failures": 0
+  },
+  {
+    "Suite": "tests-m02-protection",
+    "Checks": 45,
+    "Failures": 0
+  },
+  {
+    "Suite": "tests-m03-lab",
+    "Checks": 17,
+    "Failures": 0
+  },
+  {
+    "Suite": "tests-m03-protocol",
+    "Checks": 159,
+    "Failures": 0
+  },
+  {
+    "Suite": "tests-m03-resource",
+    "Checks": 1,
+    "Failures": 0
+  },
+  {
+    "Suite": "tests-m03-review",
+    "Checks": 50,
+    "Failures": 0
+  }
+]

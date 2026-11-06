@@ -1,0 +1,26 @@
+[
+  {
+    "Atlas": "walk",
+    "Frames": 16,
+    "DistinctFrames": 16,
+    "WrongSize": 0,
+    "EmptyFrames": 0,
+    "PartialAlphaPixels": 0
+  },
+  {
+    "Atlas": "actions",
+    "Frames": 24,
+    "DistinctFrames": 24,
+    "WrongSize": 0,
+    "EmptyFrames": 0,
+    "PartialAlphaPixels": 0
+  },
+  {
+    "Atlas": "death",
+    "Frames": 4,
+    "DistinctFrames": 4,
+    "WrongSize": 0,
+    "EmptyFrames": 0,
+    "PartialAlphaPixels": 0
+  }
+]
