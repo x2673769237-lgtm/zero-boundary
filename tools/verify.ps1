@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$GodotPath = (Join-Path $PSScriptRoot '..\.tools\godot\editor\Godot_v4.7.2-stable_win64_console.exe'),
     [string]$LogDirectory = 'reports'
 )
@@ -29,6 +29,10 @@ Invoke-Check 'tests-m03-resource' @('--headless','--path',$projectRoot,'--script
 Invoke-Check 'tests-m03-protocol' @('--headless','--path',$projectRoot,'--script','res://tests/test_m03_protocol.gd')
 Invoke-Check 'tests-m03-lab' @('--headless','--path',$projectRoot,'--script','res://tests/test_m03_lab.gd')
 Invoke-Check 'tests-m03-review' @('--headless','--path',$projectRoot,'--script','res://tests/test_m03_review.gd')
+Invoke-Check 'tests-player-animation' @('--headless','--path',$projectRoot,'--script','res://tests/test_player_animation.gd')
+Invoke-Check 'tests-player-visual-protection' @('--headless','--path',$projectRoot,'--script','res://tests/test_player_visual_protection.gd')
+Invoke-Check 'tests-player-animation-integration' @('--headless','--path',$projectRoot,'--script','res://tests/test_player_animation_integration.gd')
+Invoke-Check 'tests-m04-art' @('--headless','--path',$projectRoot,'--script','res://tests/test_m04_art.gd')
 Invoke-Check 'protocol-lab-smoke' @('--headless','--path',$projectRoot,'res://scenes/protocol_lab.tscn','--fixed-fps','60','--quit-after','180')
 Invoke-Check 'protocol-launch-smoke' @('--headless','--path',$projectRoot,'--fixed-fps','60','--quit-after','180','--','--protocol-lab')
 Invoke-Check 'main-smoke' @('--headless','--path',$projectRoot,'--fixed-fps','60','--quit-after','1800')

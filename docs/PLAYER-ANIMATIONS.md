@@ -1,6 +1,6 @@
 # 主角动画包与独立预览
 
-日期：2026-11-06。本轮将原主角设计整理为可以实际播放的透明像素动画包，附独立 Godot 预览；原战斗玩家、武器、碰撞、摄像机及主入口保持原样。
+日期：2026-11-06；接入状态更新：2026-11-07。动画包及独立预览现已通过视觉组件接入正式玩家，按F5运行主游戏即可看到；详见 [正式游戏接入说明](PLAYER-ANIMATIONS-IN-GAME.md)。武器规则、碰撞、摄像机及主入口保持原样。
 
 ## 内容
 
@@ -65,4 +65,4 @@ $GodotPath = 'C:\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe'
 & '.\tools\build-player-animation-preview.ps1' -GodotPath $GodotPath -TemplateDirectory 'C:\Tools\Godot\export_templates\4.7.2.stable' -OutputDirectory 'builds\player-animations'
 ```
 
-实际运行的断言、GPU截图与构建证据见 [本轮交付记录](../reports/player-animations/DELIVERY.md)。本轮是动画素材和预览交付；正式战斗中的受击时机、武器遮挡和状态绑定仍需下一阶段实际接入与验证。
+动画包及独立预览阶段的记录见 [2026-11-06交付记录](../reports/player-animations/DELIVERY.md)；正式游戏的状态绑定、受击时机与武器遮挡已完成接入验证，见 [2026-11-07接入记录](../reports/player-integration/DELIVERY.md)。

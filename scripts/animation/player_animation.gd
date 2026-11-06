@@ -151,6 +151,22 @@ func reset_animation() -> void:
 func get_state() -> String:
 	return _state
 
+## Bind a non-looping pose to an external authoritative clock (e.g. reload).
+func seek_normalized(progress: float) -> void:
+	if not _configured or not is_finite(progress):
+		return
+	var entry: Dictionary = _definitions[_state]
+	_time = clampf(progress, 0.0, 1.0) * float(entry.columns.size()) / float(entry.fps)
+	_sync_frame()
+
+## Cancel transient visuals without unlocking death or changing facing.
+func settle_motion() -> void:
+	if not _configured or _state == "death":
+		return
+	_state = "idle" if _motion.is_zero_approx() else "walk"
+	_time = 0.0
+	_sync_frame()
+
 func get_facing() -> String:
 	return _face
 

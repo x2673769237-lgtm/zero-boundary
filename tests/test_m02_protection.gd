@@ -20,7 +20,12 @@ func _run() -> void:
 	var record: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://reports/m02/protected-baseline.json"))
 	for item: Dictionary in record.files:
 		var path: String = "res://" + String(item.path).replace("\\", "/")
-		check(FileAccess.get_sha256(path).to_upper() == String(item.sha256).to_upper(), "受保护文件字节一致：" + path)
+		var matches_legacy: bool = FileAccess.get_sha256(path).to_upper() == String(item.sha256).to_upper()
+		if not matches_legacy and path == "res://scenes/player.tscn":
+			# 2026-11-07: user-authorized visual child only. Reverse that exact
+			# injection and compare the unchanged historical hash, never re-record it.
+			matches_legacy = preload("res://tests/player_visual_scene_guard.gd").matches_legacy_or_visual_only(FileAccess.get_file_as_string(path), String(item.sha256))
+		check(matches_legacy, "受保护文件保持（仅玩家视觉子节点获准例外）：" + path)
 	if failures > 0:
 		_finish()
 		return
