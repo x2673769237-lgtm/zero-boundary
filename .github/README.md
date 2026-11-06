@@ -2,16 +2,18 @@
 
 Windows 单人 2.5D 像素俯视战术射击原型，使用 Godot 标准版与 GDScript。[本仓库](https://github.com/x2673769237-lgtm/zero-boundary)用于受邀朋友私下协作，主分支为 `main`。
 
-当前协作说明更新于 **2026-11-06**。根目录 `README.md` 保留为 M02 历史说明；当前工程入口、阶段边界和协作方法以本页及 [CONTRIBUTING.md](../CONTRIBUTING.md) 为准。
+当前协作说明更新于 **2026-11-07**。根目录 `README.md` 保留为 M02 历史说明；当前工程入口、阶段边界和协作方法以本页及 [CONTRIBUTING.md](../CONTRIBUTING.md) 为准。
 
 ## 当前内容
 
 - **M03 协议基础系统**：主入口仍为 `scenes/main.tscn`；独立协议试验场支持获得、单槽装备和卸载“动能回收”。有效命中积累 3 层，下一次有效命中额外造成 10 点伤害。尚无正式战利品、背包、撤离成长或完整关卡。详见 [M03 交付记录](../reports/m03/DELIVERY.md)。
 - **M04.1 独立工程预览**：`scenes/art_preview.tscn` 展示七种箱体规格、排序与透明遮挡对照。它是程序绘制的工程样板，没有真实战斗运行态，也没有接入正式游戏美术。五类计划 PNG 仍为 `planned`。详见 [实施规格](../docs/M04-ART-IMPLEMENTATION.md)。
 - **主角静止身体设计母版**：已有透明背景设计 PNG，实际为 **1254×1254**；不是 48×48 游戏切片，未完成动画、锚点对齐或正式接入。详见 [母版验收记录](../art/protagonist/v1/验收记录.md)。
-- **正式玩家动画（2026-11-07）**：44个48×48透明帧已绑定正式游戏的移动、射击、换弹、受击、冲刺与死亡，箱后轮廓跟随当前帧。按F5运行主游戏即可使用；当前改动在PR #1分支。运行和构建见 [正式接入说明](../docs/PLAYER-ANIMATIONS-IN-GAME.md)，原独立预览仍保留。
+- **正式玩家动画与三分类持握（2026-11-07）**：四方向动画、按真实握点连接的手臂与 K-9 手枪已接入正式游戏。按 **1** 使用 AR-08 双手步枪、**2** 使用 K-9 双手手枪、**3** 使用同一把 K-9 单手持握；上身跟瞄准，下身跟移动，箱后轮廓使用实际合成身体。当前位于 `codex/player-animations` 分支和 [PR #1](https://github.com/x2673769237-lgtm/zero-boundary/pull/1)，**尚未合并 main**。详见 [武器与持握说明](../docs/WEAPON-GRIPS.md)、[正式动画说明](../docs/PLAYER-ANIMATIONS-IN-GAME.md) 和 [本轮交付记录](../reports/weapon-grips/DELIVERY.md)。
 
-![主角四方向行走动画预览](/reports/player-animations/walk-preview.gif)
+![正式游戏三种持握对照](../reports/weapon-grips/gpu/grip-comparison.png)
+
+[查看原四方向行走预览](../reports/player-animations/walk-preview.gif)
 
 [查看原主角静止设计母版](/art/protagonist/v1/player-idle-design-v1.png)
 
@@ -25,7 +27,7 @@ M03 历史报告记录了 585 项断言通过；M04.1 历史证据见 [该阶段
 
 ```powershell
 New-Item -ItemType Directory -Path 'C:\Dev' -Force | Out-Null
-git clone 'https://github.com/x2673769237-lgtm/zero-boundary.git' 'C:\Dev\zero-boundary'
+git clone --branch 'codex/player-animations' 'https://github.com/x2673769237-lgtm/zero-boundary.git' 'C:\Dev\zero-boundary'
 if ($LASTEXITCODE -ne 0) { throw '克隆失败，请检查仓库权限与 Git 认证。' }
 Set-Location -LiteralPath 'C:\Dev\zero-boundary'
 git branch --show-current
@@ -44,7 +46,9 @@ if (-not (Test-Path -LiteralPath $GodotPath -PathType Leaf)) { throw '请将 God
 & $GodotPath --editor --path .
 ```
 
-主游戏操作：WASD 移动、鼠标瞄准、左键射击、R 换弹、空格冲刺、Esc 暂停。协议试验与独立美术预览可分别运行：
+本轮 `Weapon` 已加入两枪库存与切换；`Player`、`Game`、`Health` 的原控制继续受保护。
+
+主游戏操作：WASD 移动、鼠标瞄准、左键射击、R 换弹、空格冲刺、Esc 暂停；**1 / 2 / 3** 分别选择 AR-08 双手、K-9 双手、K-9 单手。两把枪分别保存弹药和冷却；2 与 3 共享同一份 K-9 弹药，切姿势不会补弹。换武器取消未完成换弹，切换不同武器有 0.12 秒准备时间。协议试验与独立美术预览可分别运行：
 
 ```powershell
 # 在同一 PowerShell 中，关闭上一次运行窗口后分别执行。
@@ -69,19 +73,19 @@ $LogDirectory = Join-Path 'C:\Dev\zero-boundary\.tools\local-reports' "verify-$R
 & '.\tools\audit-resources.ps1' -LogDirectory $LogDirectory
 ```
 
-`verify.ps1` 执行导入、现有 17 套测试及场景启动检查，包含动画、真实游戏接入与视觉场景保护；遇到引擎错误或警告会失败。请以本次控制台输出和新日志为准；它不等于音效或长时游玩验收。本次没有新增 CI。
+`verify.ps1` 执行导入、现有 19 套测试及场景启动检查，包含动画、真实游戏接入与视觉场景保护；遇到引擎错误或警告会失败。请以本次控制台输出和新日志为准；它不等于音效或长时游玩验收。本次没有新增 CI。
 
 构建还需要 `export_presets.cfg` 指定的本地 **4.7.2** Windows 导出模板。下面第一条命令会下载固定版本编辑器与模板到 `.tools/`；若该位置已有匹配文件，可跳过准备步骤：
 
 ```powershell
 & '.\tools\provision-engine.ps1' -Version '4.7.2'
 $BuildGodotPath = 'C:\Dev\zero-boundary\.tools\godot\editor\Godot_v4.7.2-stable_win64_console.exe'
-$BuildLogDirectory = Join-Path 'C:\Dev\zero-boundary\.tools\local-reports' ('build-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
-& '.\tools\build-windows.ps1' -GodotPath $BuildGodotPath -OutputDirectory 'builds\local\windows' -LogDirectory $BuildLogDirectory
-& '.\builds\local\windows\ZeroBoundary.exe'
+$TemplateDirectory = 'C:\Dev\zero-boundary\.tools\godot\export_templates\4.7.2.stable'
+& '.\tools\build-weapon-grips.ps1' -GodotPath $BuildGodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\weapon-grips-final'
+& '.\builds\weapon-grips-final\ZeroBoundary.exe'
 ```
 
-输出为 `C:\Dev\zero-boundary\builds\local\windows\ZeroBoundary.exe`，内嵌 PCK，构建后可单独运行。`build-m03.ps1` 固定写入 `builds/M03/windows` 和 `reports/m03/export.log`，会覆盖同名本地历史日志，因此日常协作使用上面的通用构建命令。现有构建工具附带的根目录说明仍是历史内容。
+最新本地交付为 `builds/weapon-grips-final/ZeroBoundary.exe`，内嵌 PCK，可单独运行；clone 后须自行构建。`build-weapon-grips.ps1` 可指定编辑器、导出模板和输出目录，并检查内嵌资源。旧 `builds/player-integration-final/`、独立动画预览及 M02/M03 构建保留为历史版本。实际构建记录见 [本轮交付报告](../reports/weapon-grips/DELIVERY.md)。
 
 ## 协作与许可
 

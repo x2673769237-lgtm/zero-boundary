@@ -1,5 +1,13 @@
 extends Resource
 ## 静态配置；运行时弹药与计时不写入此资源。
+@export var weapon_id: String = "ar08"
+@export var display_name: String = "AR-08 / 突击步枪"
+@export_enum("rifle", "pistol", "one_handed") var grip_profile: String = "rifle"
+@export var weapon_texture: Texture2D
+@export var texture_pivot: Vector2 = Vector2(8, 8)
+@export var primary_grip: Vector2 = Vector2(6, 3)
+@export var support_grip: Vector2 = Vector2(12, 0)
+@export var muzzle_offset: Vector2 = Vector2(30, 0)
 @export var magazine_size: int = 30
 @export var starting_reserve: int = 120
 @export var fire_rate: float = 8.0

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_config.gd" id="1_config"]
+[ext_resource type="Texture2D" path="res://art/weapons/k9-pulse-pistol.png" id="2_texture"]
+
+[resource]
+script = ExtResource("1_config")
+weapon_id = "k9"
+display_name = "K-9 / 脉冲手枪"
+grip_profile = "pistol"
+texture_pivot = Vector2(8, 8)
+weapon_texture = ExtResource("2_texture")
+primary_grip = Vector2(3, 3)
+support_grip = Vector2(4, 4)
+muzzle_offset = Vector2(20, 0)
+magazine_size = 12
+starting_reserve = 60
+fire_rate = 4.0
+reload_duration = 1.1
+damage = 18.0
+projectile_speed = 1050.0
+recoil_pixels = 1.0

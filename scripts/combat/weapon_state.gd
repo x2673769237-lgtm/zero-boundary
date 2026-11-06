@@ -46,13 +46,16 @@ func start_reload() -> bool:
 	reload_remaining = reload_total
 	return true
 
+func cancel_reload() -> void:
+	reloading = false
+	reload_remaining = 0.0
+	reload_total = 0.0
+
 func cancel() -> void:
 	if disabled:
 		return
 	disabled = true
-	reloading = false
-	reload_remaining = 0.0
-	reload_total = 0.0
+	cancel_reload()
 	cancelled.emit()
 
 func _interval() -> float:

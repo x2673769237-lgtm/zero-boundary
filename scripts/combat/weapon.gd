@@ -1,6 +1,7 @@
 extends Node2D
 signal shot_fired
 signal attack_started(context: RefCounted)
+signal equipped_changed(id: String, profile: String)
 
 @export var config: Resource = preload("res://scripts/combat/weapon_config.gd").new()
 var state: RefCounted
@@ -11,11 +12,26 @@ var recoil: float = 0.0
 var _fallback_sound: AudioStreamWAV
 var _sound_remaining: float = 0.0
 var protocols: Node
+var _inventory: Dictionary = {}
+var _configs: Dictionary = {}
+var _weapon_id: String = "ar08"
+var _grip_profile: String = "rifle"
+var _switch_remaining: float = 0.0
+var _terminal: bool = false
 
 func _ready() -> void:
 	state = preload("res://scripts/combat/weapon_state.gd").new(config)
 	state.cancelled.connect(_on_cancel)
 	wielder = get_parent() as CharacterBody2D
+	_weapon_id = config.weapon_id
+	_grip_profile = config.grip_profile
+	_inventory[_weapon_id] = state
+	_configs[_weapon_id] = config
+	# Enemy weapons keep their existing single configuration.
+	if is_instance_valid(wielder) and wielder.is_in_group("player"):
+		var pistol: Resource = preload("res://resources/weapons/k9_pulse_pistol.tres")
+		_configs["k9"] = pistol
+		_inventory["k9"] = preload("res://scripts/combat/weapon_state.gd").new(pistol)
 	protocols = preload("res://scripts/protocols/protocol_runtime.gd").new()
 	protocols.name = "Protocols"
 	add_child(protocols)
@@ -36,7 +52,11 @@ func _open_protocol_lab() -> void:
 			push_error("协议试验入口加载失败：%s" % error_string(result))
 
 func tick(delta: float) -> void:
-	state.tick(delta)
+	if not is_finite(delta) or delta <= 0.0 or get_tree().paused:
+		return
+	for stored: RefCounted in _inventory.values():
+		stored.tick(delta)
+	_switch_remaining = maxf(0.0, _switch_remaining - delta)
 	flash = maxf(0.0, flash - delta)
 	recoil = maxf(0.0, recoil - delta * maxf(1.0, config.recoil_recovery))
 	_sound_remaining = maxf(0.0, _sound_remaining - delta)
@@ -50,9 +70,11 @@ func aim_at(target: Vector2) -> void:
 	var heading: Vector2 = target - aim_origin
 	if heading.length_squared() > 1.0:
 		rotation = heading.angle()
+		# The shoulder lift is stored in draw commands in weapon-local coordinates.
+		queue_redraw()
 
 func try_shoot() -> bool:
-	if not is_instance_valid(wielder) or not wielder.is_alive() or not state.try_fire():
+	if _terminal or get_tree().paused or _switch_remaining > 0.00001 or not is_instance_valid(wielder) or not wielder.is_alive() or not state.try_fire():
 		return false
 	var bullet: Node2D = preload("res://scripts/combat/projectile.gd").new()
 	# 从身体中心扫掠，避免枪口越过薄墙后在墙另一侧生成弹丸。
@@ -73,6 +95,12 @@ func try_shoot() -> bool:
 	return true
 
 func _on_cancel() -> void:
+	if _terminal:
+		return
+	_terminal = true
+	# Only the active state owns this callback; cancelling holstered states cannot recurse.
+	for stored: RefCounted in _inventory.values():
+		stored.cancel()
 	protocols.reset()
 	sound.stop()
 	_sound_remaining = 0.0
@@ -80,9 +108,72 @@ func _on_cancel() -> void:
 	recoil = 0.0
 	queue_redraw()
 
+func equip_weapon(id: String, profile: String = "") -> bool:
+	if _terminal or not is_inside_tree() or get_tree().paused or not is_instance_valid(wielder) or not wielder.is_in_group("player") or not wielder.is_alive() or state.disabled:
+		return false
+	if not _configs.has(id):
+		return false
+	var next_config: Resource = _configs[id]
+	var next_profile: String = next_config.grip_profile if profile.is_empty() else profile
+	if (id == "ar08" and next_profile != "rifle") or (id == "k9" and next_profile not in ["pistol", "one_handed"]):
+		return false
+	if id != _weapon_id:
+		state.cancel_reload()
+		state.cancelled.disconnect(_on_cancel)
+		state = _inventory[id]
+		state.cancelled.connect(_on_cancel)
+		config = next_config
+		_weapon_id = id
+		_switch_remaining = 0.12
+		flash = 0.0
+		recoil = 0.0
+	_grip_profile = next_profile
+	equipped_changed.emit(_weapon_id, _grip_profile)
+	queue_redraw()
+	return true
+
+func get_weapon_id() -> String:
+	return _weapon_id
+
+func get_grip_profile() -> String:
+	return _grip_profile
+
+func get_visual_offset() -> Vector2:
+	if _weapon_id != "ar08" or not is_instance_valid(wielder) or not wielder.is_in_group("player"):
+		return Vector2.ZERO
+	# Raise the rifle in actor space, independently of aim rotation and actor transforms.
+	var anchor: Vector2 = wielder.to_local(global_position)
+	return to_local(wielder.to_global(anchor + Vector2(0, -9)))
+
+func get_grip_points() -> Dictionary:
+	var offset: Vector2 = get_visual_offset() - Vector2(recoil, 0)
+	return {"primary": config.primary_grip + offset, "support": config.support_grip + offset}
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	var selected: bool = false
+	var code: Key = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+	match code:
+		KEY_1: selected = equip_weapon("ar08", "rifle")
+		KEY_2: selected = equip_weapon("k9", "pistol")
+		KEY_3: selected = equip_weapon("k9", "one_handed")
+	if selected:
+		get_viewport().set_input_as_handled()
+
 func _draw() -> void:
 	# 仅移动武器绘制，不移动节点、准星、玩家或Camera2D。
-	draw_set_transform(Vector2(-recoil, 0))
+	draw_set_transform(get_visual_offset() - Vector2(recoil, 0))
+	if config.weapon_texture != null:
+		draw_texture(config.weapon_texture, -config.texture_pivot)
+	elif _weapon_id == "ar08":
+		_draw_rifle()
+	if flash > 0.0:
+		var muzzle: Vector2 = config.muzzle_offset
+		draw_colored_polygon(PackedVector2Array([muzzle, muzzle + Vector2(6, -5), muzzle + Vector2(4, -1), muzzle + Vector2(12, 0), muzzle + Vector2(4, 2), muzzle + Vector2(6, 5)]), Color("ffe0a0"))
+
+func _draw_rifle() -> void:
+	draw_rect(Rect2(-4, -3, 7, 6), Color("344b58"))
 	draw_rect(Rect2(4, -4, 22, 8), Color("101a24"))
 	draw_rect(Rect2(2, -2, 6, 5), Color("405764"))
 	draw_rect(Rect2(8, -3, 14, 5), Color("738992"))
@@ -90,8 +181,6 @@ func _draw() -> void:
 	draw_rect(Rect2(14, -3, 8, 2), Color("c6d0ce"))
 	draw_rect(Rect2(24, -2, 6, 3), Color("344b58"))
 	draw_rect(Rect2(10, -5, 3, 2), Color("83f4df"))
-	if flash > 0.0:
-		draw_colored_polygon(PackedVector2Array([Vector2(30, 0), Vector2(36, -5), Vector2(34, -1), Vector2(42, 0), Vector2(34, 2), Vector2(36, 5)]), Color("ffe0a0"))
 
 func _shot_sound() -> AudioStreamWAV:
 	var data := PackedByteArray()

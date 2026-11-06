@@ -18,6 +18,7 @@ var _health_status: Label
 var _ammo_text: Label
 var _reserve_text: Label
 var _weapon_status: Label
+var _weapon_label: Label
 var _reload_bar: ProgressBar
 var _magazine_bar: ProgressBar
 var _dash_text: Label
@@ -102,7 +103,7 @@ func _build_ui() -> void:
 
 	var ammo := _panel(_root, "WeaponPanel", Rect2(-240, -119, 224, 86), true, true)
 	_accent(ammo, Vector2(221, 0), Vector2(3, 86), CYAN)
-	_label(ammo, "WeaponLabel", "AR-08 / 突击步枪", Rect2(13, 8, 198, 16), 10, MUTED)
+	_weapon_label = _label(ammo, "WeaponLabel", "AR-08 / 突击步枪", Rect2(13, 8, 198, 16), 10, MUTED)
 	_ammo_text = _label(ammo, "AmmoText", "30", Rect2(10, 24, 76, 43), 36)
 	_reserve_text = _label(ammo, "ReserveText", "/ 120", Rect2(78, 39, 68, 21), 16, MUTED)
 	_weapon_status = _label(ammo, "WeaponStatus", "全自动", Rect2(145, 42, 65, 16), 10, CYAN)
@@ -112,7 +113,7 @@ func _build_ui() -> void:
 	_reload_bar.visible = false
 
 	var footer := _panel(_root, "ControlStrip", Rect2(16, -26, -16, 20), false, true, true)
-	_label(footer, "Controls", "WASD 移动   /   鼠标 瞄准   /   左键 射击   /   R 换弹   /   SPACE 冲刺   /   ESC 暂停", Rect2(8, 2, 820, 16), 10, MUTED)
+	_label(footer, "Controls", "WASD 移动 / 鼠标 瞄准 / 左键 射击 / R 换弹 / SPACE 冲刺 / 1 步枪 / 2 手枪 / 3 单手 / ESC 暂停", Rect2(8, 2, 820, 16), 10, MUTED)
 	var protocol := _label(footer, "Protocol", "P0 / LIVE", Rect2(-84, 2, 76, 16), 9, CYAN)
 	protocol.anchor_left = 1.0
 	protocol.anchor_right = 1.0
@@ -165,6 +166,10 @@ func _refresh() -> void:
 	var config: Object = weapon.get("config")
 	if state == null or config == null:
 		return
+	var display_name: Variant = config.get("display_name")
+	_weapon_label.text = display_name if display_name is String and not display_name.is_empty() else "AR-08 / 突击步枪"
+	if weapon.has_method("get_grip_profile") and weapon.get_grip_profile() == "one_handed":
+		_weapon_label.text += " · 单手"
 
 	var current := maxf(0.0, float(health.get("current")))
 	var maximum := maxf(1.0, float(health.get("max_health")))

@@ -1,0 +1,125 @@
+{
+  "date": "2026-11-07",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "suite_count": 19,
+  "assertions": 1382.0,
+  "failures": 0,
+  "errors": 0,
+  "warnings": 0,
+  "suites": [
+    {
+      "name": "tests-core-integration",
+      "checks": 49,
+      "failures": 0
+    },
+    {
+      "name": "tests-depth",
+      "checks": 24,
+      "failures": 0
+    },
+    {
+      "name": "tests-enemy",
+      "checks": 28,
+      "failures": 0
+    },
+    {
+      "name": "tests-hud",
+      "checks": 81,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-ai",
+      "checks": 30,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-audio",
+      "checks": 6,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-combat",
+      "checks": 30,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-hud",
+      "checks": 65,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-protection",
+      "checks": 45,
+      "failures": 0
+    },
+    {
+      "name": "tests-m03-lab",
+      "checks": 17,
+      "failures": 0
+    },
+    {
+      "name": "tests-m03-protocol",
+      "checks": 159,
+      "failures": 0
+    },
+    {
+      "name": "tests-m03-resource",
+      "checks": 1,
+      "failures": 0
+    },
+    {
+      "name": "tests-m03-review",
+      "checks": 50,
+      "failures": 0
+    },
+    {
+      "name": "tests-m04-art",
+      "checks": 185,
+      "failures": 0
+    },
+    {
+      "name": "tests-player-animation-integration",
+      "checks": 63,
+      "failures": 0
+    },
+    {
+      "name": "tests-player-animation",
+      "checks": 255,
+      "failures": 0
+    },
+    {
+      "name": "tests-player-visual-protection",
+      "checks": 12,
+      "failures": 0
+    },
+    {
+      "name": "tests-weapon-grips",
+      "checks": 180,
+      "failures": 0
+    },
+    {
+      "name": "tests-weapon-inventory",
+      "checks": 102,
+      "failures": 0
+    }
+  ],
+  "import_exit": 0,
+  "scene_smokes": [
+    "protocol-lab-smoke",
+    "protocol-launch-smoke",
+    "main-smoke"
+  ],
+  "smoke_exits": [
+    0,
+    0,
+    0
+  ],
+  "resource_audit": {
+    "sourceFiles": 56,
+    "scripts": 48,
+    "scenes": 6,
+    "references": 161,
+    "missing": []
+  },
+  "local_log_directory": ".tools/weapon-grip-checks/regression-release"
+}

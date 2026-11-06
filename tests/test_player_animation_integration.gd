@@ -183,11 +183,15 @@ func exercise(game, player, visual) -> void:
 		animation.advance(0.16)
 		check(frame_outline.get_frame_outline_pixels() != pixels, "outline follows current walk frame")
 		var frame: AtlasTexture = frame_outline.get_outline_frame()
-		var image: Image = frame.atlas.get_image()
+		var image: Image = visual.hold_pose.get_composed_image()
+		var region_origin := Vector2i.ZERO
+		if image == null:
+			image = frame.atlas.get_image()
+			region_origin = Vector2i(frame.region.position)
 		var pure_contour := true
 		for pixel in frame_outline.get_frame_outline_pixels():
 			var local: Vector2i = Vector2i(pixel - animation.sprite.offset)
-			if Rect2i(0, 0, 48, 48).has_point(local) and image.get_pixelv(Vector2i(frame.region.position) + local).a > 0.1:
+			if Rect2i(0, 0, 48, 48).has_point(local) and image.get_pixelv(region_origin + local).a > 0.1:
 				pure_contour = false
 		check(pure_contour, "outline draws no opaque body pixels")
 		player.position = Vector2(416, 238)

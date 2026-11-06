@@ -1,0 +1,123 @@
+{
+  "checked_at": "2026-11-07T01:23:54.7485165+08:00",
+  "main_scene": "res://scenes/main.tscn",
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "renderer": "OpenGL 3.3 Compatibility / NVIDIA GeForce RTX 3080",
+  "gpu_capture": {
+    "exit": 0,
+    "checks": 102,
+    "failures": 0,
+    "errors": 0,
+    "warnings": 0,
+    "world_bodies": 11,
+    "enemies": 6,
+    "screenshots": 14,
+    "full_frame_dimensions": [
+      1280,
+      720
+    ],
+    "comparison": "gpu/grip-comparison.png",
+    "comparison_dimensions": [
+      1728,
+      512
+    ],
+    "crop_dimensions": [
+      144,
+      112
+    ],
+    "nearest_neighbor_factor": 4,
+    "camera_zoom": [
+      1,
+      1
+    ],
+    "log": "gpu/capture.log"
+  },
+  "standalone_gpu": {
+    "exit": 0,
+    "quit_after_frames": 180,
+    "errors": 0,
+    "warnings": 0,
+    "log": "gpu/standalone-gpu.log"
+  },
+  "embedded_pack": {
+    "exit": 0,
+    "checks": 67,
+    "failures": 0,
+    "errors": 0,
+    "warnings": 0,
+    "launch_directory": "builds/weapon-grips-final",
+    "verification": "Editor --main-pack exported EXE; absolute external capture script; actual packed main; no source working directory",
+    "resources": [
+      "res://art/protagonist/holding/torso.png",
+      "res://art/weapons/k9-pulse-pistol.png",
+      "res://resources/weapons/k9_pulse_pistol.tres"
+    ],
+    "log": "gpu/pack-verify.log"
+  },
+  "build": {
+    "exe": "builds/weapon-grips-final/ZeroBoundary.exe",
+    "bytes": 112226136,
+    "sha256": "E11CFA265CF9095DD884AA1E5AE8418F9C3ACC5A5157A784227970CBD9792892",
+    "import_exit": 0,
+    "export_exit": 0,
+    "errors": 0,
+    "warnings": 0
+  },
+  "verified_source_files": [
+    {
+      "path": "scripts/animation/player_hold_pose.gd",
+      "sha256": "7502847FA32E75C95E9F0D1EEE74A0435B81F0DAFEF1D95F624DC8CDAFA026E6",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/animation/weapon_hand_overlay.gd",
+      "sha256": "101431299CD9D40953EC84EA8C193B773A4BE0F072047A7C34F804CAB3B0508C",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/animation/player_visual_controller.gd",
+      "sha256": "B9491ABF2525921B4D8BD5C66DFA10325405A1868F71DAE3C355001C0F099194",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/animation/player_frame_outline.gd",
+      "sha256": "48A16DD946F916AEC0429F4C2457C78D94B66383B94716F79CB67CA03A3F1911",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/combat/weapon.gd",
+      "sha256": "1AB371CAF7EAA820BCFBA2F8B4D8F7F0260FC0ED820978401E38F538E6A76468",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/combat/weapon_config.gd",
+      "sha256": "2111A83723A3CE63205E8B054C8AB713D50935D43512C6D8FE06CCFBBD862747",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/combat/weapon_state.gd",
+      "sha256": "56633D91E1F03D1F09ABF400EE0707BB5214EAB7204497FE1A5EB5978A26CCB7",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/ui/hud.gd",
+      "sha256": "13164A0FD211A7D99AC84A09440919027DD39231901B84ADD3953B99047AF122",
+      "matches_build_source": true
+    },
+    {
+      "path": "resources/weapons/k9_pulse_pistol.tres",
+      "sha256": "1EAEA4966480851E2494A6F425B6880FA198FD19BE2A3EE64630F7012070008E",
+      "matches_build_source": true
+    },
+    {
+      "path": "art/protagonist/holding/torso.png",
+      "sha256": "2ACF715B38E31F372ACF6C707D7820F831D7AF00D2D45F05FBAF29E6EDACCFDA",
+      "matches_build_source": true
+    },
+    {
+      "path": "art/weapons/k9-pulse-pistol.png",
+      "sha256": "E7F1EA19E7862B2C17FE1123DF3B87979FC5C0A6F2760FDDFFB7E67DB92D4AA6",
+      "matches_build_source": true
+    }
+  ]
+}
