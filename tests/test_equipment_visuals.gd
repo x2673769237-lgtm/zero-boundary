@@ -46,12 +46,12 @@ func _test_firearm_visuals() -> void:
 	# Numeric fixtures include the unchanged (0,-8) node anchor. These catch
 	# scaling the offset, scaling recoil, and attaching the pistol at the waist.
 	var fixtures: Array[Dictionary] = [
-		{"id": "ar08", "origin": Vector2(0, -17), "primary": Vector2(3.9, -15.05), "support": Vector2(7.8, -17)},
-		{"id": "k9", "origin": Vector2(8, -17), "primary": Vector2(9.95, -15.05), "support": Vector2(10.6, -14.4)},
+		{"id": "ar08", "scale": 1.0, "origin": Vector2(0, -17), "primary": Vector2(4, -14), "support": Vector2(13, -16)},
+		{"id": "k9", "scale": 0.65, "origin": Vector2(8, -17), "primary": Vector2(9.95, -15.05), "support": Vector2(10.6, -14.4)},
 	]
 	for fixture: Dictionary in fixtures:
 		check(gun.equip_weapon(fixture.id), fixture.id + " equips with its two-hand profile")
-		check(is_equal_approx(gun.get_visual_scale(), 0.65), fixture.id + " display uses compact firearm scale")
+		check(is_equal_approx(gun.get_visual_scale(), fixture.scale), fixture.id + " display uses its calibrated compact artwork scale")
 		for transformed: bool in [false, true]:
 			player.rotation = 0.41 if transformed else 0.0
 			player.scale = Vector2(1.3, 0.8) if transformed else Vector2.ONE
@@ -80,7 +80,7 @@ func _test_firearm_visuals() -> void:
 	var aim_transform: Transform2D = gun.transform
 	check(gun.try_shoot(), "resized pistol still fires after equip lock")
 	var bullet: Node2D = get_nodes_in_group("projectiles").back()
-	check(bullet.global_position.is_equal_approx(player.global_position), "cosmetic firearm placement does not move projectile origin")
+	check(bullet.global_position.distance_to(gun.get_muzzle_global_position()) < 0.001, "player projectile physically starts at the drawn firearm muzzle")
 	check(bullet.direction.is_equal_approx(Vector2.RIGHT.rotated(aim_transform.get_rotation() + player.global_rotation)), "cosmetic firearm placement does not change heading")
 	var foreign := CharacterBody2D.new()
 	game.add_child(foreign)

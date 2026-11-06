@@ -1,0 +1,25 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/weapon_config.gd" id="1_config"]
+[ext_resource type="Texture2D" path="res://art/weapons/ar08-rift-rifle.png" id="2_texture"]
+
+[resource]
+script = ExtResource("1_config")
+weapon_id = "ar08"
+display_name = "AR-08 / 裂隙脉冲步枪"
+equipment_kind = "firearm"
+can_fire = true
+grip_profile = "rifle"
+weapon_texture = ExtResource("2_texture")
+visual_scale = 1.0
+texture_pivot = Vector2(8, 7)
+primary_grip = Vector2(4, 3)
+support_grip = Vector2(13, 1)
+muzzle_offset = Vector2(20, 0)
+magazine_size = 30
+starting_reserve = 120
+fire_rate = 8.0
+reload_duration = 1.4
+damage = 25.0
+projectile_speed = 900.0
+recoil_pixels = 2.0

@@ -6,6 +6,7 @@ extends Resource
 @export var can_fire: bool = true
 @export_enum("rifle", "pistol", "one_handed") var grip_profile: String = "rifle"
 @export var weapon_texture: Texture2D
+@export_range(0.1, 2.0, 0.05) var visual_scale: float = 0.65
 @export var texture_pivot: Vector2 = Vector2(8, 8)
 @export var primary_grip: Vector2 = Vector2(6, 3)
 @export var support_grip: Vector2 = Vector2(12, 0)

@@ -1,10 +1,17 @@
 extends Node2D
 ## Drawn after the weapon, so its barrel cannot erase the gripping gloves.
 var pose: Node2D
+
+func get_overlay_hand_positions() -> Array:
+	if not is_instance_valid(pose) or not pose.is_holding():
+		return []
+	var hands: Dictionary = pose.get_hand_positions()
+	return [hands.primary] if pose.weapon.get_grip_profile() == "one_handed" else hands.values()
+
 func _draw() -> void:
 	if not is_instance_valid(pose) or not pose.is_holding():
 		return
-	for point in pose.get_hand_positions().values():
+	for point: Vector2 in get_overlay_hand_positions():
 		var polygon := PackedVector2Array()
 		for corner in [Vector2(-1.5,-1.5), Vector2(1.5,-1.5), Vector2(1.5,1.5), Vector2(-1.5,1.5)]:
 			polygon.append(to_local(pose.actor.to_global(point + corner)))

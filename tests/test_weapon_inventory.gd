@@ -176,8 +176,8 @@ func _test_rifle_shoulder() -> void:
 				# World/local float32 round trips near world (192,480) lose about 0.00007px.
 				check(shifted_origin.distance_to(Vector2(0, -17)) < 0.001, "rifle render origin remains at shoulder for angle %.2f transform %s recoil %.1f" % [angle, transformed, kick])
 				var grips: Dictionary = gun.get_grip_points()
-				var primary_shift: Vector2 = player.to_local(gun.to_global(grips.primary)) - player.to_local(gun.to_global(gun.config.primary_grip * 0.65 - Vector2(kick, 0)))
-				var support_shift: Vector2 = player.to_local(gun.to_global(grips.support)) - player.to_local(gun.to_global(gun.config.support_grip * 0.65 - Vector2(kick, 0)))
+				var primary_shift: Vector2 = player.to_local(gun.to_global(grips.primary)) - player.to_local(gun.to_global(gun.config.primary_grip * gun.get_visual_scale() - Vector2(kick, 0)))
+				var support_shift: Vector2 = player.to_local(gun.to_global(grips.support)) - player.to_local(gun.to_global(gun.config.support_grip * gun.get_visual_scale() - Vector2(kick, 0)))
 				check(primary_shift.distance_to(Vector2(0, -9)) < 0.001 and support_shift.distance_to(Vector2(0, -9)) < 0.001, "both rifle hands share the actor-space lift and local recoil")
 				check(gun.position == Vector2(0, -8) and gun.transform == original_transform, "visual shoulder lift preserves weapon node transform")
 			if angle == 0.0 or angle == PI:
@@ -186,7 +186,7 @@ func _test_rifle_shoulder() -> void:
 	gun.recoil = 0.0
 	check(gun.try_shoot(), "lifted rifle still produces real shot")
 	var bullet: Node2D = get_nodes_in_group("projectiles").back()
-	check(bullet.global_position.is_equal_approx(player.global_position) and bullet.direction.is_equal_approx(Vector2.RIGHT.rotated(gun.global_rotation)), "shoulder rendering preserves ground-plane projectile origin and heading")
+	check(bullet.global_position.distance_to(gun.get_muzzle_global_position()) < 0.001 and bullet.direction.is_equal_approx(gun.global_transform.x.normalized()), "shoulder muzzle is the physical launch point and transformed barrel heading")
 	gun.equip_weapon("k9", "pistol")
 	var pistol_origin: Vector2 = player.to_local(gun.to_global(gun.get_visual_offset()))
 	check(pistol_origin.distance_to(Vector2.RIGHT.rotated(gun.rotation) * 8.0 + Vector2(0, -17)) < 0.001, "K9 two-hand draw origin extends forward from chest")

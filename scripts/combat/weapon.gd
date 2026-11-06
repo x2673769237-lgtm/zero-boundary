@@ -3,7 +3,11 @@ signal shot_fired
 signal attack_started(context: RefCounted)
 signal equipped_changed(id: String, profile: String)
 
-@export var config: Resource = preload("res://scripts/combat/weapon_config.gd").new()
+var _config_explicit: bool = false
+@export var config: Resource = preload("res://scripts/combat/weapon_config.gd").new():
+	set(value):
+		config = value
+		_config_explicit = true
 var state: RefCounted
 var wielder: CharacterBody2D
 var flash: float = 0.0
@@ -18,21 +22,29 @@ var _weapon_id: String = "ar08"
 var _grip_profile: String = "rifle"
 var _switch_remaining: float = 0.0
 var _terminal: bool = false
+var _aim_target: Vector2
+var _has_aim_target: bool = false
 
 func _ready() -> void:
+	wielder = get_parent() as CharacterBody2D
+	# Only the unconfigured player default receives the player-specific artwork.
+	# Explicit resources (including tiny test fixtures) retain their own statistics.
+	# Clone cached blueprints shallowly: numeric overrides belong to this weapon,
+	# while immutable imported textures/audio remain shared between rounds.
+	if _is_player_weapon() and not _config_explicit and ResourceLoader.exists("res://resources/weapons/ar08_rift_rifle.tres"):
+		config = load("res://resources/weapons/ar08_rift_rifle.tres").duplicate()
 	state = preload("res://scripts/combat/weapon_state.gd").new(config)
 	state.cancelled.connect(_on_cancel)
-	wielder = get_parent() as CharacterBody2D
 	_weapon_id = config.weapon_id
 	_grip_profile = config.grip_profile
 	_inventory[_weapon_id] = state
 	_configs[_weapon_id] = config
 	# Enemy weapons keep their existing single configuration.
 	if is_instance_valid(wielder) and wielder.is_in_group("player"):
-		var pistol: Resource = preload("res://resources/weapons/k9_pulse_pistol.tres")
+		var pistol: Resource = preload("res://resources/weapons/k9_pulse_pistol.tres").duplicate()
 		_configs["k9"] = pistol
 		_inventory["k9"] = preload("res://scripts/combat/weapon_state.gd").new(pistol)
-		var grenade: Resource = preload("res://resources/weapons/held_grenade.tres")
+		var grenade: Resource = preload("res://resources/weapons/held_grenade.tres").duplicate()
 		_configs["grenade"] = grenade
 		_inventory["grenade"] = preload("res://scripts/combat/weapon_state.gd").new(grenade)
 	protocols = preload("res://scripts/protocols/protocol_runtime.gd").new()
@@ -68,33 +80,60 @@ func tick(delta: float) -> void:
 	queue_redraw()
 
 func aim_at(target: Vector2) -> void:
-	# The raised sprite is cosmetic: aiming still uses the original ground plane.
+	if _is_player_weapon():
+		_aim_target = target
+		_has_aim_target = true
+		# Solve in actor space: transformed parents must not turn a world-space
+		# heading into an unrelated local rotation. The barrel begins at the shoulder.
+		var heading: Vector2 = wielder.to_local(target) - (position + Vector2(0, -9))
+		if heading.length_squared() > 1.0:
+			# Nonzero model-space muzzle height needs a small analytic correction;
+			# recoil/forward pistol placement only translate along the barrel axis.
+			var muzzle_height: float = config.muzzle_offset.y * get_visual_scale() * scale.y
+			rotation = heading.angle() - asin(clampf(muzzle_height / heading.length(), -1.0, 1.0))
+			queue_redraw()
+		return
 	var aim_origin: Vector2 = wielder.global_position if is_instance_valid(wielder) else global_position
 	var heading: Vector2 = target - aim_origin
 	if heading.length_squared() > 1.0:
-		rotation = heading.angle()
-		# The shoulder lift is stored in draw commands in weapon-local coordinates.
+		global_rotation = heading.angle()
 		queue_redraw()
 
 func try_shoot() -> bool:
 	if _terminal or get_tree().paused or _switch_remaining > 0.00001 or not is_instance_valid(wielder) or not wielder.is_alive() or not state.try_fire():
 		return false
+	# Player's unchanged loop calls aim before move_and_slide, then shoots after.
+	# Refresh the cached cursor against the actor's final position for this shot.
+	if _is_player_weapon() and _has_aim_target:
+		aim_at(_aim_target)
 	var bullet: Node2D = preload("res://scripts/combat/projectile.gd").new()
-	# 从身体中心扫掠，避免枪口越过薄墙后在墙另一侧生成弹丸。
-	var attack: RefCounted = protocols.create_attack()
-	bullet.configure(wielder.global_position, Vector2.RIGHT.rotated(global_rotation), config.damage, config.projectile_speed, 5, [wielder.get_rid()] as Array[RID], config, attack)
-	get_tree().current_scene.add_child(bullet)
-	attack_started.emit(attack)
+	# Recoil belongs to this shot's drawn transform, not the previous frame.
 	flash = 0.055
 	recoil = clampf(config.recoil_pixels, 0.0, 4.0)
-	sound.stream = config.fire_sound if config.fire_sound != null else _fallback_sound
-	sound.volume_db = clampf(config.fire_volume_db, -60.0, 0.0)
-	sound.pitch_scale = randf_range(0.92, 1.06)
-	sound.play()
-	# 作为单次射击音效使用，不让循环或未知长度的资源永久播放。
-	var length: float = sound.stream.get_length()
-	_sound_remaining = clampf(length / sound.pitch_scale + 0.03, 0.05, 2.0) if length > 0.0 and is_finite(length) else 2.0
+	var attack: RefCounted = protocols.create_attack()
+	var origin: Vector2 = get_muzzle_global_position() if _is_player_weapon() else wielder.global_position
+	# Player projectiles already occupy the raised, drawn gun plane. They must not
+	# inherit current_scene transforms or add another cosmetic HAND_OFFSET.
+	if _is_player_weapon():
+		bullet.top_level = true
+		bullet.configure_muzzle_launch(wielder.global_position)
+	bullet.configure(origin, global_transform.x.normalized(), config.damage, config.projectile_speed, 5, [wielder.get_rid()] as Array[RID], config, attack)
+	# Observers may subscribe before an immediate prefix impact settles damage.
+	attack_started.emit(attack)
+	get_tree().current_scene.add_child(bullet)
+	if bullet.consumed:
+		flash = 0.0
+	# A prefix kill can synchronously end the round and cancel every state.
+	if not _terminal:
+		sound.stream = config.fire_sound if config.fire_sound != null else _fallback_sound
+		sound.volume_db = clampf(config.fire_volume_db, -60.0, 0.0)
+		sound.pitch_scale = randf_range(0.92, 1.06)
+		sound.play()
+		# 作为单次射击音效使用，不让循环或未知长度的资源永久播放。
+		var length: float = sound.stream.get_length()
+		_sound_remaining = clampf(length / sound.pitch_scale + 0.03, 0.05, 2.0) if length > 0.0 and is_finite(length) else 2.0
 	shot_fired.emit()
+	queue_redraw()
 	return true
 
 func _on_cancel() -> void:
@@ -143,7 +182,10 @@ func get_grip_profile() -> String:
 	return _grip_profile
 
 func get_visual_scale() -> float:
-	return 0.65 if config.equipment_kind == "firearm" and is_instance_valid(wielder) and wielder.is_in_group("player") else 1.0
+	return config.visual_scale if config.equipment_kind == "firearm" and _is_player_weapon() else 1.0
+
+func _is_player_weapon() -> bool:
+	return is_instance_valid(wielder) and wielder.is_in_group("player")
 
 func get_visual_offset() -> Vector2:
 	if not is_instance_valid(wielder) or not wielder.is_in_group("player"):
@@ -158,9 +200,14 @@ func get_visual_offset() -> Vector2:
 	return to_local(wielder.to_global(anchor + actor_offset))
 
 func get_grip_points() -> Dictionary:
-	var offset: Vector2 = get_visual_offset() - Vector2(recoil, 0)
-	var visual_scale: float = get_visual_scale()
-	return {"primary": config.primary_grip * visual_scale + offset, "support": config.support_grip * visual_scale + offset}
+	var drawn: Transform2D = get_draw_transform()
+	return {"primary": drawn * config.primary_grip, "support": drawn * config.support_grip}
+
+func get_draw_transform() -> Transform2D:
+	return Transform2D(0.0, Vector2.ONE * get_visual_scale(), 0.0, get_visual_offset() - Vector2(recoil, 0))
+
+func get_muzzle_global_position() -> Vector2:
+	return to_global(get_draw_transform() * config.muzzle_offset)
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
@@ -176,7 +223,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	# 仅移动武器绘制，不移动节点、准星、玩家或Camera2D。
-	draw_set_transform(get_visual_offset() - Vector2(recoil, 0), 0.0, Vector2.ONE * get_visual_scale())
+	draw_set_transform_matrix(get_draw_transform())
 	if config.weapon_texture != null:
 		draw_texture(config.weapon_texture, -config.texture_pivot)
 	elif _weapon_id == "ar08":
