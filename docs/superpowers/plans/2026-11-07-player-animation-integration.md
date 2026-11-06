@@ -34,4 +34,4 @@
 
 - [x] Build main.tscn as a Windows standalone EXE using original engine/templates in an isolated export copy; smoke actual EXE.
 - [x] Update current docs and new delivery report; leave old reports/builds unchanged.
-- [ ] Commit, push to codex/player-animations, update PR #1 and verify remote SHA.
+- [x] Commit, push to codex/player-animations, update PR #1 and verify remote SHA.
