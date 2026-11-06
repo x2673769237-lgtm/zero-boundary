@@ -33,4 +33,4 @@
 ### Task 4: Delivery
 - [x] Full verification/resource audit, actual main-game GPU grip comparison and final EXE/PCK checks.
 - [x] New usage and evidence docs; preserve old builds/reports.
-- [ ] Commit/push and update PR #1, verify remote SHA.
+- [x] Commit/push and update PR #1, verify remote SHA.
