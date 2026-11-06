@@ -40,4 +40,4 @@
 
 - [x] Run base regression and new animation tests; audit resources and protected-file hashes.
 - [x] Update the current collaboration README with preview entry and actual limitations; add focused delivery notes.
-- [ ] Review whole branch, resolve actionable findings, commit and push, create GitHub PR, verify remote SHA.
+- [x] Review whole branch, resolve actionable findings, commit and push, create GitHub PR, verify remote SHA.
