@@ -1,0 +1,567 @@
+{
+  "backupPath": "C:\\Users\\Administrator\\Documents\\ChatGPT\\禁区掠夺者：零界\\.tools\\backups\\m03-20261103-075756",
+  "files": [
+    {
+      "path": "scripts\\game.gd",
+      "sha256": "8D98BECA336C9B4E15168E15A95FADAB72777296EF67380B2AE4BF250E13B0B5"
+    },
+    {
+      "path": "scripts\\game.gd.uid",
+      "sha256": "E185C3EBC2B60E96D162845351A7115F1CAABD7D75E2FB2A84E20E1FF9A032FF"
+    },
+    {
+      "path": "scripts\\actors\\enemy.gd",
+      "sha256": "168C59A1DE29A769291DA651DACECA92E6F8878C7454D32DB007ABA4EF66B5DF"
+    },
+    {
+      "path": "scripts\\actors\\enemy.gd.uid",
+      "sha256": "D189C63ACF2ED88EC72146010AB90C3065B7158EBDA23C9621F10187EB825055"
+    },
+    {
+      "path": "scripts\\actors\\player.gd",
+      "sha256": "C4D00A1BB516F4D049A7313D62FE0A9215EE6D0C9E3FBEC1135BD90A388C69EA"
+    },
+    {
+      "path": "scripts\\actors\\player.gd.uid",
+      "sha256": "74A1574D4BC54DF56C919C8D3043D82F4279896B4F2D999A1C7BDD4DC6820AE2"
+    },
+    {
+      "path": "scripts\\combat\\impact_effect.gd",
+      "sha256": "A690C6CCA3E2B15888761FF47B63DF8105C04DEBAFBA555CD3360D95346BA515"
+    },
+    {
+      "path": "scripts\\combat\\impact_effect.gd.uid",
+      "sha256": "C7C88D42438EA0848FD1960AF158B648B8D3C5134AF7ED0A3B627DFBCD4D70EA"
+    },
+    {
+      "path": "scripts\\combat\\projectile.gd",
+      "sha256": "BD4280880BA61C7608076B2EAD1A4C45DAF4C82BC20738BB18C2E81E566515C0"
+    },
+    {
+      "path": "scripts\\combat\\projectile.gd.uid",
+      "sha256": "6F9C0E926795C5D4782BCF3FA3F68DF35B991A28944AF22C249AF830906A8CE2"
+    },
+    {
+      "path": "scripts\\combat\\weapon_config.gd",
+      "sha256": "F155E89A6EB6FD1E4BDB5D3EF0CF33BE3F079D3F1D2238A0650A925ECBF3B3D6"
+    },
+    {
+      "path": "scripts\\combat\\weapon_config.gd.uid",
+      "sha256": "253163F17A993B6DF50D6764D0EB07E9A62C9F4061AAC1F4EF83828106142C08"
+    },
+    {
+      "path": "scripts\\combat\\weapon_state.gd",
+      "sha256": "70EB3ECFE55790A54F8EC79C94DE3A28202971B04997171E50ADDE6BC31DA646"
+    },
+    {
+      "path": "scripts\\combat\\weapon_state.gd.uid",
+      "sha256": "C89BC4352303F04C540EBD5D1A094F5D07B145B548DC45D5C647E1CCD9D4F5E3"
+    },
+    {
+      "path": "scripts\\combat\\weapon.gd",
+      "sha256": "4BCFC51E14A6BD4051D5A52955FBE94082082C2653B9B88A4C7EBBD3BE6C1BF9"
+    },
+    {
+      "path": "scripts\\combat\\weapon.gd.uid",
+      "sha256": "8CF93BFA007E82A323567134281D90D4F31C029A6C05F0BF36069051B44881C0"
+    },
+    {
+      "path": "scripts\\core\\health.gd",
+      "sha256": "BB78A66AB6333355ABBB507A972B9EF859718650C276B64E53A2EFC400C9832A"
+    },
+    {
+      "path": "scripts\\core\\health.gd.uid",
+      "sha256": "111B92F75F9F762CEC6B380AEF5CDD54075761252B90E0BCE7575F702FE0A10F"
+    },
+    {
+      "path": "scripts\\ui\\crosshair.gd",
+      "sha256": "5606FBDA2EC44409F770EF75AF3E3E436CFFAA8D21986ED16A0E9381247F418F"
+    },
+    {
+      "path": "scripts\\ui\\crosshair.gd.uid",
+      "sha256": "94BCE512D4D50D1FB9A4F387E3947C5D360BACA2EB48AE833DB3263459F72C79"
+    },
+    {
+      "path": "scripts\\ui\\hud.gd",
+      "sha256": "28D5454D12D6EDFE395676904B3AA11F45E25344CC6408FCEAA5DE5004B6B8A5"
+    },
+    {
+      "path": "scripts\\ui\\hud.gd.uid",
+      "sha256": "4059957970945DC28163CC7E0B108B8BA384F82E8DC92200D30047BDED73C20A"
+    },
+    {
+      "path": "scripts\\visual\\actor_shadow.gd",
+      "sha256": "DA74B5AF978FC33C30AAC2A011247467AFBBA6F0C359D33B3B6DD3A7B89F06A2"
+    },
+    {
+      "path": "scripts\\visual\\actor_shadow.gd.uid",
+      "sha256": "AB41E72331B9C2BD8FC39A2BF8EDF5FA4CBBD4FDEC670A4FB3E1FF96AE9D3A56"
+    },
+    {
+      "path": "scripts\\visual\\depth.gd",
+      "sha256": "1E078AF30393215F268D2A1F89D72DF25F5073C55576CAFCF549880F46C84D90"
+    },
+    {
+      "path": "scripts\\visual\\depth.gd.uid",
+      "sha256": "C1734A46DEA36000C1B018C6276A91962D98CF93AE4A8E9E531FFF03262F751E"
+    },
+    {
+      "path": "scripts\\visual\\occlusion_outline.gd",
+      "sha256": "0FABE818232F97942C4E114C73D45714CE3EFFADCF9CF32DF4AD04FD50E2E280"
+    },
+    {
+      "path": "scripts\\visual\\occlusion_outline.gd.uid",
+      "sha256": "4F1C05B10628F4BB5C9F897CF9C6D15F3B2ECBC8164D4B3C225D432441966EF4"
+    },
+    {
+      "path": "scripts\\world\\arena.gd",
+      "sha256": "532962048D6BE17DBFA05B7C2310B1946FA9FBE9930F7DEC94169F18E7D20873"
+    },
+    {
+      "path": "scripts\\world\\arena.gd.uid",
+      "sha256": "EFFFCF885898690B8B2264491E7837D414CB9537CCA4F31E02A2FA80A37F4A81"
+    },
+    {
+      "path": "scripts\\world\\cargo_visual.gd",
+      "sha256": "C297ACEE39BE09618484E1FDFA04A0B2A06EC744B3E8CAF8860546EBEC1D085B"
+    },
+    {
+      "path": "scripts\\world\\cargo_visual.gd.uid",
+      "sha256": "809C74ABAD02B8DDDE4F3D62B6A6C41C4EC6B8B7D9FCE9B0F7B21FA6719851ED"
+    },
+    {
+      "path": "scenes\\enemy.tscn",
+      "sha256": "BC2B1565350E26ABBEE377699B7BD51FEA028DD60AA7E7E8DC570E007C49DAED"
+    },
+    {
+      "path": "scenes\\main.tscn",
+      "sha256": "97F8F16BC7B029F397A6F9BC52C60E4A5154F07315AC940B8A9BAC9B36B866BB"
+    },
+    {
+      "path": "scenes\\player.tscn",
+      "sha256": "1672C0576E1946F2D3C65E51007E37DAE2EA89D6AFAF8C54A3808224BEB047AC"
+    },
+    {
+      "path": "tests\\run_tests.gd",
+      "sha256": "037A9A7B4FDB94BC9E2FBD95A3A94D5A3583E19B98F3FADBC45ABD0DF124612F"
+    },
+    {
+      "path": "tests\\run_tests.gd.uid",
+      "sha256": "4FA1FD7EADDC55F29EC5A134EF46556BF493B2649A7BB52114051B91A45805EE"
+    },
+    {
+      "path": "tests\\test_depth.gd",
+      "sha256": "C492598BD6AC37E3B76D0FFB80B2099CBB3DE30676E8EDF48E0BE50FC874F5D6"
+    },
+    {
+      "path": "tests\\test_depth.gd.uid",
+      "sha256": "02D17BD0B8E871DBB4D34D304E0574717645F3259902070DC4ACA47449D7FFAC"
+    },
+    {
+      "path": "tests\\test_enemy.gd",
+      "sha256": "4F2684CD6B0E3D42EE62566DBFB6C458CA79B77DDE568F3CD2A6B9967BD10781"
+    },
+    {
+      "path": "tests\\test_enemy.gd.uid",
+      "sha256": "E909E1FA52123DD466859B994755E2507C280AC851BB54B5152E7D6098437CFA"
+    },
+    {
+      "path": "tests\\test_hud.gd",
+      "sha256": "7CF5DB9C375BE284608DCBB541D16B40D1D90C41FEA78918661439F07AA63DD0"
+    },
+    {
+      "path": "tests\\test_hud.gd.uid",
+      "sha256": "B8890BFD72232AE1934BC838D4A8F452474CD829FC8319E8052017E462B81606"
+    },
+    {
+      "path": "tests\\test_m02_ai.gd",
+      "sha256": "C4D79CC138E95FE0EC0DCC4C1760707CF9D3301E89FBD28C7729845062CD4144"
+    },
+    {
+      "path": "tests\\test_m02_ai.gd.uid",
+      "sha256": "514AE39E7FE749C173C4CB45DEDAF397F1E7ABCCB28705FAD78CCF948CBD6C55"
+    },
+    {
+      "path": "tests\\test_m02_audio.gd",
+      "sha256": "93C90BC322589CBDA699F7071BA4D6E98DA3B04C69C7F512D6FF35564635F09F"
+    },
+    {
+      "path": "tests\\test_m02_audio.gd.uid",
+      "sha256": "D549FA628A6F8AF615280FC5368405318C172D0D510AE2D6C5A8A97435524674"
+    },
+    {
+      "path": "tests\\test_m02_combat.gd",
+      "sha256": "77B828FFA35FB8FB70B0796AEAB9B63C34BF1EC62792356012F924CFFCAC6543"
+    },
+    {
+      "path": "tests\\test_m02_combat.gd.uid",
+      "sha256": "9403255B10BADB869030230F48B9C837E0C1CF360CED1AEB97DD9F3FBCCAC540"
+    },
+    {
+      "path": "tests\\test_m02_hud.gd",
+      "sha256": "36BE5B26E76E00FFAF63BC343356ADDAA5A50DD8D1D7AEB090E73FCAAAA76DF2"
+    },
+    {
+      "path": "tests\\test_m02_hud.gd.uid",
+      "sha256": "357D9DD8B1B2469DC96205E528F443B3E0A8FBE958B82C80428789B28055E68B"
+    },
+    {
+      "path": "tests\\test_m02_protection.gd",
+      "sha256": "015A1D5ABCE4E4DBCB17F91A958A4800B688C7375CA9D66377940B5C976E488A"
+    },
+    {
+      "path": "tests\\test_m02_protection.gd.uid",
+      "sha256": "95D3FFF752AF24F783B3EC504B39A73572936DE81D664D9EAE85396A670C3D20"
+    },
+    {
+      "path": "tools\\audit-resources.ps1",
+      "sha256": "AA55B72F579307DEF72B6A97C577351C653699E4D612A8ED3E78DE2B03945DEC"
+    },
+    {
+      "path": "tools\\build-windows.ps1",
+      "sha256": "264C6256EB1755DB4777A2789D68871E959275F66D206BCEEBA7A01735EB6793"
+    },
+    {
+      "path": "tools\\capture-depth.gd",
+      "sha256": "DB95BFE7EA38DC19B6CF47649EBFDA945762C2FDCB8AAA8FCA957AA38D5EADC3"
+    },
+    {
+      "path": "tools\\capture-depth.gd.uid",
+      "sha256": "8AB77F3C21D8B1BA6FAEB5A9DD2BCC28109F8B8C035C11F697268D3A69B9C693"
+    },
+    {
+      "path": "tools\\capture-m02.gd",
+      "sha256": "C98673980A49401CDF91A9DB55010A2664E95D1CCA9D821DF0EB80FBFDF492B2"
+    },
+    {
+      "path": "tools\\capture-m02.gd.uid",
+      "sha256": "46E5B7E0393537666F783B78FA27E41F299CC7F8259E71CE0AF14D75F6BD84F6"
+    },
+    {
+      "path": "tools\\provision-engine.ps1",
+      "sha256": "0FA6A96FC0C7FA471FB8E49FAF23AFF4FBFB9391BD144C62AAB64655E2CF9623"
+    },
+    {
+      "path": "tools\\verify.ps1",
+      "sha256": "B5F3332EA50548A0B5F28BA8A82299EB8CB968DEEB1C9B4B1A3D0BB48493964E"
+    },
+    {
+      "path": "docs\\superpowers\\plans\\2026-11-03-depth-pass.md",
+      "sha256": "DF30C4AFB63BCE396F650B3E293C963AD98D8BBEDD73A8CB1C10B65F859D5F0F"
+    },
+    {
+      "path": "docs\\superpowers\\plans\\2026-11-03-m02.md",
+      "sha256": "A9F676BA4F15268F88B8CCBF40C82D4F1CB5F79C9D7DF8C88C61109C140BBE79"
+    },
+    {
+      "path": "docs\\superpowers\\plans\\2026-11-03-zero-boundary.md",
+      "sha256": "C7E6A76714971FF4B7FB0574C5AD285CDD14A736E2B3A18594A0B428D7097A8A"
+    },
+    {
+      "path": "docs\\superpowers\\specs\\2026-11-03-depth-pass-design.md",
+      "sha256": "1FFCAE2A86EA4D456F7FA896A52032D5E5F6F16794BE5AAE7427501EE6D5E781"
+    },
+    {
+      "path": "docs\\superpowers\\specs\\2026-11-03-m02-design.md",
+      "sha256": "66DA1468F4DEE3883F218D237024E022323362ABD72CC2E9321EEBC4892AADCF"
+    },
+    {
+      "path": "docs\\superpowers\\specs\\2026-11-03-zero-boundary-design.md",
+      "sha256": "18D3068D5439C54EF9352DB1EB3888FEDC71C4A403E8F9DBEE3BB3FD06FD676D"
+    },
+    {
+      "path": "reports\\m02\\ai-baseline.log",
+      "sha256": "215CD110B85993BE83BE693E269728ED1B50BDCE2593BBDBBE84132F79A470A6"
+    },
+    {
+      "path": "reports\\m02\\audio-green.log",
+      "sha256": "FBFC5A54118AFF97F21BAC6B758AED170DEED34B7D7C9DC1CFAF70BE6306AEFF"
+    },
+    {
+      "path": "reports\\m02\\audio-red.log",
+      "sha256": "4B6DDB0D5AB2A951C68854832B0A887F7CFDAF41448B9F22B3E7543F8B7B98A9"
+    },
+    {
+      "path": "reports\\m02\\backup-path.txt",
+      "sha256": "862D0FCC48B867A62B6736473ED78C2037C68EA1D1CDD4772213E9167A377F22"
+    },
+    {
+      "path": "reports\\m02\\camera-baseline.json",
+      "sha256": "2848A7975ECAB21913F93FA2B62FE2F8E2FA81456C4396822F64121A3CE3D16A"
+    },
+    {
+      "path": "reports\\m02\\camera-record.log",
+      "sha256": "273B377C50B60D2E6CF41EEFF604B8AD884CD8E5D91DC244999CE945BD6025CB"
+    },
+    {
+      "path": "reports\\m02\\combat-features-red.log",
+      "sha256": "03DB86C4B3E6F4972CECA1804C8985E4C0443A531F3CFF04C166AA16CDE6213B"
+    },
+    {
+      "path": "reports\\m02\\combat-green-first.log",
+      "sha256": "06CC100DB0B953541EFB4F869FAE1A0489263C7EE6D68FC413EC29C3AB77E160"
+    },
+    {
+      "path": "reports\\m02\\combat-red.log",
+      "sha256": "9B4EB5C3B95274D5D1B490F7474D979AAE9D7D8435D4682C28A709353FEA5132"
+    },
+    {
+      "path": "reports\\m02\\export.log",
+      "sha256": "A81E535A7A505E33021D6A658CFE20B0957ECCC7E8FE89EFE2569DB77C072CEB"
+    },
+    {
+      "path": "reports\\m02\\exported-smoke.log",
+      "sha256": "6D1C065383A27C36804949B6FFA4B09714470B112E5DACC0BD5AEB7B9C147C4E"
+    },
+    {
+      "path": "reports\\m02\\gpu-console.log",
+      "sha256": "C2F026D9F2CE138594AD3139980FB8CE19864E9AF81BBD648153292C34A09D0E"
+    },
+    {
+      "path": "reports\\m02\\gpu.log",
+      "sha256": "8BB8C0BF9BC34F8515A212FFD182C700235C6C6EDED6D2B084B122EA2A0AB9A2"
+    },
+    {
+      "path": "reports\\m02\\hit.png",
+      "sha256": "DCCBB909FAC048F60CB07DBD83B976707142AD1FE9E8B573ABA6399ABEC49A91"
+    },
+    {
+      "path": "reports\\m02\\hud-baseline.log",
+      "sha256": "325224A0984874AD40450AD8D2D6B4AF4A5E6FED495EA6A0D16CA7DC81B03C07"
+    },
+    {
+      "path": "reports\\m02\\hud-contract-final.log",
+      "sha256": "461707FBE4A31528CBA45DC2379C99D16630CABD60BBADC5D6B7E914FB41C46D"
+    },
+    {
+      "path": "reports\\m02\\hud-final.log",
+      "sha256": "73F4DD19FCC4E06B990B317F6B390474BA747F965DDE38B65CB48191830FF796"
+    },
+    {
+      "path": "reports\\m02\\idle.png",
+      "sha256": "391F599C60EA3A19CD492A16ACDF4B9D96BFEB61FCD454D9BA993BACC7D18C92"
+    },
+    {
+      "path": "reports\\m02\\INVENTORY.md",
+      "sha256": "45D68C64DCC2467098DC3193B5096B223AF7AD45B0AC2CC051844257F7CF4737"
+    },
+    {
+      "path": "reports\\m02\\M02_REPORT.md",
+      "sha256": "B78129E4CCD0CD5020BC9483550421073086BD12F882D8C2D74BAC3978130203"
+    },
+    {
+      "path": "reports\\m02\\muzzle.png",
+      "sha256": "2FF3E3A2B0C1CFD1DE9F98E3A6069526B1D42B07C93DE30C5DBE5DE0968E6829"
+    },
+    {
+      "path": "reports\\m02\\protected-baseline.json",
+      "sha256": "14FCFABF9A40BFB1112A916E207560072D4744410608A708FB55BA811CF1ED88"
+    },
+    {
+      "path": "reports\\m02\\release-gui.log",
+      "sha256": "6444324C5CFB70E37F57757A3FE4AFFBB0BA56364A76E6B6088F86394719E9D7"
+    },
+    {
+      "path": "reports\\m02\\release-gui.pid",
+      "sha256": "991140DF4F702C5D09D13D4C0AEA99614556FD9F3C20285F49C3970CED6C345F"
+    },
+    {
+      "path": "reports\\m02\\release-shot.jpg",
+      "sha256": "9558CB75669DD6DCE4F5E34FAAF0BAA8AD71F6E823EE22FC7B5F7262A620D0C2"
+    },
+    {
+      "path": "reports\\m02\\resource-audit.json",
+      "sha256": "5F7695E38BF7736E82116B7EF511899CCF7517CF65B8F8CA77D509A43F529C5C"
+    },
+    {
+      "path": "reports\\m02\\review-package.patch",
+      "sha256": "1CFB5A5CE899D1B3CE48483C26540073E7B5951268540E3C666CD5144B442CCF"
+    },
+    {
+      "path": "reports\\m02\\REVIEW.md",
+      "sha256": "D6346FC24C23B637534796A67FEAB2495A1124553CC4A5C9A2CAEC8B4093014E"
+    },
+    {
+      "path": "reports\\m02\\source-before.json",
+      "sha256": "6C9119417EAE7C8EEF96CCE97B42BE365BC0130019279306F9B012FF3C4A4E06"
+    },
+    {
+      "path": "reports\\m02\\validation-summary.json",
+      "sha256": "CBDBC278862A04BF82D22F4D4365F8E0DC2693BD831397673FB5F917C4B6629D"
+    },
+    {
+      "path": "reports\\m02\\baseline\\import.log",
+      "sha256": "F38F872E072EAB70E6EAC767437B80108E37BF58159E67D3F11A71A058D0FBAE"
+    },
+    {
+      "path": "reports\\m02\\baseline\\main-smoke.log",
+      "sha256": "83CF0B082206AF2AA236C83064FBCFA76BE1E00A4AA3558574B2F65965D9481C"
+    },
+    {
+      "path": "reports\\m02\\baseline\\tests-core-integration.log",
+      "sha256": "3CB79A63850937BCF36C5AFB38467F8274D05B429C6166D8F849B344C7762682"
+    },
+    {
+      "path": "reports\\m02\\baseline\\tests-depth.log",
+      "sha256": "F173CDCF97F9332285F7309775079F1AFDBF7681B254917CBD41A39D30E532B0"
+    },
+    {
+      "path": "reports\\m02\\baseline\\tests-enemy.log",
+      "sha256": "3A45E5BB9BB6CB52C6B5C40C855440CD9A3E457168BC9BFD4517D2D4CDB0BA40"
+    },
+    {
+      "path": "reports\\m02\\baseline\\tests-hud.log",
+      "sha256": "461707FBE4A31528CBA45DC2379C99D16630CABD60BBADC5D6B7E914FB41C46D"
+    },
+    {
+      "path": "reports\\m02\\final\\import.log",
+      "sha256": "26519C04DC21D59DE2AC1AC2E1FC08E67128A9E512E1531697FA299BF885D3F9"
+    },
+    {
+      "path": "reports\\m02\\final\\main-smoke.log",
+      "sha256": "83CF0B082206AF2AA236C83064FBCFA76BE1E00A4AA3558574B2F65965D9481C"
+    },
+    {
+      "path": "reports\\m02\\final\\tests-core-integration.log",
+      "sha256": "3CB79A63850937BCF36C5AFB38467F8274D05B429C6166D8F849B344C7762682"
+    },
+    {
+      "path": "reports\\m02\\final\\tests-depth.log",
+      "sha256": "F173CDCF97F9332285F7309775079F1AFDBF7681B254917CBD41A39D30E532B0"
+    },
+    {
+      "path": "reports\\m02\\final\\tests-enemy.log",
+      "sha256": "3A45E5BB9BB6CB52C6B5C40C855440CD9A3E457168BC9BFD4517D2D4CDB0BA40"
+    },
+    {
+      "path": "reports\\m02\\final\\tests-hud.log",
+      "sha256": "461707FBE4A31528CBA45DC2379C99D16630CABD60BBADC5D6B7E914FB41C46D"
+    },
+    {
+      "path": "reports\\m02\\final\\tests-m02-ai.log",
+      "sha256": "E9FD5C0D3D19411D1E9626185BBEF5CCC842154A40B0D49BF5691A8F1CFB6805"
+    },
+    {
+      "path": "reports\\m02\\final\\tests-m02-audio.log",
+      "sha256": "FBFC5A54118AFF97F21BAC6B758AED170DEED34B7D7C9DC1CFAF70BE6306AEFF"
+    },
+    {
+      "path": "reports\\m02\\final\\tests-m02-combat.log",
+      "sha256": "363D94F689BA29271FDC49A82DF4ADCDD954C689D258FB4BC230FE45C9B3CC6A"
+    },
+    {
+      "path": "reports\\m02\\final\\tests-m02-hud.log",
+      "sha256": "73F4DD19FCC4E06B990B317F6B390474BA747F965DDE38B65CB48191830FF796"
+    },
+    {
+      "path": "reports\\m02\\final\\tests-m02-protection.log",
+      "sha256": "FB5C575FBE0B6293A40E5A13598BEB6C366394D6155DBE6E89BB39583257B63D"
+    },
+    {
+      "path": "project.godot",
+      "sha256": "AFC31C4E6819065D765D319796F6D781D4AF277987F7283459F7B39F362B7BC9"
+    },
+    {
+      "path": "export_presets.cfg",
+      "sha256": "0E9207BA34BB5B69D9D65310B1DD24E49117A745F72053CB55CC1A92CE452917"
+    },
+    {
+      "path": "README.md",
+      "sha256": "F82CB27A61AC0E9202606D3C7545074A7554EEB6496CAC798039A03BA68525ED"
+    },
+    {
+      "path": "LICENSES.md",
+      "sha256": "8D2EF481EFC6BA38F7836F1C6749A43AE9BF91EAD921082EC53B65849EDE95F7"
+    },
+    {
+      "path": "icon.svg",
+      "sha256": "DEE74C7FC6D895B9C0366EB8E8F538A64E64F0B83A36492CEE28AECFE0A8DF70"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "8F7FB52A853394E74217035BC2EE3732398A33D92F5516001263F92A2A999075"
+    }
+  ],
+  "oldBuilds": [
+    {
+      "path": "builds\\ZeroBoundary-0.2.0-Windows-x64.zip",
+      "sha256": "DC7F3FDC157489FECBBD1A4905006091A88625960B8A9DB8A63AE5269798E33F"
+    },
+    {
+      "path": "builds\\ZeroBoundary-M02-Windows-x64.zip",
+      "sha256": "0FBF81BFD355B666A6052DC81BBD578D9246224EF55D065B6266208BC3E983FC"
+    },
+    {
+      "path": "builds\\ZeroBoundary-P0-Windows-x64.zip",
+      "sha256": "DC7F3FDC157489FECBBD1A4905006091A88625960B8A9DB8A63AE5269798E33F"
+    },
+    {
+      "path": "builds\\archive\\ZeroBoundary-flat-P0-Windows-x64.zip",
+      "sha256": "6F1B04A0163E0B8B4E7D1D5A200A559ADDCB43FA542DA63C910FD8034F7077CB"
+    },
+    {
+      "path": "builds\\archive\\ZeroBoundary-flat-P0.exe",
+      "sha256": "3195E9C2F7ABA5521E722944256367E5BEAC7A685319A5420F26FD499A88EC78"
+    },
+    {
+      "path": "builds\\M02\\windows\\立体效果更新.md",
+      "sha256": "E23DE57C4913EFF1D9A31AAA592B3BA2610EEEA401B8A12E7A0B185ECB49459F"
+    },
+    {
+      "path": "builds\\M02\\windows\\审计报告.md",
+      "sha256": "5784EF023F3FE89A18CEBE3B14A8F416A6FCC5797CC36F5F680BD68B75A9BC85"
+    },
+    {
+      "path": "builds\\M02\\windows\\使用说明.md",
+      "sha256": "F82CB27A61AC0E9202606D3C7545074A7554EEB6496CAC798039A03BA68525ED"
+    },
+    {
+      "path": "builds\\M02\\windows\\LICENSES.md",
+      "sha256": "8D2EF481EFC6BA38F7836F1C6749A43AE9BF91EAD921082EC53B65849EDE95F7"
+    },
+    {
+      "path": "builds\\M02\\windows\\M02独立审查.md",
+      "sha256": "D6346FC24C23B637534796A67FEAB2495A1124553CC4A5C9A2CAEC8B4093014E"
+    },
+    {
+      "path": "builds\\M02\\windows\\M02命中反馈.png",
+      "sha256": "DCCBB909FAC048F60CB07DBD83B976707142AD1FE9E8B573ABA6399ABEC49A91"
+    },
+    {
+      "path": "builds\\M02\\windows\\M02验收报告.md",
+      "sha256": "B78129E4CCD0CD5020BC9483550421073086BD12F882D8C2D74BAC3978130203"
+    },
+    {
+      "path": "builds\\M02\\windows\\ZeroBoundary.exe",
+      "sha256": "5BD25D740FA5E112C1F9C6A7543B2D3A964ACF77D293E1EC99287E08DC8C213F"
+    },
+    {
+      "path": "builds\\windows\\立体效果更新.md",
+      "sha256": "E23DE57C4913EFF1D9A31AAA592B3BA2610EEEA401B8A12E7A0B185ECB49459F"
+    },
+    {
+      "path": "builds\\windows\\立体效果预览.png",
+      "sha256": "144B6A348DC82A9297529ADF00C300EEC605192CB3333F4C7B3AA310038B47F8"
+    },
+    {
+      "path": "builds\\windows\\立体效果预览.png.import",
+      "sha256": "754DCB25E39104EB001C2D7833890EB3F44DFE473D42F41FA53F24FE82247F39"
+    },
+    {
+      "path": "builds\\windows\\审计报告.md",
+      "sha256": "5784EF023F3FE89A18CEBE3B14A8F416A6FCC5797CC36F5F680BD68B75A9BC85"
+    },
+    {
+      "path": "builds\\windows\\使用说明.md",
+      "sha256": "A016F2029E014355752B5CC77D97563CAFC3CE89A7BA755089BE17EC71CCEC17"
+    },
+    {
+      "path": "builds\\windows\\LICENSES.md",
+      "sha256": "8D2EF481EFC6BA38F7836F1C6749A43AE9BF91EAD921082EC53B65849EDE95F7"
+    },
+    {
+      "path": "builds\\windows\\ZeroBoundary.exe",
+      "sha256": "D02BE0C04E25A1337547BD3E2547B5AA42933379132BD8760E8EDEF80E95DD06"
+    }
+  ]
+}

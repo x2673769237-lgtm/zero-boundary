@@ -1,0 +1,1329 @@
+M02 final implementation diff; baseline backup retained; no staged files or commits.
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\.tools\backups\m02-20261103-020715\scripts\combat\weapon_config.gd', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\scripts\combat\weapon_config.gd', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\.tools\\backups\\m02-20261103-020715\\scripts\\combat\\weapon_config.gd" "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\scripts\\combat\\weapon_config.gd"
+index 9ea0706..cbbdbad 100644
+--- "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\.tools\\backups\\m02-20261103-020715\\scripts\\combat\\weapon_config.gd"
++++ "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\scripts\\combat\\weapon_config.gd"
+@@ -6,3 +6,11 @@ extends Resource
+ @export var reload_duration: float = 1.4
+ @export var damage: float = 25.0
+ @export var projectile_speed: float = 900.0
++@export_range(0.01, 10.0, 0.01) var projectile_lifetime: float = 1.8
++@export var fire_sound: AudioStream
++@export var hit_sound: AudioStream
++@export var wall_hit_sound: AudioStream
++@export_range(-60.0, 0.0, 0.5) var fire_volume_db: float = -15.0
++@export_range(-60.0, 0.0, 0.5) var hit_volume_db: float = -18.0
++@export_range(0.0, 4.0, 0.1) var recoil_pixels: float = 2.0
++@export_range(1.0, 60.0, 1.0) var recoil_recovery: float = 28.0
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\.tools\backups\m02-20261103-020715\scripts\combat\weapon_state.gd', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\scripts\combat\weapon_state.gd', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\.tools\\backups\\m02-20261103-020715\\scripts\\combat\\weapon_state.gd" "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\scripts\\combat\\weapon_state.gd"
+index 973c0bd..737c25c 100644
+--- "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\.tools\\backups\\m02-20261103-020715\\scripts\\combat\\weapon_state.gd"
++++ "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\scripts\\combat\\weapon_state.gd"
+@@ -1,4 +1,5 @@
+ extends RefCounted
++signal cancelled
+ 
+ var config: Resource
+ var ammo: int
+@@ -6,6 +7,7 @@ var reserve: int
+ var cooldown: float = 0.0
+ var reloading: bool = false
+ var reload_remaining: float = 0.0
++var reload_total: float = 0.0
+ var disabled: bool = false
+ 
+ func _init(data: Resource = null) -> void:
+@@ -16,8 +18,11 @@ func _init(data: Resource = null) -> void:
+ func tick(delta: float) -> void:
+ 	if not is_finite(delta) or delta <= 0.0 or disabled:
+ 		return
+-	# 保留最多一帧的余量，避免8发/秒在60Hz下被量化成7.5发/秒。
++	# 保留正常物理步的余量，避免8发/秒在60Hz下被量化成7.5发/秒。
+ 	cooldown = cooldown - delta if cooldown > 0.0 else 0.0
++	# 丢弃卡顿累积的一整发以上债务，不能在同一帧靠负冷却连发。
++	if cooldown <= -_interval():
++		cooldown = 0.0
+ 	if reloading:
+ 		reload_remaining = maxf(0.0, reload_remaining - delta)
+ 		if reload_remaining <= 0.00001:
+@@ -30,17 +35,25 @@ func try_fire() -> bool:
+ 	if disabled or reloading or cooldown > 0.00001 or ammo <= 0:
+ 		return false
+ 	ammo -= 1
+-	cooldown += 1.0 / maxf(0.01, config.fire_rate)
++	cooldown = maxf(0.00002, cooldown + _interval())
+ 	return true
+ 
+ func start_reload() -> bool:
+ 	if disabled or reloading or reserve <= 0 or ammo >= config.magazine_size:
+ 		return false
+ 	reloading = true
+-	reload_remaining = maxf(0.01, config.reload_duration)
++	reload_total = maxf(0.01, config.reload_duration)
++	reload_remaining = reload_total
+ 	return true
+ 
+ func cancel() -> void:
++	if disabled:
++		return
+ 	disabled = true
+ 	reloading = false
+ 	reload_remaining = 0.0
++	reload_total = 0.0
++	cancelled.emit()
++
++func _interval() -> float:
++	return 1.0 / maxf(0.01, config.fire_rate)
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\.tools\backups\m02-20261103-020715\scripts\combat\weapon.gd', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\scripts\combat\weapon.gd', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\.tools\\backups\\m02-20261103-020715\\scripts\\combat\\weapon.gd" "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\scripts\\combat\\weapon.gd"
+index 4de5002..9474f23 100644
+--- "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\.tools\\backups\\m02-20261103-020715\\scripts\\combat\\weapon.gd"
++++ "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\scripts\\combat\\weapon.gd"
+@@ -6,18 +6,27 @@ var state: RefCounted
+ var wielder: CharacterBody2D
+ var flash: float = 0.0
+ var sound: AudioStreamPlayer2D
++var recoil: float = 0.0
++var _fallback_sound: AudioStreamWAV
++var _sound_remaining: float = 0.0
+ 
+ func _ready() -> void:
+ 	state = preload("res://scripts/combat/weapon_state.gd").new(config)
++	state.cancelled.connect(_on_cancel)
+ 	wielder = get_parent() as CharacterBody2D
+ 	sound = AudioStreamPlayer2D.new()
+-	sound.stream = _shot_sound()
+-	sound.volume_db = -15.0
++	_fallback_sound = _shot_sound()
++	sound.stream = config.fire_sound if config.fire_sound != null else _fallback_sound
++	sound.volume_db = config.fire_volume_db
+ 	add_child(sound)
+ 
+ func tick(delta: float) -> void:
+ 	state.tick(delta)
+ 	flash = maxf(0.0, flash - delta)
++	recoil = maxf(0.0, recoil - delta * maxf(1.0, config.recoil_recovery))
++	_sound_remaining = maxf(0.0, _sound_remaining - delta)
++	if _sound_remaining <= 0.0 and sound.playing:
++		sound.stop()
+ 	queue_redraw()
+ 
+ func aim_at(target: Vector2) -> void:
+@@ -32,15 +41,30 @@ func try_shoot() -> bool:
+ 		return false
+ 	var bullet: Node2D = preload("res://scripts/combat/projectile.gd").new()
+ 	# 从身体中心扫掠，避免枪口越过薄墙后在墙另一侧生成弹丸。
+-	bullet.configure(wielder.global_position, Vector2.RIGHT.rotated(global_rotation), config.damage, config.projectile_speed, 5, [wielder.get_rid()] as Array[RID])
++	bullet.configure(wielder.global_position, Vector2.RIGHT.rotated(global_rotation), config.damage, config.projectile_speed, 5, [wielder.get_rid()] as Array[RID], config)
+ 	get_tree().current_scene.add_child(bullet)
+ 	flash = 0.055
++	recoil = clampf(config.recoil_pixels, 0.0, 4.0)
++	sound.stream = config.fire_sound if config.fire_sound != null else _fallback_sound
++	sound.volume_db = clampf(config.fire_volume_db, -60.0, 0.0)
+ 	sound.pitch_scale = randf_range(0.92, 1.06)
+ 	sound.play()
++	# 作为单次射击音效使用，不让循环或未知长度的资源永久播放。
++	var length: float = sound.stream.get_length()
++	_sound_remaining = clampf(length / sound.pitch_scale + 0.03, 0.05, 2.0) if length > 0.0 and is_finite(length) else 2.0
+ 	shot_fired.emit()
+ 	return true
+ 
++func _on_cancel() -> void:
++	sound.stop()
++	_sound_remaining = 0.0
++	flash = 0.0
++	recoil = 0.0
++	queue_redraw()
++
+ func _draw() -> void:
++	# 仅移动武器绘制，不移动节点、准星、玩家或Camera2D。
++	draw_set_transform(Vector2(-recoil, 0))
+ 	draw_rect(Rect2(4, -4, 22, 8), Color("101a24"))
+ 	draw_rect(Rect2(2, -2, 6, 5), Color("405764"))
+ 	draw_rect(Rect2(8, -3, 14, 5), Color("738992"))
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\.tools\backups\m02-20261103-020715\scripts\combat\projectile.gd', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\scripts\combat\projectile.gd', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\.tools\\backups\\m02-20261103-020715\\scripts\\combat\\projectile.gd" "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\scripts\\combat\\projectile.gd"
+index 30e870d..7012dee 100644
+--- "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\.tools\\backups\\m02-20261103-020715\\scripts\\combat\\projectile.gd"
++++ "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\scripts\\combat\\projectile.gd"
+@@ -1,6 +1,8 @@
+ extends Node2D
+ ## 在物理帧内扫掠完整位移；墙体与目标按最近交点处理。
+ const DEPTH: Script = preload("res://scripts/visual/depth.gd")
++const IMPACT: Script = preload("res://scripts/combat/impact_effect.gd")
++signal impacted(point: Vector2, hit_actor: bool)
+ var direction: Vector2 = Vector2.RIGHT
+ var damage: float = 25.0
+ var speed: float = 900.0
+@@ -9,8 +11,11 @@ var excluded: Array[RID] = []
+ var lifetime: float = 1.8
+ var consumed: bool = false
+ var tint: Color = Color("92fff0")
++var hit_sound: AudioStream
++var wall_hit_sound: AudioStream
++var hit_volume_db: float = -18.0
+ 
+-func configure(origin: Vector2, heading: Vector2, amount: float, velocity_value: float, collision_mask_value: int, excluded_rids: Array[RID]) -> void:
++func configure(origin: Vector2, heading: Vector2, amount: float, velocity_value: float, collision_mask_value: int, excluded_rids: Array[RID], settings: Resource = null) -> void:
+ 	position = origin
+ 	direction = heading.normalized()
+ 	damage = amount
+@@ -19,6 +24,11 @@ func configure(origin: Vector2, heading: Vector2, amount: float, velocity_value:
+ 	excluded = excluded_rids.duplicate()
+ 	rotation = direction.angle()
+ 	tint = Color("ff986c") if mask == 3 else Color("92fff0")
++	if settings != null:
++		lifetime = maxf(0.001, settings.projectile_lifetime) if is_finite(settings.projectile_lifetime) else 1.8
++		hit_sound = settings.hit_sound
++		wall_hit_sound = settings.wall_hit_sound
++		hit_volume_db = settings.hit_volume_db
+ 
+ func _ready() -> void:
+ 	process_mode = Node.PROCESS_MODE_PAUSABLE
+@@ -28,11 +38,15 @@ func _ready() -> void:
+ func _physics_process(delta: float) -> void:
+ 	if consumed:
+ 		return
+-	lifetime -= delta
+-	if lifetime <= 0.0:
++	if not is_finite(delta) or delta <= 0.0:
++		return
++	var travel_time: float = minf(delta, maxf(0.0, lifetime))
++	lifetime = maxf(0.0, lifetime - delta)
++	if travel_time <= 0.0:
++		consumed = true
+ 		queue_free()
+ 		return
+-	var end: Vector2 = global_position + direction * speed * delta
++	var end: Vector2 = global_position + direction * speed * travel_time
+ 	var query := PhysicsRayQueryParameters2D.create(global_position, end, mask, excluded)
+ 	query.hit_from_inside = true
+ 	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(query)
+@@ -41,12 +55,18 @@ func _physics_process(delta: float) -> void:
+ 		global_position = hit.position
+ 		DEPTH.apply(self, global_position.y)
+ 		var target: Object = hit.collider
+-		if is_instance_valid(target) and target.has_method("take_damage"):
++		var hit_actor: bool = is_instance_valid(target) and target.has_method("take_damage")
++		IMPACT.spawn(get_parent(), global_position, hit.normal, hit_actor, hit_sound if hit_actor else wall_hit_sound, hit_volume_db)
++		if hit_actor:
+ 			target.take_damage(damage)
++		impacted.emit(global_position, hit_actor)
+ 		queue_free()
+ 	else:
+ 		global_position = end
+ 		DEPTH.apply(self, global_position.y)
++		if lifetime <= 0.0:
++			consumed = true
++			queue_free()
+ 
+ func _draw() -> void:
+ 	# Cancel the node's rotation for translation only: the height stays world-up.
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\scripts\combat\impact_effect.gd', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\scripts\\combat\\impact_effect.gd" "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\scripts\\combat\\impact_effect.gd"
+new file mode 100644
+index 0000000..8f6e7fb
+--- /dev/null
++++ "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\scripts\\combat\\impact_effect.gd"
+@@ -0,0 +1,54 @@
++extends Node2D
++## 只播放短时像素火花与可选音效，不承担命中或伤害计算。
++const DEPTH: Script = preload("res://scripts/visual/depth.gd")
++const MAX_EFFECTS: int = 24
++const VISUAL_DURATION: float = 0.12
++const MAX_AUDIO_DURATION: float = 2.0
++var elapsed: float = 0.0
++var surface_normal: Vector2 = Vector2.LEFT
++var actor_hit: bool = false
++var audio: AudioStreamPlayer2D
++
++static func spawn(parent: Node, point: Vector2, normal: Vector2, hit_actor: bool, stream: AudioStream = null, volume_db: float = -18.0) -> Node2D:
++	if not is_instance_valid(parent) or not parent.is_inside_tree() or parent.is_queued_for_deletion():
++		return null
++	if parent.get_tree().get_nodes_in_group("combat_feedback").size() >= MAX_EFFECTS:
++		return null
++	var effect: Node2D = load("res://scripts/combat/impact_effect.gd").new()
++	effect.position = point
++	effect.surface_normal = normal.normalized() if not normal.is_zero_approx() else Vector2.LEFT
++	effect.actor_hit = hit_actor
++	parent.add_child(effect)
++	if stream != null:
++		effect.audio = AudioStreamPlayer2D.new()
++		effect.audio.name = "ImpactAudio"
++		effect.audio.stream = stream
++		effect.audio.volume_db = clampf(volume_db, -60.0, 0.0)
++		effect.add_child(effect.audio)
++		effect.audio.play()
++	return effect
++
++func _ready() -> void:
++	process_mode = Node.PROCESS_MODE_PAUSABLE
++	add_to_group("combat_feedback")
++	DEPTH.apply(self, global_position.y)
++
++func _process(delta: float) -> void:
++	elapsed += delta
++	if elapsed >= MAX_AUDIO_DURATION or (elapsed >= VISUAL_DURATION and (audio == null or not audio.playing)):
++		queue_free()
++		return
++	modulate.a = clampf(1.0 - elapsed / VISUAL_DURATION, 0.0, 1.0)
++	queue_redraw()
++
++func _draw() -> void:
++	draw_set_transform(DEPTH.HAND_OFFSET)
++	var color: Color = Color("8ce9da") if actor_hit else Color("e7be7b")
++	var travel: float = minf(elapsed / VISUAL_DURATION, 1.0)
++	for i: int in range(4):
++		var direction: Vector2 = surface_normal.rotated(-0.9 + float(i) * 0.6)
++		var start: Vector2 = (direction * travel * 6.0).round()
++		var end: Vector2 = start + (direction * (3.0 - travel * 2.0)).round()
++		draw_line(start, end, color, 1.0)
++	if elapsed < 0.05:
++		draw_rect(Rect2(-1, -1, 2, 2), Color("fff1c6"))
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\.tools\backups\m02-20261103-020715\scripts\ui\hud.gd', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\scripts\ui\hud.gd', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\.tools\\backups\\m02-20261103-020715\\scripts\\ui\\hud.gd" "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\scripts\\ui\\hud.gd"
+index 3aeaad1..61ff0ee 100644
+--- "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\.tools\\backups\\m02-20261103-020715\\scripts\\ui\\hud.gd"
++++ "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\scripts\\ui\\hud.gd"
+@@ -188,8 +188,19 @@ func _refresh() -> void:
+ 	_magazine_bar.visible = not reloading
+ 	_reload_bar.visible = reloading
+ 	if reloading:
+-		# The P0 weapon's agreed duration is 1.4 s; this HUD needs no extra config API.
+-		_reload_bar.value = clampf(1.0 - reload_remaining / 1.4, 0.0, 1.0) * 100.0
++		# Read the duration captured by this reload, not mutable next-reload tuning.
++		var duration_value: Variant = state.get("reload_total")
++		var reload_total: float = 0.0
++		if duration_value is float or duration_value is int:
++			reload_total = float(duration_value)
++		if not is_finite(reload_total) or reload_total <= 0.0:
++			# Compatibility for older presentation fixtures without reload_total.
++			duration_value = config.get("reload_duration")
++			reload_total = 1.4
++			if duration_value is float or duration_value is int:
++				if is_finite(float(duration_value)):
++					reload_total = maxf(0.01, float(duration_value))
++		_reload_bar.value = clampf(1.0 - reload_remaining / reload_total, 0.0, 1.0) * 100.0
+ 		_weapon_status.text = "装填 %.1fs" % reload_remaining
+ 	else:
+ 		_weapon_status.text = "R 换弹" if ammo == 0 and reserve > 0 else ("弹药耗尽" if ammo == 0 else "全自动")
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\.tools\backups\m02-20261103-020715\tools\verify.ps1', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\tools\verify.ps1', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\.tools\\backups\\m02-20261103-020715\\tools\\verify.ps1" "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\tools\\verify.ps1"
+index c4e58c1..d2d136f 100644
+--- "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\.tools\\backups\\m02-20261103-020715\\tools\\verify.ps1"
++++ "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\tools\\verify.ps1"
+@@ -1,20 +1,29 @@
+-param([string]$GodotPath = (Join-Path $PSScriptRoot '..\.tools\godot\editor\Godot_v4.7.2-stable_win64_console.exe'))
++param(
++    [string]$GodotPath = (Join-Path $PSScriptRoot '..\.tools\godot\editor\Godot_v4.7.2-stable_win64_console.exe'),
++    [string]$LogDirectory = 'reports'
++)
+ $ErrorActionPreference = 'Stop'
+ $projectRoot = Split-Path -Parent $PSScriptRoot
+ if (-not (Test-Path -LiteralPath $GodotPath)) { throw "Godot不存在：$GodotPath。先运行 tools\provision-engine.ps1 或用 -GodotPath 指定编辑器。" }
+-$logDir = Join-Path $projectRoot 'reports'
++$logDir = if ([IO.Path]::IsPathRooted($LogDirectory)) { $LogDirectory } else { Join-Path $projectRoot $LogDirectory }
+ New-Item -ItemType Directory -Path $logDir -Force | Out-Null
+ function Invoke-Check([string]$Name, [string[]]$Arguments) {
+     $output = & $GodotPath @Arguments 2>&1
+     $code = $LASTEXITCODE
+-    $output | Set-Content -LiteralPath (Join-Path $logDir "$Name.log") -Encoding utf8
++    $logPath = Join-Path $logDir "$Name.log"
++    $output | Set-Content -LiteralPath $logPath -Encoding utf8
+     $output | Select-Object -Last 7 | Write-Host
+-    if ($code -ne 0 -or ($output -match '(?m)(SCRIPT ERROR:|ERROR:|WARNING:)')) { throw "$Name 验证失败，退出码 $code；参阅 reports\$Name.log" }
++    if ($code -ne 0 -or ($output -match '(?m)(SCRIPT ERROR:|ERROR:|WARNING:)')) { throw "$Name 验证失败，退出码 $code；参阅 $logPath" }
+ }
+ Invoke-Check 'import' @('--headless','--path',$projectRoot,'--editor','--quit-after','120')
+ Invoke-Check 'tests-core-integration' @('--headless','--path',$projectRoot,'--script','res://tests/run_tests.gd')
+ Invoke-Check 'tests-enemy' @('--headless','--path',$projectRoot,'--script','res://tests/test_enemy.gd')
+ Invoke-Check 'tests-hud' @('--headless','--path',$projectRoot,'--script','res://tests/test_hud.gd')
+ Invoke-Check 'tests-depth' @('--headless','--path',$projectRoot,'--script','res://tests/test_depth.gd')
++Invoke-Check 'tests-m02-combat' @('--headless','--path',$projectRoot,'--script','res://tests/test_m02_combat.gd')
++Invoke-Check 'tests-m02-audio' @('--headless','--path',$projectRoot,'--script','res://tests/test_m02_audio.gd')
++Invoke-Check 'tests-m02-ai' @('--headless','--path',$projectRoot,'--script','res://tests/test_m02_ai.gd')
++Invoke-Check 'tests-m02-hud' @('--headless','--path',$projectRoot,'--script','res://tests/test_m02_hud.gd')
++Invoke-Check 'tests-m02-protection' @('--headless','--path',$projectRoot,'--script','res://tests/test_m02_protection.gd')
+ Invoke-Check 'main-smoke' @('--headless','--path',$projectRoot,'--fixed-fps','60','--quit-after','1800')
+ Write-Host '全部命令完成，且无 Error/Warning。'
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\.tools\backups\m02-20261103-020715\tools\build-windows.ps1', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\tools\build-windows.ps1', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\.tools\\backups\\m02-20261103-020715\\tools\\build-windows.ps1" "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\tools\\build-windows.ps1"
+index 97ee999..c656be6 100644
+--- "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\.tools\\backups\\m02-20261103-020715\\tools\\build-windows.ps1"
++++ "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\tools\\build-windows.ps1"
+@@ -1,14 +1,21 @@
+-param([string]$GodotPath = (Join-Path $PSScriptRoot '..\.tools\godot\editor\Godot_v4.7.2-stable_win64_console.exe'))
++param(
++    [string]$GodotPath = (Join-Path $PSScriptRoot '..\.tools\godot\editor\Godot_v4.7.2-stable_win64_console.exe'),
++    [string]$OutputDirectory = 'builds\windows',
++    [string]$LogDirectory = 'reports'
++)
+ $ErrorActionPreference = 'Stop'
+ $projectRoot = Split-Path -Parent $PSScriptRoot
+-$destination = Join-Path $projectRoot 'builds\windows'
++$destination = if ([IO.Path]::IsPathRooted($OutputDirectory)) { $OutputDirectory } else { Join-Path $projectRoot $OutputDirectory }
++$logDir = if ([IO.Path]::IsPathRooted($LogDirectory)) { $LogDirectory } else { Join-Path $projectRoot $LogDirectory }
+ if (-not (Test-Path -LiteralPath $GodotPath)) { throw "Godot不存在：$GodotPath" }
+ New-Item -ItemType Directory -Path $destination -Force | Out-Null
++New-Item -ItemType Directory -Path $logDir -Force | Out-Null
+ $output = & $GodotPath --headless --path $projectRoot --export-release 'Windows Desktop' (Join-Path $destination 'ZeroBoundary.exe') 2>&1
+ $code = $LASTEXITCODE
+-$output | Set-Content -LiteralPath (Join-Path $projectRoot 'reports\export.log') -Encoding utf8
++$exportLog = Join-Path $logDir 'export.log'
++$output | Set-Content -LiteralPath $exportLog -Encoding utf8
+ $output | Select-Object -Last 12 | Write-Host
+-if ($code -ne 0 -or $output -match '(?m)(SCRIPT ERROR:|ERROR:|WARNING:)') { throw "导出失败或有诊断，退出码 $code，参阅 reports\export.log" }
++if ($code -ne 0 -or $output -match '(?m)(SCRIPT ERROR:|ERROR:|WARNING:)') { throw "导出失败或有诊断，退出码 $code，参阅 $exportLog" }
+ Copy-Item -LiteralPath (Join-Path $projectRoot 'README.md') -Destination (Join-Path $destination '使用说明.md')
+ Copy-Item -LiteralPath (Join-Path $projectRoot 'LICENSES.md') -Destination $destination
+ if (Test-Path -LiteralPath (Join-Path $projectRoot 'reports\AUDIT_REPORT.md')) {
+@@ -17,4 +24,7 @@ if (Test-Path -LiteralPath (Join-Path $projectRoot 'reports\AUDIT_REPORT.md')) {
+ if (Test-Path -LiteralPath (Join-Path $projectRoot 'reports\DEPTH_UPDATE.md')) {
+     Copy-Item -LiteralPath (Join-Path $projectRoot 'reports\DEPTH_UPDATE.md') -Destination (Join-Path $destination '立体效果更新.md')
+ }
++if (Test-Path -LiteralPath (Join-Path $projectRoot 'reports\m02\M02_REPORT.md')) {
++    Copy-Item -LiteralPath (Join-Path $projectRoot 'reports\m02\M02_REPORT.md') -Destination (Join-Path $destination 'M02验收报告.md')
++}
+ Get-FileHash -LiteralPath (Join-Path $destination 'ZeroBoundary.exe') -Algorithm SHA256 | Format-List
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\tools\capture-m02.gd', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\tools\\capture-m02.gd" "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\tools\\capture-m02.gd"
+new file mode 100644
+index 0000000..982cf8c
+--- /dev/null
++++ "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\tools\\capture-m02.gd"
+@@ -0,0 +1,60 @@
++extends SceneTree
++## 实际GPU固定帧验收，不修改Camera或视口设置。
++class WeaponClock extends Node:
++	var weapon: Node
++	func _process(delta: float) -> void:
++		if is_instance_valid(weapon):
++			weapon.tick(delta)
++
++var game: Node
++var impact_received: bool = false
++
++func _initialize() -> void:
++	call_deferred("_run")
++
++func _run() -> void:
++	game = load("res://scenes/main.tscn").instantiate()
++	root.add_child(game)
++	current_scene = game
++	game.set_process(false)
++	game.player.set_physics_process(false)
++	for enemy: Node in get_nodes_in_group("enemies"):
++		enemy.set_physics_process(false)
++	var target: CharacterBody2D = get_nodes_in_group("enemies")[0]
++	target.position = Vector2(300, 480)
++	load("res://scripts/visual/depth.gd").apply(target, target.global_position.y)
++	var clock := WeaponClock.new()
++	clock.weapon = game.player.weapon
++	clock.process_mode = Node.PROCESS_MODE_PAUSABLE
++	game.add_child(clock)
++	DisplayServer.window_set_title("零界 M02 · 战斗反馈验收")
++	for i: int in range(4):
++		paused = false
++		await physics_frame
++	await _capture("idle.png")
++	game.player.weapon.aim_at(target.global_position)
++	game.player.weapon.try_shoot()
++	var bullet: Node = get_nodes_in_group("projectiles")[0]
++	bullet.impacted.connect(func(_point: Vector2, _actor: bool) -> void: impact_received = true)
++	paused = false
++	await process_frame
++	await _capture("muzzle.png")
++	for i: int in range(45):
++		if impact_received:
++			break
++		paused = false
++		await physics_frame
++	await _capture("hit.png")
++	print("M02 GPU: impact=", impact_received, " enemy_hp=", target.health.current, " ammo=", game.player.weapon.state.ammo)
++	var success: bool = impact_received and target.health.current == 75.0 and game.player.weapon.state.ammo == 29
++	game.queue_free()
++	await process_frame
++	quit(0 if success else 1)
++
++func _capture(filename: String) -> void:
++	await RenderingServer.frame_post_draw
++	var frame: Image = root.get_texture().get_image()
++	var result: Error = frame.save_png(ProjectSettings.globalize_path("res://reports/m02/" + filename))
++	if result != OK:
++		push_error("保存反馈截图失败: " + filename)
++	print("CAPTURED M02: ", filename, " ", frame.get_size())
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\tests\test_m02_combat.gd', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\tests\\test_m02_combat.gd" "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\tests\\test_m02_combat.gd"
+new file mode 100644
+index 0000000..12c8ed9
+--- /dev/null
++++ "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\tests\\test_m02_combat.gd"
+@@ -0,0 +1,180 @@
++extends SceneTree
++
++class Target extends StaticBody2D:
++	var health: float = 100.0
++	var hits: int = 0
++	func take_damage(amount: float) -> void:
++		hits += 1
++		health -= amount
++
++var checks: int = 0
++var failures: int = 0
++
++func _initialize() -> void:
++	call_deferred("_run")
++
++func check(condition: bool, description: String) -> void:
++	checks += 1
++	if condition:
++		print("PASS: " + description)
++	else:
++		failures += 1
++		push_error("FAIL: " + description)
++
++func _run() -> void:
++	_test_cadence()
++	await _test_lifetime()
++	if not "--bugs-only" in OS.get_cmdline_user_args():
++		await _test_held_fire()
++		await _test_feedback()
++	print("M02 COMBAT: %d checks, %d failures" % [checks, failures])
++	quit(0 if failures == 0 else 1)
++
++func _test_cadence() -> void:
++	var config: Resource = load("res://scripts/combat/weapon_config.gd").new()
++	var state: RefCounted = load("res://scripts/combat/weapon_state.gd").new(config)
++	state.try_fire()
++	state.tick(0.5)
++	check(state.try_fire(), "卡顿后允许下一发")
++	check(not state.try_fire(), "卡顿后同帧再次开火仍被冷却拒绝")
++	state = load("res://scripts/combat/weapon_state.gd").new(config)
++	state.try_fire()
++	state.tick(0.249999)
++	state.try_fire()
++	check(not state.try_fire(), "冷却余量接近一整间隔时不能重入")
++	for hz: int in [30, 60, 144]:
++		state = load("res://scripts/combat/weapon_state.gd").new(config)
++		var count: int = 0
++		for frame: int in range(hz * 2):
++			state.tick(1.0 / hz)
++			if state.try_fire():
++				count += 1
++		check(count == 16, "%dHz两秒仍为16发" % hz)
++	state.ammo = 0
++	var reserve: int = state.reserve
++	var empty_rejected: bool = true
++	for i: int in range(50):
++		state.tick(0.2)
++		if state.try_fire():
++			empty_rejected = false
++	check(empty_rejected, "空弹匣连续50次尝试都不产生有效射击")
++	check(state.reserve == reserve and state.ammo == 0, "空弹射击不动备弹且弹匣不变负")
++
++func _make_target(stage: Node, point: Vector2) -> Target:
++	var target := Target.new()
++	target.position = point
++	target.collision_layer = 4
++	target.collision_mask = 0
++	var shape := CollisionShape2D.new()
++	var rect := RectangleShape2D.new()
++	rect.size = Vector2(4, 40)
++	shape.shape = rect
++	target.add_child(shape)
++	stage.add_child(target)
++	return target
++
++func _test_lifetime() -> void:
++	var stage := Node2D.new()
++	root.add_child(stage)
++	current_scene = stage
++	var near: Target = _make_target(stage, Vector2(150, 200))
++	var far: Target = _make_target(stage, Vector2(160, 300))
++	await physics_frame
++	await physics_frame
++	for y: int in [200, 300]:
++		var bullet: Node2D = load("res://scripts/combat/projectile.gd").new()
++		bullet.configure(Vector2(140, y), Vector2.RIGHT, 25.0, 1000.0, 5, [] as Array[RID])
++		bullet.lifetime = 0.012
++		stage.add_child(bullet)
++	await physics_frame
++	await physics_frame
++	check(near.hits == 1 and near.health == 75.0, "弹丸寿命末段仍正确扫掠并伤害一次")
++	check(far.hits == 0, "末段只前进剩余寿命，不超出射程")
++	check(get_nodes_in_group("projectiles").is_empty(), "过期弹丸均已释放")
++	stage.queue_free()
++	await process_frame
++
++func _test_feedback() -> void:
++	var config: Resource = load("res://scripts/combat/weapon_config.gd").new()
++	var has_lifetime: bool = config.get("projectile_lifetime") != null
++	check(has_lifetime, "Resource提供弹丸存在时间")
++	check(ResourceLoader.exists("res://scripts/combat/impact_effect.gd"), "提供短时撞击反馈")
++	if not has_lifetime or not ResourceLoader.exists("res://scripts/combat/impact_effect.gd"):
++		return
++	var game: Node = load("res://scenes/main.tscn").instantiate()
++	root.add_child(game)
++	current_scene = game
++	game.player.set_physics_process(false)
++	for enemy: Node in get_nodes_in_group("enemies"):
++		enemy.set_physics_process(false)
++	var weapon: Node2D = game.player.weapon
++	weapon.config.projectile_lifetime = 0.075
++	var sample := AudioStreamWAV.new()
++	sample.format = AudioStreamWAV.FORMAT_16_BITS
++	sample.mix_rate = 22050
++	sample.data = PackedByteArray([0, 0, 0, 0])
++	weapon.config.fire_sound = sample
++	weapon.aim_at(game.player.global_position + Vector2.RIGHT * 200)
++	var ammo_before: int = weapon.state.ammo
++	var camera: Camera2D = game.player.get_node("Camera2D")
++	var before_transform: Transform2D = camera.transform
++	check(weapon.try_shoot() and weapon.state.ammo == ammo_before - 1, "武器实际生成一颗弹丸并扣一发")
++	check(weapon.sound.stream == sample, "可配置射击音频实际接入播放器")
++	check(weapon.recoil > 0.0 and weapon.recoil <= 4.0, "后坐只在武器显示上轻微生效")
++	check(camera.transform == before_transform, "开火不修改Camera变换")
++	var shots: Array[Node] = get_nodes_in_group("projectiles")
++	check(shots.size() == 1 and is_equal_approx(shots[0].lifetime, 0.075), "武器传递配置寿命至真实弹丸")
++	check(not weapon.try_shoot() and get_nodes_in_group("projectiles").size() == 1, "同帧再射击不产生额外节点")
++	weapon.tick(0.3)
++	check(weapon.recoil == 0.0, "武器后坐能够自然恢复")
++	await create_timer(0.15).timeout
++	check(get_nodes_in_group("projectiles").is_empty(), "短寿命配置实际回收弹丸")
++	var target: Target = _make_target(game, Vector2(250, 300))
++	await physics_frame
++	await physics_frame
++	var bullet: Node2D = load("res://scripts/combat/projectile.gd").new()
++	config.hit_sound = sample
++	bullet.configure(Vector2(230, 300), Vector2.RIGHT, 25.0, 1000.0, 5, [] as Array[RID], config)
++	var impacts: Array[int] = [0]
++	bullet.impacted.connect(func(_point: Vector2, _actor: bool) -> void: impacts[0] += 1)
++	game.add_child(bullet)
++	await physics_frame
++	await physics_frame
++	check(target.hits == 1 and impacts[0] == 1, "一次命中仅一次伤害与一次反馈事件")
++	check(not get_nodes_in_group("combat_feedback").is_empty(), "真实命中生成轻量撞击效果")
++	var effect: Node = get_nodes_in_group("combat_feedback")[0]
++	var audio: AudioStreamPlayer2D = effect.get_node_or_null("ImpactAudio")
++	check(audio != null and audio.stream == sample, "配置命中音频实际传至撞击播放器")
++	await create_timer(0.4).timeout
++	check(get_nodes_in_group("combat_feedback").is_empty(), "撞击与音频节点限时回收")
++	var impact_script: Script = load("res://scripts/combat/impact_effect.gd")
++	for i: int in range(100):
++		impact_script.spawn(game, Vector2(200, 200), Vector2.LEFT, false, null, -18.0)
++	check(get_nodes_in_group("combat_feedback").size() <= 32, "瞬间大量撞击反馈保持节点数量有界")
++	game.queue_free()
++	await process_frame
++	check(get_nodes_in_group("projectiles").is_empty() and get_nodes_in_group("combat_feedback").is_empty(), "场景释放不残留战斗反馈")
++
++func _test_held_fire() -> void:
++	var game: Node = load("res://scenes/main.tscn").instantiate()
++	root.add_child(game)
++	current_scene = game
++	for enemy: Node in get_nodes_in_group("enemies"):
++		enemy.set_physics_process(false)
++	await physics_frame
++	await physics_frame
++	Input.action_press("shoot")
++	for i: int in range(120):
++		await physics_frame
++	Input.action_release("shoot")
++	check(game.player.weapon.state.ammo == 14, "实际玩家按住射击120物理帧消耗16发")
++	check(get_nodes_in_group("projectiles").size() <= 16, "连续射击活动弹丸数量有界")
++	game.player.weapon.state.ammo = 2
++	game.player.weapon.state.cooldown = 0.0
++	Input.action_press("shoot")
++	for i: int in range(30):
++		await physics_frame
++	Input.action_release("shoot")
++	check(game.player.weapon.state.ammo == 0 and game.player.weapon.state.reserve == 120, "实际持续射击在空弹时停止且不消耗备弹")
++	game.queue_free()
++	await process_frame
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\tests\test_m02_audio.gd', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\tests\\test_m02_audio.gd" "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\tests\\test_m02_audio.gd"
+new file mode 100644
+index 0000000..953fe45
+--- /dev/null
++++ "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\tests\\test_m02_audio.gd"
+@@ -0,0 +1,68 @@
++extends SceneTree
++var checks: int = 0
++var failures: int = 0
++
++func _initialize() -> void:
++	call_deferred("_run")
++
++func check(condition: bool, label: String) -> void:
++	checks += 1
++	if condition:
++		print("PASS: " + label)
++	else:
++		failures += 1
++		push_error("FAIL: " + label)
++
++func _game_with_loop() -> Node:
++	var game: Node = load("res://scenes/main.tscn").instantiate()
++	root.add_child(game)
++	current_scene = game
++	for enemy: Node in get_nodes_in_group("enemies"):
++		enemy.set_physics_process(false)
++	var sample := AudioStreamWAV.new()
++	sample.format = AudioStreamWAV.FORMAT_16_BITS
++	sample.mix_rate = 22050
++	var data := PackedByteArray()
++	data.resize(4410)
++	sample.data = data
++	sample.loop_mode = AudioStreamWAV.LOOP_FORWARD
++	sample.loop_begin = 0
++	sample.loop_end = 2205
++	game.player.weapon.config.fire_sound = sample
++	game.player.weapon.try_shoot()
++	return game
++
++func _run() -> void:
++	var game: Node = _game_with_loop()
++	var weapon: Node2D = game.player.weapon
++	check(weapon.sound.playing, "循环测试音频实际开始播放")
++	var cancellations: Array[int] = [0]
++	if weapon.state.has_signal("cancelled"):
++		weapon.state.cancelled.connect(func() -> void: cancellations[0] += 1)
++	game.player.take_damage(1000.0)
++	weapon.state.cancel()
++	await process_frame
++	check(game.status == "dead" and not weapon.sound.playing, "玩家死亡即时停止配置枪声")
++	check(cancellations[0] == 1, "重复取消只发一次通知")
++	check(weapon.recoil == 0.0 and weapon.flash == 0.0, "结算同步清除枪械反馈")
++	await _cleanup(game)
++	game = _game_with_loop()
++	weapon = game.player.weapon
++	for enemy: Node in get_nodes_in_group("enemies"):
++		enemy.take_damage(1000.0)
++	await process_frame
++	check(game.status == "cleared" and not weapon.sound.playing, "清场也停止配置枪声")
++	await _cleanup(game)
++	game = _game_with_loop()
++	weapon = game.player.weapon
++	await create_timer(0.3).timeout
++	check(game.status == "active" and not weapon.sound.playing, "单次射击不会因循环资源永久发声")
++	await _cleanup(game)
++	print("M02 AUDIO: %d checks, %d failures" % [checks, failures])
++	quit(0 if failures == 0 else 1)
++
++func _cleanup(game: Node) -> void:
++	# 所有断言完成后释放场景，并让音频线程完成队列清理。
++	game.queue_free()
++	await process_frame
++	await create_timer(0.15).timeout
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\tests\test_m02_ai.gd', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\tests\\test_m02_ai.gd" "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\tests\\test_m02_ai.gd"
+new file mode 100644
+index 0000000..29579f2
+--- /dev/null
++++ "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\tests\\test_m02_ai.gd"
+@@ -0,0 +1,233 @@
++extends SceneTree
++## M02: exercise production AI through real scenes and physics, without changing visuals.
++
++const MAIN_SCENE: PackedScene = preload("res://scenes/main.tscn")
++const PROJECTILE_SCRIPT: Script = preload("res://scripts/combat/projectile.gd")
++
++var checks: int = 0
++var failures: int = 0
++var _enemy_shots: int = 0
++var _shots_by_shooter: Dictionary = {}
++
++
++func _initialize() -> void:
++	node_added.connect(_observe_node_added)
++	call_deferred("_run")
++
++
++func _check(condition: bool, description: String) -> void:
++	checks += 1
++	if condition:
++		print("PASS: ", description)
++	else:
++		failures += 1
++		printerr("FAIL: ", description)
++
++
++func _observe_node_added(node: Node) -> void:
++	if node.get_script() != PROJECTILE_SCRIPT or int(node.get("mask")) != 3:
++		return
++	_enemy_shots += 1
++	var excluded: Array[RID] = node.get("excluded")
++	if not excluded.is_empty():
++		var shooter: RID = excluded[0]
++		_shots_by_shooter[shooter] = int(_shots_by_shooter.get(shooter, 0)) + 1
++
++
++func _shots_for(shooter: RID) -> int:
++	return int(_shots_by_shooter.get(shooter, 0))
++
++
++func _spawn_game() -> Node:
++	var game: Node = MAIN_SCENE.instantiate()
++	root.add_child(game)
++	current_scene = game
++	var player: CharacterBody2D = game.get("player") as CharacterBody2D
++	# Disable input-driven movement only in the fixture. Damage and AI remain real.
++	player.set_physics_process(false)
++	var health: Node = player.get("health") as Node
++	health.set("max_health", 100000.0)
++	health.call("reset")
++	return game
++
++
++func _wait_physics(frames: int) -> void:
++	for frame: int in range(frames):
++		await physics_frame
++
++
++func _dispose_game(game: Node) -> void:
++	game.queue_free()
++	await process_frame
++	await process_frame
++	current_scene = null
++
++
++func _run() -> void:
++	print("M02 AI BASELINE: production main scene, real 60 Hz physics; no direct AI tick calls")
++	await _test_sight_and_player_death()
++	await _test_enemy_death()
++	await _test_six_enemy_combat_and_restart()
++	_check(get_nodes_in_group("enemies").is_empty() and get_nodes_in_group("projectiles").is_empty(), "All test scenes release their enemies and projectiles")
++	print("M02 AI TESTS: %d checks, %d failures" % [checks, failures])
++	quit(0 if failures == 0 else 1)
++
++
++func _test_sight_and_player_death() -> void:
++	var game: Node = _spawn_game()
++	var player: CharacterBody2D = game.get("player") as CharacterBody2D
++	var enemies: Array[Node] = get_nodes_in_group("enemies")
++	for other: Node in enemies:
++		other.set_physics_process(false)
++	var enemy: CharacterBody2D = enemies[0] as CharacterBody2D
++	enemy.position = Vector2(176, 480)
++	player.position = Vector2(400, 480)
++	# Let PhysicsServer register both teleports before enabling real AI movement.
++	await _wait_physics(2)
++	enemy.set_physics_process(true)
++	var shots_before: int = _enemy_shots
++	await _wait_physics(100)
++	_check(String(enemy.get("state")) == "attack" and bool(enemy.call("has_line_of_sight")), "A real sentinel acquires a visible player and attacks")
++	_check(_enemy_shots > shots_before and float(player.get("health").get("current")) < 100000.0, "A real enemy projectile reaches and damages the player")
++
++	var wall: StaticBody2D = StaticBody2D.new()
++	wall.position = Vector2(288, 480)
++	wall.collision_layer = 1
++	wall.collision_mask = 0
++	var shape_node: CollisionShape2D = CollisionShape2D.new()
++	var shape: RectangleShape2D = RectangleShape2D.new()
++	shape.size = Vector2(16, 160)
++	shape_node.shape = shape
++	wall.add_child(shape_node)
++	game.add_child(wall)
++	# Drain any projectile already beyond the new obstruction before measuring.
++	await _wait_physics(35)
++	shots_before = _enemy_shots
++	var health_before: float = float(player.get("health").get("current"))
++	await _wait_physics(90)
++	_check(not bool(enemy.call("has_line_of_sight")), "An inserted world collider breaks actual physics line of sight")
++	_check(_enemy_shots == shots_before and float(player.get("health").get("current")) == health_before, "Sight loss prevents new shots and wall-penetrating damage for a full fire interval")
++	wall.queue_free()
++	await _wait_physics(90)
++	_check(_enemy_shots > shots_before and bool(enemy.call("has_line_of_sight")), "Removing the collider allows the existing sentinel to reacquire and fire")
++
++	# Start a genuine chase, then kill the player through the shared Health component.
++	enemy.set_physics_process(false)
++	enemy.position = Vector2(176, 480)
++	player.position = Vector2(552, 480)
++	await _wait_physics(2)
++	enemy.set_physics_process(true)
++	await _wait_physics(12)
++	_check(String(enemy.get("state")) == "chase" and enemy.velocity.length_squared() > 1.0, "Player-death fixture begins during an actual moving chase")
++	player.call("take_damage", 1000000.0)
++	var frozen_positions: Array[Vector2] = []
++	var stopped_immediately: bool = true
++	for other: Node in enemies:
++		frozen_positions.append((other as Node2D).global_position)
++		stopped_immediately = stopped_immediately and not other.is_physics_processing()
++	shots_before = _enemy_shots
++	_check(String(game.get("status")) == "dead" and stopped_immediately, "Player death synchronously disables all enemy physics in the real Game")
++	await _wait_physics(180)
++	var positions_unchanged: bool = true
++	for index: int in range(enemies.size()):
++		positions_unchanged = positions_unchanged and (enemies[index] as Node2D).global_position.is_equal_approx(frozen_positions[index])
++	_check(positions_unchanged and _enemy_shots == shots_before, "For three seconds after player death no enemy moves or produces another shot")
++	_check(get_nodes_in_group("projectiles").is_empty(), "Player-death settlement removes all in-flight projectiles")
++	await _dispose_game(game)
++
++
++func _test_enemy_death() -> void:
++	var game: Node = _spawn_game()
++	var player: CharacterBody2D = game.get("player") as CharacterBody2D
++	for other: Node in get_nodes_in_group("enemies"):
++		other.set_physics_process(false)
++	var enemy: CharacterBody2D = get_nodes_in_group("enemies")[0] as CharacterBody2D
++	enemy.position = Vector2(176, 480)
++	player.position = Vector2(552, 480)
++	await _wait_physics(2)
++	enemy.set_physics_process(true)
++	await _wait_physics(12)
++	_check(String(enemy.get("state")) == "chase" and enemy.velocity.length_squared() > 1.0, "Enemy-death fixture begins during an actual moving chase")
++	var eliminated: Array[int] = [0]
++	enemy.connect("eliminated", func() -> void: eliminated[0] += 1)
++	var shooter: RID = enemy.get_rid()
++	var shots_before: int = _shots_for(shooter)
++	var remaining_before: int = int(game.get("remaining"))
++	var death_position: Vector2 = enemy.global_position
++	enemy.call("take_damage", 1000.0)
++	enemy.call("take_damage", 1000.0)
++	_check(not bool(enemy.call("is_alive")) and enemy.velocity == Vector2.ZERO and not enemy.is_physics_processing(), "Lethal enemy damage immediately stops an ongoing chase")
++	_check(eliminated[0] == 1 and int(game.get("remaining")) == remaining_before - 1, "Repeated lethal requests emit one signal and decrement the real Game only once")
++	await _wait_physics(40)
++	_check(is_instance_valid(enemy) and enemy.global_position.is_equal_approx(death_position), "The death remnant does not continue moving")
++	_check(enemy.collision_layer == 0 and enemy.collision_mask == 0 and _shots_for(shooter) == shots_before, "The dead sentinel cannot block actors or create new projectiles")
++	await _wait_physics(80)
++	_check(not is_instance_valid(enemy), "The dead sentinel and its child components are eventually released")
++	_check(int(game.get("remaining")) == 5 and String(game.get("status")) == "active", "Releasing a corpse does not emit elimination a second time")
++	await _dispose_game(game)
++
++
++func _test_six_enemy_combat_and_restart() -> void:
++	var game: Node = _spawn_game()
++	var player: CharacterBody2D = game.get("player") as CharacterBody2D
++	player.position = Vector2(784, 656)
++	var enemies: Array[Node] = get_nodes_in_group("enemies")
++	var positions: Array[Vector2] = [Vector2(592, 560), Vector2(656, 560), Vector2(720, 560), Vector2(848, 560), Vector2(912, 560), Vector2(976, 560)]
++	var shooters: Array[RID] = []
++	for index: int in range(enemies.size()):
++		var enemy: CharacterBody2D = enemies[index] as CharacterBody2D
++		enemy.set_physics_process(false)
++		enemy.position = positions[index]
++		shooters.append(enemy.get_rid())
++	await _wait_physics(2)
++	for enemy: Node in enemies:
++		enemy.set_physics_process(true)
++	await _wait_physics(360)
++	var all_attack: bool = true
++	var all_fire: bool = true
++	for index: int in range(enemies.size()):
++		all_attack = all_attack and String(enemies[index].get("state")) == "attack" and bool(enemies[index].call("is_alive"))
++		all_fire = all_fire and _shots_for(shooters[index]) >= 3
++	_check(all_attack and String(game.get("status")) == "active", "Six real sentinels sustain simultaneous combat without losing their targets")
++	_check(all_fire and float(player.get("health").get("current")) < 100000.0, "Every sentinel independently fires repeatedly during six seconds of combat")
++	var after_death_counts: Array[int] = []
++	for index: int in range(3):
++		enemies[index].call("take_damage", 1000.0)
++		enemies[index].call("take_damage", 1000.0)
++	for shooter: RID in shooters:
++		after_death_counts.append(_shots_for(shooter))
++	await _wait_physics(180)
++	var dead_stopped: bool = true
++	var survivors_fire: bool = true
++	for index: int in range(3):
++		dead_stopped = dead_stopped and _shots_for(shooters[index]) == after_death_counts[index]
++	for index: int in range(3, 6):
++		survivors_fire = survivors_fire and _shots_for(shooters[index]) > after_death_counts[index]
++	_check(dead_stopped and survivors_fire and int(game.get("remaining")) == 3, "Killing half the enemies stops only their firing and preserves the other three attack loops")
++
++	var old_refs: Array[WeakRef] = []
++	for enemy: Node in get_nodes_in_group("enemies"):
++		old_refs.append(weakref(enemy))
++	old_refs.append(weakref(player))
++	for cycle: int in range(3):
++		game.call("restart")
++		game.call("restart")
++		await process_frame
++		await process_frame
++		await _wait_physics(3)
++		game = current_scene
++		player = game.get("player") as CharacterBody2D
++		enemies = get_nodes_in_group("enemies")
++		_check(String(game.get("status")) == "active" and int(game.get("remaining")) == 6 and enemies.size() == 6, "Actual restart %d creates exactly six living enemies and fresh state" % (cycle + 1))
++		var correct_target: bool = true
++		for enemy: Node in enemies:
++			correct_target = correct_target and enemy.get("_player") == player and bool(enemy.call("is_alive"))
++		_check(correct_target and get_nodes_in_group("player").size() == 1, "Actual restart %d binds every enemy to the new single player" % (cycle + 1))
++		enemies[0].call("take_damage", 1000.0)
++		enemies[0].call("take_damage", 1000.0)
++		_check(int(game.get("remaining")) == 5, "Actual restart %d has no duplicate elimination signal subscriptions" % (cycle + 1))
++	var old_references_released: bool = true
++	for old_ref: WeakRef in old_refs:
++		old_references_released = old_references_released and old_ref.get_ref() == null
++	_check(old_references_released, "Restart releases the former player and all surviving old enemy references")
++	await _dispose_game(game)
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\tests\test_m02_hud.gd', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\tests\\test_m02_hud.gd" "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\tests\\test_m02_hud.gd"
+new file mode 100644
+index 0000000..5e03fe2
+--- /dev/null
++++ "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\tests\\test_m02_hud.gd"
+@@ -0,0 +1,201 @@
++extends SceneTree
++## M02: exercise the shipped Game/Player/Health/WeaponState/HUD together.
++
++var checks: int = 0
++var failures: int = 0
++
++
++func _initialize() -> void:
++	call_deferred("_run")
++
++
++func check(condition: bool, description: String) -> void:
++	checks += 1
++	if condition:
++		print("PASS: " + description)
++	else:
++		failures += 1
++		push_error("FAIL: " + description)
++
++
++func _run() -> void:
++	root.size = Vector2i(960, 540)
++	await _test_reload_config()
++	await _test_started_reload_duration()
++	await _test_health_and_death()
++	await _test_ammo_hints()
++	await _test_rebind_and_restart()
++	paused = false
++	print("M02 HUD TESTS: %d checks, %d failures" % [checks, failures])
++	quit(0 if failures == 0 else 1)
++
++
++func _new_game() -> Node2D:
++	var game: Node2D = load("res://scenes/main.tscn").instantiate()
++	root.add_child(game)
++	current_scene = game
++	_freeze_simulation(game)
++	return game
++
++
++func _freeze_simulation(game: Node) -> void:
++	# Freeze external inputs and AI only; state changes below use production APIs.
++	game.set_process(false)
++	game.player.set_physics_process(false)
++	game.hud.set_process(false)
++	for enemy: Node in get_nodes_in_group("enemies"):
++		enemy.set_physics_process(false)
++		enemy.set_process(false)
++
++
++func _refresh(game: Node) -> void:
++	game.hud._process(0.0)
++
++
++func _label(game: Node, node_name: String) -> String:
++	return (game.hud.find_child(node_name, true, false) as Label).text
++
++
++func _bar(game: Node, node_name: String) -> ProgressBar:
++	return game.hud.find_child(node_name, true, false) as ProgressBar
++
++
++func _spend_rounds(state: RefCounted, amount: int) -> bool:
++	for _index: int in range(amount):
++		state.tick(0.125)
++		if not state.try_fire():
++			return false
++	return true
++
++
++func _release_game(game: Node) -> void:
++	paused = false
++	game.queue_free()
++	await process_frame
++
++
++func _test_reload_config() -> void:
++	var game: Node2D = _new_game()
++	await process_frame
++	var state: RefCounted = game.player.weapon.state
++	var config: Resource = game.player.weapon.config
++	for duration: float in [1.4, 2.8, 0.7]:
++		config.reload_duration = duration
++		check(_spend_rounds(state, 30), "%.1fs fixture empties a real magazine" % duration)
++		check(state.start_reload(), "%.1fs real reload starts" % duration)
++		_refresh(game)
++		var bar: ProgressBar = _bar(game, "ReloadBar")
++		check(bar.visible and not _bar(game, "MagazineBar").visible, "%.1fs reload swaps magazine/progress visibility" % duration)
++		check(is_equal_approx(bar.value, 0.0), "%.1fs reload starts at 0%%; actual %.2f%%" % [duration, bar.value])
++		state.tick(duration * 0.25)
++		_refresh(game)
++		check(is_equal_approx(bar.value, 25.0), "%.1fs reload quarter-time shows 25%%; actual %.2f%%" % [duration, bar.value])
++		check("%.1f" % state.reload_remaining in _label(game, "WeaponStatus"), "%.1fs countdown reads real remaining time" % duration)
++		state.tick(duration * 0.25)
++		_refresh(game)
++		check(is_equal_approx(bar.value, 50.0), "%.1fs reload half-time shows 50%%; actual %.2f%%" % [duration, bar.value])
++		state.tick(duration * 0.5)
++		_refresh(game)
++		check(not bar.visible and _bar(game, "MagazineBar").visible, "%.1fs completed reload hides progress" % duration)
++		check(_label(game, "AmmoText") == "30" and _label(game, "ReserveText") == "/ %03d" % state.reserve, "%.1fs completed reload reads new ammo/reserve" % duration)
++	await _release_game(game)
++
++
++func _test_health_and_death() -> void:
++	var game: Node2D = _new_game()
++	await process_frame
++	var health: Node = game.player.health
++	var state: RefCounted = game.player.weapon.state
++	game.player.take_damage(27.0)
++	_refresh(game)
++	check(_label(game, "HealthText") == "073 / 100" and is_equal_approx(_bar(game, "HealthBar").value, 73.0), "Damage updates real health text and ratio")
++	check(_spend_rounds(state, 4) and state.start_reload(), "Death fixture starts real partial-magazine reload")
++	state.tick(0.4)
++	_refresh(game)
++	check(_bar(game, "ReloadBar").visible, "Live reload is visible before death")
++	game.player.take_damage(1000.0)
++	_refresh(game)
++	check(health.dead and game.status == "dead" and state.disabled, "Real lethal damage stops combat")
++	check(_label(game, "HealthText") == "000 / 100" and is_zero_approx(_bar(game, "HealthBar").value), "Dead health display reaches zero")
++	check(not state.reloading and not _bar(game, "ReloadBar").visible and "装填" not in _label(game, "WeaponStatus"), "Death cancels and hides in-progress reload")
++	check((game.hud.find_child("Overlay", true, false) as Control).visible and _label(game, "OverlayTitle") == "信号中断", "Death overlay follows real game status")
++	game.player.take_damage(25.0)
++	_refresh(game)
++	check(_label(game, "HealthText") == "000 / 100" and not state.start_reload(), "Post-death damage/reload cannot revive stale HUD state")
++	await _release_game(game)
++
++
++func _test_started_reload_duration() -> void:
++	var game: Node2D = _new_game()
++	await process_frame
++	var state: RefCounted = game.player.weapon.state
++	var config: Resource = game.player.weapon.config
++	check(_spend_rounds(state, 30) and state.start_reload(), "Config-change fixture begins a real 1.4s reload")
++	state.tick(0.35)
++	_refresh(game)
++	check(is_equal_approx(_bar(game, "ReloadBar").value, 25.0), "Started reload reaches quarter-time before config changes")
++	# WeaponState captures duration at start. Editing next-reload tuning must not
++	# move an already-running HUD progress bar or require the HUD to track time.
++	config.reload_duration = 2.8
++	state.tick(0.35)
++	game.hud.bind(game.player, game)
++	_refresh(game)
++	check(is_equal_approx(state.reload_remaining, 0.7), "Live config change does not retime the started reload")
++	check(is_equal_approx(_bar(game, "ReloadBar").value, 50.0), "HUD keeps started reload duration after config changes and rebind")
++	state.tick(0.7)
++	_refresh(game)
++	check(not _bar(game, "ReloadBar").visible and _label(game, "AmmoText") == "30", "Started reload completes on original schedule")
++	await _release_game(game)
++
++
++func _test_ammo_hints() -> void:
++	var game: Node2D = _new_game()
++	await process_frame
++	var state: RefCounted = game.player.weapon.state
++	check(_spend_rounds(state, 30), "Empty-magazine fixture uses real shots")
++	_refresh(game)
++	check(_label(game, "AmmoText") == "00" and _label(game, "WeaponStatus") == "R 换弹", "Empty magazine with reserve prompts reload")
++	check(is_zero_approx(_bar(game, "MagazineBar").value), "Empty magazine ratio reaches zero")
++	for _index: int in range(4):
++		check(state.start_reload(), "Remaining reserve reload is allowed")
++		state.tick(1.4)
++		if state.reserve > 0:
++			check(_spend_rounds(state, 30), "Spend a replenished magazine without creating ammo")
++	_refresh(game)
++	check(state.ammo == 30 and state.reserve == 0 and _label(game, "ReserveText") == "/ 000", "Last reserve transfer is reflected without hiding loaded rounds")
++	check(_label(game, "WeaponStatus") == "全自动", "Zero reserve with loaded rounds remains usable")
++	check(_spend_rounds(state, 30), "Final loaded magazine remains fireable")
++	_refresh(game)
++	check(not state.start_reload() and _label(game, "AmmoText") == "00" and _label(game, "ReserveText") == "/ 000", "Complete exhaustion cannot start a reload")
++	check(_label(game, "WeaponStatus") == "弹药耗尽" and not _bar(game, "ReloadBar").visible, "Complete exhaustion has an accurate status and no phantom reload")
++	await _release_game(game)
++
++
++func _test_rebind_and_restart() -> void:
++	var game: Node2D = _new_game()
++	await process_frame
++	var old_hud: WeakRef = weakref(game.hud)
++	var old_player: WeakRef = weakref(game.player)
++	for _index: int in range(4):
++		game.hud.bind(game.player, game)
++	check(game.hud.find_children("TacticalHUD", "Control", true, false).size() == 1, "Repeated bind keeps one HUD tree")
++	for name: String in ["ContinueButton", "RetryButton", "QuitButton"]:
++		var button: Button = game.hud.find_child(name, true, false)
++		check(button.get_signal_connection_list("pressed").size() == 1, "Repeated bind does not duplicate " + name + " callback")
++	game.player.take_damage(40.0)
++	check(_spend_rounds(game.player.weapon.state, 3), "Restart fixture changes real magazine state")
++	game.toggle_pause()
++	_refresh(game)
++	check(paused and (game.hud.find_child("Overlay", true, false) as Control).visible, "Real pause remains visible after repeated binding")
++	var retry: Button = game.hud.find_child("RetryButton", true, false)
++	retry.pressed.emit()
++	await process_frame
++	await process_frame
++	var fresh: Node = current_scene
++	_freeze_simulation(fresh)
++	_refresh(fresh)
++	check(old_hud.get_ref() == null and old_player.get_ref() == null, "Real restart releases old HUD/player references")
++	check(not paused and fresh.status == "active" and _label(fresh, "HealthText") == "100 / 100", "Restart resets live health and pause display")
++	check(_label(fresh, "AmmoText") == "30" and _label(fresh, "ReserveText") == "/ 120" and not _bar(fresh, "ReloadBar").visible, "Restart resets ammo/reserve/reload display")
++	check(get_nodes_in_group("player").size() == 1 and fresh.find_children("HUD", "CanvasLayer", true, false).size() == 1, "Real restart creates one player and one HUD")
++	await _release_game(fresh)
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\tests\test_m02_protection.gd', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\tests\\test_m02_protection.gd" "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\tests\\test_m02_protection.gd"
+new file mode 100644
+index 0000000..9a8a008
+--- /dev/null
++++ "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\tests\\test_m02_protection.gd"
+@@ -0,0 +1,59 @@
++extends SceneTree
++const CAMERA_KEYS: Array[String] = ["position", "rotation", "zoom", "offset", "enabled", "anchor_mode", "ignore_rotation", "process_callback", "limit_left", "limit_top", "limit_right", "limit_bottom", "limit_smoothed", "position_smoothing_enabled", "position_smoothing_speed", "rotation_smoothing_enabled", "rotation_smoothing_speed", "drag_horizontal_enabled", "drag_vertical_enabled", "drag_left_margin", "drag_right_margin", "drag_top_margin", "drag_bottom_margin"]
++const DISPLAY_KEYS: Array[String] = ["window/size/viewport_width", "window/size/viewport_height", "window/size/window_width_override", "window/size/window_height_override", "window/stretch/mode", "textures/canvas_textures/default_texture_filter", "2d/snap/snap_2d_transforms_to_pixel"]
++const CAMERA_BASELINE: String = "res://reports/m02/camera-baseline.json"
++var checks: int = 0
++var failures: int = 0
++
++func _initialize() -> void:
++	call_deferred("_run")
++
++func check(condition: bool, label: String) -> void:
++	checks += 1
++	if condition:
++		print("PASS: " + label)
++	else:
++		failures += 1
++		push_error("FAIL: " + label)
++
++func _run() -> void:
++	var record: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://reports/m02/protected-baseline.json"))
++	for item: Dictionary in record.files:
++		var path: String = "res://" + String(item.path).replace("\\", "/")
++		check(FileAccess.get_sha256(path).to_upper() == String(item.sha256).to_upper(), "受保护文件字节一致：" + path)
++	if failures > 0:
++		_finish()
++		return
++	var game: Node = load("res://scenes/main.tscn").instantiate()
++	root.add_child(game)
++	current_scene = game
++	await physics_frame
++	await physics_frame
++	var camera: Camera2D = game.player.get_node("Camera2D")
++	var current: Dictionary = {"camera": {}, "display": {}}
++	for key: String in CAMERA_KEYS:
++		current.camera[key] = var_to_str(camera.get(key))
++	for key: String in DISPLAY_KEYS:
++		var section: String = "display/" if key.begins_with("window/") else "rendering/"
++		current.display[key] = var_to_str(ProjectSettings.get_setting(section + key))
++	if "--record-camera" in OS.get_cmdline_user_args():
++		# 仅显式记录；以上14份源码必须先与M02初始哈希一致。
++		var file: FileAccess = FileAccess.open(CAMERA_BASELINE, FileAccess.WRITE)
++		file.store_string(JSON.stringify(current, "\t"))
++		file.close()
++		print("RECORDED CAMERA: ", CAMERA_BASELINE)
++	else:
++		check(FileAccess.file_exists(CAMERA_BASELINE), "摄像机基线存在")
++		if FileAccess.file_exists(CAMERA_BASELINE):
++			var original: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CAMERA_BASELINE))
++			for key: String in CAMERA_KEYS:
++				check(current.camera[key] == original.camera[key], "Camera2D保持：" + key)
++			for key: String in DISPLAY_KEYS:
++				check(current.display[key] == original.display[key], "显示设置保持：" + key)
++	game.queue_free()
++	await process_frame
++	_finish()
++
++func _finish() -> void:
++	print("M02 PROTECTION: %d checks, %d failures" % [checks, failures])
++	quit(0 if failures == 0 else 1)
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\.tools\backups\m02-20261103-020715\README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\README.md', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\.tools\\backups\\m02-20261103-020715\\README.md" "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\README.md"
+index 0575fa7..8635480 100644
+--- "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\.tools\\backups\\m02-20261103-020715\\README.md"
++++ "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\README.md"
+@@ -1,12 +1,14 @@
+ # 禁区掠夺者：零界
+ 
++**M02 战斗完善版**：最新产物位于 `builds/M02/windows/ZeroBoundary.exe`；上一版 `builds/windows/ZeroBoundary.exe` 保留。M02修复卡顿冷却、弹丸寿命末段和换弹条配置显示，补充轻微枪械后坐、短时撞击和音频配置接口。Camera2D、输入/移动、视口、像素渲染及既有2.5D视觉基线均保持原样。完整报告见 `reports/m02/M02_REPORT.md`。
++
+ Windows 单人 2.5D 像素俯视战术射击 **P0 原型 v0.2.0**。保留俯视操作，箱体增加顶面、侧面和厚度，立墙与投影表现高度，角色按地面位置进行前后遮挡。当前目录最初为空，按用户授权新建。
+ 
+ 玩家走到箱体后方时，遮挡箱体会淡化并显示玩家轮廓；绕到箱前恢复正常显示。碰撞足迹、寻路、射速、伤害与原操作保持一致。原平面版EXE保留在 `builds/archive/ZeroBoundary-flat-P0.exe`。
+ 
+ ## 直接游玩
+ 
+-在工程目录打开 `builds/windows/ZeroBoundary.exe`；若拿到独立分发包，直接打开包内的 `ZeroBoundary.exe`。EXE 内嵌游戏资源，无需安装 Godot；同目录的说明与许可文件可一并保留。目标是清除厂房内的6名机械哨兵，死亡或清场后点击“重新部署”开始新局。
++在工程目录打开 `builds/M02/windows/ZeroBoundary.exe`；若拿到独立分发包，直接打开包内的 `ZeroBoundary.exe`。EXE 内嵌游戏资源，无需安装 Godot；同目录的说明与许可文件可一并保留。目标是清除厂房内的6名机械哨兵，死亡或清场后点击“重新部署”开始新局。
+ 
+ | 操作 | 按键 |
+ |---|---|
+@@ -37,11 +39,13 @@ Set-Location -LiteralPath 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺
+ & '.\tools\provision-engine.ps1'
+ & '.\tools\verify.ps1'
+ & '.\tools\audit-resources.ps1'
+-& '.\tools\build-windows.ps1'
++& '.\tools\build-windows.ps1' -OutputDirectory 'builds\M02\windows' -LogDirectory 'reports\m02'
+ ```
+ 
+ `.tools`、`.godot`、`builds` 不纳入Git；脚本不会修改其他工程或系统设置。引擎与模板来自 Godot 官方下载链接，来源、版本与本地哈希见 `.tools/godot/provisioning.json`。
+ 
++M02使用现有 `WeaponConfig` Resource：`fire_rate`换算射击间隔（默认8发/秒，即0.125秒），`damage`、`magazine_size`、`starting_reserve`、`reload_duration`、`projectile_speed`、`projectile_lifetime` 可配置。默认寿命1.8秒；`fire_sound`为空时保留原合成枪声；`hit_sound`/`wall_hit_sound`为空时不新增命中声音。射击/撞击音频按短音效使用，最长2秒，结算停止射击声音。`recoil_pixels`默认2像素，设0可关闭；只改变武器绘制，不移动玩家、枪节点或摄像机。
++
+ ## 文件职责
+ 
+ - `scripts/core/health.gd`：伤害、生命和一次性死亡事件。
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\docs\superpowers\specs\2026-11-03-m02-design.md', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\docs\\superpowers\\specs\\2026-11-03-m02-design.md" "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\docs\\superpowers\\specs\\2026-11-03-m02-design.md"
+new file mode 100644
+index 0000000..b9c1933
+--- /dev/null
++++ "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\docs\\superpowers\\specs\\2026-11-03-m02-design.md"
+@@ -0,0 +1,11 @@
++# M02 战斗完善边界
++
++依用户完整M02任务执行：现有俯视2.5D工程继续使用，不重建项目、不改Camera2D、视口/拉伸/像素设置、控制器、移动、角色绘制、主入口、资源路径、碰撞与寻路布局。仓库无HEAD且全部未提交，采用带时间戳的源码备份与受保护文件SHA256清单；不自动提交、不清理。
++
++初审：Godot实际4.7.2，原182项通过。移动、瞄准、射击、弹药/换弹、扫掠命中、共享Health、玩家受伤、AI追击/攻击、死亡、HUD均已存在。优先复现配置换弹条错误、卡顿帧冷却、弹丸寿命末段，再按证据最小修复。
++
++允许的反馈补充：保留现有枪口闪光与受击变色；仅武器本身后坐2像素左右，不动摄像机/玩家；命中时短寿命像素火花，无粒子框架。沿用WeaponConfig Resource，新增弹丸寿命、可选射击/命中音频与音量、后坐参数，默认弹道速度/伤害/弹药/射速/换弹时间保持原值。空音频资源保留原合成枪声，命中音频可选。
++
++换弹状态捕获本次reload_total，避免资源中途变化影响HUD；弹丸configure六参数调用继续有效，新增参数均有默认值。保持原从身体中心扫掠的防枪口穿墙策略，不改变地面瞄准与HAND_OFFSET显示方式。
++
++不新增背包、协议、经济、撤离/基地、导演、敌种、Boss、多人或Steam。M03只评估基础与建议。
+warning: in the working copy of 'C:\Users\Administrator\Documents\ChatGPT\禁区掠夺者：道徒\docs\superpowers\plans\2026-11-03-m02.md', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\docs\\superpowers\\plans\\2026-11-03-m02.md" "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\docs\\superpowers\\plans\\2026-11-03-m02.md"
+new file mode 100644
+index 0000000..75e0d57
+--- /dev/null
++++ "b/C:\\Users\\Administrator\\Documents\\ChatGPT\\\347\246\201\345\214\272\346\216\240\345\244\272\350\200\205\357\274\232\351\201\223\345\276\222\\docs\\superpowers\\plans\\2026-11-03-m02.md"
+@@ -0,0 +1,28 @@
++# M02 实施计划
++
++**Goal:** 已有战斗稳定、反馈简洁、摄像机与视觉基线不变。
++**Architecture:** 沿用WeaponConfig/WeaponState、Projectile扫掠、Health和Enemy状态机，仅局部扩展反馈与测试。
++**Spec:** docs/superpowers/specs/2026-11-03-m02-design.md
++
++## Global Constraints
++- project.godot、三场景、完整Player脚本、world/visual/crosshair受保护，SHA256必须与本轮初始一致。
++- Enemy/Game只在实际失败可复现时局部修复；Enemy._draw保持不变。
++- 不删除旧测试，不改用户存档/配置格式，不自动提交或清理。
++- 原主场景、输入、移动、摄像机、逻辑分辨率960×540及默认窗口1280×720均保留。
++
++## Review Focus
++- 卡顿后同帧重复try_fire不能透过冷却无限扣弹。
++- 寿命末段必须扫掠，过期不超射程/重复伤害。
++- 换弹显示以本次捕获时长为准，中途更换配置不漂移。
++- 命中反馈节点/声音寿命有界，场景重载无残留，无Camera依赖。
++- 多敌/死亡/多次重试及节点与信号数量稳定。
++
++## Tasks
++- [x] 源码/EXE基线检查及时间戳备份，原182项回归基线。
++- [x] root：tests/test_m02_combat.gd先复现冷却和寿命问题，再修weapon_state/projectile；捕获reload_total。
++- [x] root：WeaponConfig新增projectile_lifetime=1.8、fire_sound/hit_sound/wall_hit_sound及音量、recoil_pixels=2/recoil_recovery=28；weapon传递可选参数，保持原6参数configure兼容。
++- [x] root：新增scripts/combat/impact_effect.gd，纯短时视觉/可选音频；实际命中只生成一次，不执行伤害；后坐仅绘制局部变换。
++- [x] HUD agent：只改hud.gd换弹数据读取，新增test_m02_hud；不改布局，优先reload_total并兼容旧测试缺字段。
++- [x] AI agent：新增test_m02_ai，审计真实Game生命周期，发现Bug先复现再最小修，不为数量重复做已通过功能。
++- [x] root：新增保护测试（静态哈希+实际Camera属性）、多次重开与反馈清理；verify追加M02测试，日志分目录。
++- [x] root + fresh reviewer：完整回归与GPU反馈截图/输入检查、独立审查。独立输出builds/M02/windows/ZeroBoundary.exe保护正在运行的旧版，写M02 A-F报告和验收清单。

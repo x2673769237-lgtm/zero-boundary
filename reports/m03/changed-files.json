@@ -1,0 +1,157 @@
+[
+  {
+    "path": "scripts/combat/attack_context.gd",
+    "status": "added",
+    "sha256": "95BE08EC1FF467BC06620272B22ECB8C849AEC01D46758C2EA73C2B02BE60B59"
+  },
+  {
+    "path": "scripts/combat/attack_context.gd.uid",
+    "status": "added",
+    "sha256": "1D6BEBAC25658E402C4FE6D1D32F7035EDC67CEC0848EA98C4230266FE3F2F4E"
+  },
+  {
+    "path": "scripts/combat/projectile.gd",
+    "status": "modified",
+    "sha256": "E3F90FDACE4F97136CF0238A13D64B0FC74D64174303F403D90F461A7F88E439"
+  },
+  {
+    "path": "scripts/combat/weapon.gd",
+    "status": "modified",
+    "sha256": "F0CC8A096BC284392304F41222A14446D0F9CEEF5CFB3F8FB1F04B0E6FDF7380"
+  },
+  {
+    "path": "scripts/protocols/kinetic_recovery.gd",
+    "status": "added",
+    "sha256": "0FE4FC340542732F35597E51A3E46C5932E0042A6D22FBCDBE46512759408BD8"
+  },
+  {
+    "path": "scripts/protocols/kinetic_recovery.gd.uid",
+    "status": "added",
+    "sha256": "17009C284108FBEA385F8D9F12DDBF8A59F8D124919D58DCBF3EEF9C42C97087"
+  },
+  {
+    "path": "scripts/protocols/protocol_definition.gd",
+    "status": "added",
+    "sha256": "51C432951DF0B76F415C348313DA6EEF731E1172F3D113FFFAA40E43B5915667"
+  },
+  {
+    "path": "scripts/protocols/protocol_definition.gd.uid",
+    "status": "added",
+    "sha256": "AA72592B3533CC471B5C52465D0BE0989E845136C01FC8BF3F5EF419014FE2EB"
+  },
+  {
+    "path": "scripts/protocols/protocol_lab.gd",
+    "status": "added",
+    "sha256": "6C5E69A4EFCA10916B1F9B16FF8397BB585B2A533EA0895D4B3817877795433A"
+  },
+  {
+    "path": "scripts/protocols/protocol_lab.gd.uid",
+    "status": "added",
+    "sha256": "AEE8B06BDF0BAE9F7C49228AC4AA5DF766EDD48BFD470B7404C0A8752934677A"
+  },
+  {
+    "path": "scripts/protocols/protocol_runtime.gd",
+    "status": "added",
+    "sha256": "A860FEF6AD41ADA19209FF3F4AAAF7B1CB8F031397BB120BCA25D775958165EB"
+  },
+  {
+    "path": "scripts/protocols/protocol_runtime.gd.uid",
+    "status": "added",
+    "sha256": "AC60281F1BB9AE1DA3BE1683E4C6FB257B2C6EA0A5BC3020CC9E6DFDB2FAD4B5"
+  },
+  {
+    "path": "scenes/protocol_lab.tscn",
+    "status": "added",
+    "sha256": "C62BB847062479B4F0458601B71AF589BD313F8AA47FEF1C3E7AF55DCC3D410E"
+  },
+  {
+    "path": "resources/protocols/kinetic_recovery.tres",
+    "status": "added",
+    "sha256": "DEEDC7F088B800859A63981138CEC36E979850C96069E8B9202849FA4A5D5BC4"
+  },
+  {
+    "path": "tests/test_m03_lab.gd",
+    "status": "added",
+    "sha256": "6302503BA959DD1D8FD886AF1F362A30CA395F6D94642246A26EA07DC42F73AB"
+  },
+  {
+    "path": "tests/test_m03_lab.gd.uid",
+    "status": "added",
+    "sha256": "793318AE43E8ECA65F085E310191BDF64268BCF9BDBBA6734840DF5361B0CA6C"
+  },
+  {
+    "path": "tests/test_m03_protocol.gd",
+    "status": "added",
+    "sha256": "149832A513CE875BD4D3E78A6A690F5CCCB47DA7E90AEC7CCBCEF51BF00C961F"
+  },
+  {
+    "path": "tests/test_m03_protocol.gd.uid",
+    "status": "added",
+    "sha256": "DBA8A2B2209AB7B83FF6583880AF6B7A8002D555335FF90C7E813BCF23D38FC6"
+  },
+  {
+    "path": "tests/test_m03_resource.gd",
+    "status": "added",
+    "sha256": "E3B174DD4D2A9CA2FD0E27CC6E95BA2F3442004729695D44DDC81BF5C9700337"
+  },
+  {
+    "path": "tests/test_m03_resource.gd.uid",
+    "status": "added",
+    "sha256": "5DC1F0AE4D3BC39AC3897035EA5591C69E684F7402A187233709BEFEDC05EF2E"
+  },
+  {
+    "path": "tests/test_m03_review.gd",
+    "status": "added",
+    "sha256": "010C2D7085DEF8D74E64D607DD547E2951DF60DDAD49B71FDFA61F7C6F4CD3E8"
+  },
+  {
+    "path": "tests/test_m03_review.gd.uid",
+    "status": "added",
+    "sha256": "FFE287A852A77D49B0CAA8DD524CE72DC4C48BB31E6AA3EF1566E31EF39A1BDD"
+  },
+  {
+    "path": "tools/audit-resources.ps1",
+    "status": "modified",
+    "sha256": "AC79575478190C7558C24AA43E6E536E4867600F8699D33C7F3CAA19B6F93B30"
+  },
+  {
+    "path": "tools/build-m03.ps1",
+    "status": "added",
+    "sha256": "E39C44D26E1AF72714A29AA337762AAF3892A60D7AFFA0FB01EA369EB40DC5A9"
+  },
+  {
+    "path": "tools/capture-m03.gd",
+    "status": "added",
+    "sha256": "1E31785147FD41EF7B19A73DC45C09E08BF35B3DD58276D9DCD736F849836DCB"
+  },
+  {
+    "path": "tools/capture-m03.gd.uid",
+    "status": "added",
+    "sha256": "A90409799767DCC64D55CDB0EE39FA6A2E289A933BFCA034C5B45B275F9A59FE"
+  },
+  {
+    "path": "tools/verify.ps1",
+    "status": "modified",
+    "sha256": "39DAC256B022E92AF875A80C0B80E139480C641E09E54A7194BF12663022846E"
+  },
+  {
+    "path": "docs/ART-DIRECTION-V1.md",
+    "status": "added",
+    "sha256": "303DDA66A9F4A49F8B460140C57948DD0B8D651CB0BD2CBA9D6D6D7779455E58"
+  },
+  {
+    "path": "docs/M03-PROTOCOL-DESIGN.md",
+    "status": "added",
+    "sha256": "CBEEBF73FC18CD1598553066A018E8078673E93C186A22C537DA2C39052B35FF"
+  },
+  {
+    "path": "docs/M03-使用说明.md",
+    "status": "added",
+    "sha256": "99ED17765889F92EF1F340D70477C8097D9C5A8E13D8BE3DE13A6ED1A9573715"
+  },
+  {
+    "path": "docs/superpowers/plans/2026-11-03-m03.md",
+    "status": "added",
+    "sha256": "0C983F3DBAF2616B3787DDF2D0B570516B0FCDA6D16EAAEC49C3C81709860D6A"
+  }
+]

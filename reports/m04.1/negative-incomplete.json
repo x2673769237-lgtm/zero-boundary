@@ -1,0 +1,16 @@
+{
+  "createdUtc": "2026-11-06T10:49:34.2312565Z",
+  "projectRoot": "C:\\Users\\Administrator\\Documents\\ChatGPT\\禁区掠夺者：零界",
+  "backupRoot": "C:\\Users\\Administrator\\Documents\\ChatGPT\\禁区掠夺者：零界\\.tools\\backups\\m04.1-20261106-184930",
+  "excluded": [
+    ".git",
+    ".tools"
+  ],
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 45,
+      "sha256": "8F7FB52A853394E74217035BC2EE3732398A33D92F5516001263F92A2A999075"
+    }
+  ]
+}

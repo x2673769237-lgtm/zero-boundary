@@ -1,0 +1,22 @@
+[
+  {
+    "scenario": "hash-change",
+    "rejected": true,
+    "reason": "Baseline file changed: .gitignore"
+  },
+  {
+    "scenario": "cache-change",
+    "rejected": true,
+    "reason": "Baseline file changed: .godot/.gdignore"
+  },
+  {
+    "scenario": "traversal",
+    "rejected": true,
+    "reason": "Unsafe baseline path."
+  },
+  {
+    "scenario": "incomplete",
+    "rejected": true,
+    "reason": "Incomplete M04 baseline: expected 337, got 1 files."
+  }
+]

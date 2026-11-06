@@ -1,0 +1,216 @@
+{
+  "date": "2026-11-03",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "status": "complete",
+  "checks": 585,
+  "failures": 0,
+  "errors": 0,
+  "warnings": 0,
+  "baselineChecks": 358,
+  "newChecks": 227,
+  "runs": [
+    {
+      "name": "tests-core-integration",
+      "checks": 49,
+      "failures": 0,
+      "errors": 0,
+      "warnings": 0,
+      "log": "reports/m03/final/tests-core-integration.log"
+    },
+    {
+      "name": "tests-depth",
+      "checks": 24,
+      "failures": 0,
+      "errors": 0,
+      "warnings": 0,
+      "log": "reports/m03/final/tests-depth.log"
+    },
+    {
+      "name": "tests-enemy",
+      "checks": 28,
+      "failures": 0,
+      "errors": 0,
+      "warnings": 0,
+      "log": "reports/m03/final/tests-enemy.log"
+    },
+    {
+      "name": "tests-hud",
+      "checks": 81,
+      "failures": 0,
+      "errors": 0,
+      "warnings": 0,
+      "log": "reports/m03/final/tests-hud.log"
+    },
+    {
+      "name": "tests-m02-ai",
+      "checks": 30,
+      "failures": 0,
+      "errors": 0,
+      "warnings": 0,
+      "log": "reports/m03/final/tests-m02-ai.log"
+    },
+    {
+      "name": "tests-m02-audio",
+      "checks": 6,
+      "failures": 0,
+      "errors": 0,
+      "warnings": 0,
+      "log": "reports/m03/final/tests-m02-audio.log"
+    },
+    {
+      "name": "tests-m02-combat",
+      "checks": 30,
+      "failures": 0,
+      "errors": 0,
+      "warnings": 0,
+      "log": "reports/m03/final/tests-m02-combat.log"
+    },
+    {
+      "name": "tests-m02-hud",
+      "checks": 65,
+      "failures": 0,
+      "errors": 0,
+      "warnings": 0,
+      "log": "reports/m03/final/tests-m02-hud.log"
+    },
+    {
+      "name": "tests-m02-protection",
+      "checks": 45,
+      "failures": 0,
+      "errors": 0,
+      "warnings": 0,
+      "log": "reports/m03/final/tests-m02-protection.log"
+    },
+    {
+      "name": "tests-m03-lab",
+      "checks": 17,
+      "failures": 0,
+      "errors": 0,
+      "warnings": 0,
+      "log": "reports/m03/final/tests-m03-lab.log"
+    },
+    {
+      "name": "tests-m03-protocol",
+      "checks": 159,
+      "failures": 0,
+      "errors": 0,
+      "warnings": 0,
+      "log": "reports/m03/final/tests-m03-protocol.log"
+    },
+    {
+      "name": "tests-m03-resource",
+      "checks": 1,
+      "failures": 0,
+      "errors": 0,
+      "warnings": 0,
+      "log": "reports/m03/final/tests-m03-resource.log"
+    },
+    {
+      "name": "tests-m03-review",
+      "checks": 50,
+      "failures": 0,
+      "errors": 0,
+      "warnings": 0,
+      "log": "reports/m03/final/tests-m03-review.log"
+    }
+  ],
+  "resourceAudit": {
+    "sourceFiles": 39,
+    "scripts": 34,
+    "scenes": 4,
+    "references": 105,
+    "missing": []
+  },
+  "protection": {
+    "originalFiles": 120,
+    "unchanged": 116,
+    "differences": [
+      {
+        "path": "scripts\\combat\\projectile.gd",
+        "status": "changed"
+      },
+      {
+        "path": "scripts\\combat\\weapon.gd",
+        "status": "changed"
+      },
+      {
+        "path": "tools\\audit-resources.ps1",
+        "status": "changed"
+      },
+      {
+        "path": "tools\\verify.ps1",
+        "status": "changed"
+      }
+    ],
+    "oldArtifacts": 20,
+    "oldArtifactsChanged": []
+  },
+  "gpu": {
+    "checks": 23,
+    "failures": 0,
+    "errors": 0,
+    "warnings": 1,
+    "warning": "WASAPI Unsupported number of channels: 12 (also in M02)",
+    "log": "reports/m03/gpu-console.log",
+    "fixture": "Original Weapon/Projectile/Enemy/Health; target HP500 and frozen AI; no production baseline changes",
+    "damage": [
+      25,
+      25,
+      25,
+      35,
+      25
+    ],
+    "charges": [
+      1,
+      2,
+      3,
+      0,
+      0
+    ]
+  },
+  "export": {
+    "path": "builds/M03/windows/ZeroBoundary.exe",
+    "bytes": 109471208,
+    "sha256": "53561A567F2DA357F9FCA2645CD887639A35A11590428B368DDC91DEA4B28D09",
+    "errors": 0,
+    "warnings": 0,
+    "mainSmokeExit": 0,
+    "labSmokeExit": 0,
+    "gui": "F6 acquire/F7 equip/F8 unequip, mouse fire 30->29, R reload observed",
+    "guiWarningCount": 1
+  },
+  "review": {
+    "confirmedP2Found": 3,
+    "closed": 3,
+    "remainingP0": 0,
+    "remainingP1": 0,
+    "remainingP2": 0,
+    "checks": 50,
+    "includedInFormalTotal": true,
+    "log": "reports/m03/review-green.log"
+  },
+  "unverified": [
+    "人耳音效和音量平衡",
+    "长时间人工手感和完整人工通关",
+    "其他声卡/GPU/DPI设备矩阵",
+    "长时间内存分析器采样"
+  ],
+  "redEvidence": [
+    "reports/m03/red/resource.log",
+    "reports/m03/red/review.log"
+  ],
+  "failedExperiments": [
+    {
+      "log": "reports/m03/exported-lab-smoke.log",
+      "reason": "Release模板禁用引擎场景路径覆盖",
+      "resolvedBy": "-- --protocol-lab应用参数",
+      "finalLog": "reports/m03/exported-lab-fixed-smoke.log"
+    }
+  ],
+  "notes": [
+    "red/protocol.log实际是早期1/0绿色，不作为RED证据",
+    "独立50项已加入正式585，不重复累计；GPU23项单独报告",
+    "最初误尝试不存在的console wrapper；实际直接启动ZeroBoundary.exe完成验证",
+    "M02报告内工程名称有笔误；实际工作目录以本报告为准"
+  ]
+}

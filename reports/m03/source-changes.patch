@@ -1,0 +1,1253 @@
+--- /dev/null
++++ b/scripts/combat/attack_context.gd
+@@ -0,0 +1,76 @@
++extends RefCounted
++## 一发/一次结算；不是碰撞事件，也不是通用伤害框架。
++signal valid_damage(attack_id: int, target_id: int, amount: float, origin: int)
++static var _sequence: int = 0
++static var _settling_targets: Dictionary = {}
++const HEALTH: Script = preload("res://scripts/core/health.gd")
++var attack_id: int
++var origin: int = 0 # 0: 直接攻击；1: 协议二次效果，不可再授权协议。
++var parent_attack_id: int = 0
++var resolved: bool = false
++var generation: int = -1
++var requested_damage: float = 0.0
++var actual_damage: float = 0.0
++var _runtime: WeakRef
++
++func _init() -> void:
++	_sequence += 1
++	attack_id = _sequence
++
++func bind_runtime(runtime: Node, epoch: int) -> void:
++	_runtime = weakref(runtime)
++	generation = epoch
++
++func resolve_damage(target: Object, base_damage: float) -> float:
++	if resolved:
++		return 0.0
++	# 在任意外部接口前认领；相同上下文的信号重入也不再结算。
++	resolved = true
++	return _settle_damage(target, base_damage)
++
++func _settle_damage(target: Object, base_damage: float) -> float:
++	if not is_instance_valid(target) or not target.has_method("take_damage"):
++		_runtime = null
++		return 0.0
++	var target_id: int = target.get_instance_id()
++	var runtime: Node = _runtime.get_ref() as Node if _runtime != null else null
++	# Health.changed 是同步信号；独立上下文重入需等外层完成，避免生命差重复归因。
++	if _settling_targets.has(target_id) or (is_instance_valid(runtime) and runtime._settling):
++		# 消息参数临时持有self，保证回调中新建即丢弃的上下文也会完成并随后释放。
++		call_deferred("_resolve_deferred", weakref(target), base_damage, self)
++		return 0.0
++	_settling_targets[target_id] = true
++	var health: Object = _health_of(target)
++	var before: float = float(health.get("current")) if is_instance_valid(health) else 0.0
++	var valid_base: bool = is_finite(base_damage) and base_damage > 0.0
++	var living: bool = is_instance_valid(health) and not bool(health.get("dead")) and before > 0.0
++	var authorized: bool = living and valid_base and target is Node and target.is_in_group("enemies") \
++		and is_instance_valid(runtime) and runtime.accepts(self) and not runtime._settling
++	var bonus: float = float(runtime.begin_hit(self)) if authorized else 0.0
++	requested_damage = base_damage + bonus
++	# 唯一伤害调用：保留旧接口，也保留未知旧目标的原始行为。
++	target.take_damage(requested_damage)
++	if living and valid_base and is_instance_valid(health):
++		actual_damage = maxf(0.0, before - float(health.get("current")))
++	if is_instance_valid(runtime):
++		runtime.finish_hit(self, actual_damage, authorized)
++	if actual_damage > 0.0:
++		valid_damage.emit(attack_id, target_id, actual_damage, origin)
++	_settling_targets.erase(target_id)
++	_runtime = null
++	return actual_damage
++
++func _resolve_deferred(target_ref: WeakRef, base_damage: float, _keep_alive: RefCounted) -> void:
++	var runtime: Node = _runtime.get_ref() as Node if _runtime != null else null
++	if _runtime != null and (not is_instance_valid(runtime) or not runtime.active):
++		_runtime = null
++		return
++	_settle_damage(target_ref.get_ref(), base_damage)
++
++func _health_of(target: Object) -> Object:
++	# 不要求旧攻击目标实现新接口；真实Actor已有health属性。
++	for item: Dictionary in target.get_property_list():
++		if item.name == "health":
++			var value: Variant = target.get("health")
++			return value as Object if value is Object and is_instance_valid(value) and is_instance_of(value, HEALTH) else null
++	return null
+--- a/scripts/combat/projectile.gd
++++ b/scripts/combat/projectile.gd
+@@ -14,8 +14,10 @@
+ var hit_sound: AudioStream
+ var wall_hit_sound: AudioStream
+ var hit_volume_db: float = -18.0
++var attack: RefCounted
+ 
+-func configure(origin: Vector2, heading: Vector2, amount: float, velocity_value: float, collision_mask_value: int, excluded_rids: Array[RID], settings: Resource = null) -> void:
++func configure(origin: Vector2, heading: Vector2, amount: float, velocity_value: float, collision_mask_value: int, excluded_rids: Array[RID], settings: Resource = null, context: RefCounted = null) -> void:
++	attack = context if context != null else preload("res://scripts/combat/attack_context.gd").new()
+ 	position = origin
+ 	direction = heading.normalized()
+ 	damage = amount
+@@ -31,6 +33,8 @@
+ 		hit_volume_db = settings.hit_volume_db
+ 
+ func _ready() -> void:
++	if attack == null:
++		attack = preload("res://scripts/combat/attack_context.gd").new()
+ 	process_mode = Node.PROCESS_MODE_PAUSABLE
+ 	add_to_group("projectiles")
+ 	DEPTH.apply(self, global_position.y)
+@@ -58,7 +62,7 @@
+ 		var hit_actor: bool = is_instance_valid(target) and target.has_method("take_damage")
+ 		IMPACT.spawn(get_parent(), global_position, hit.normal, hit_actor, hit_sound if hit_actor else wall_hit_sound, hit_volume_db)
+ 		if hit_actor:
+-			target.take_damage(damage)
++			attack.resolve_damage(target, damage)
+ 		impacted.emit(global_position, hit_actor)
+ 		queue_free()
+ 	else:
+--- a/scripts/combat/weapon.gd
++++ b/scripts/combat/weapon.gd
+@@ -1,5 +1,6 @@
+ extends Node2D
+ signal shot_fired
++signal attack_started(context: RefCounted)
+ 
+ @export var config: Resource = preload("res://scripts/combat/weapon_config.gd").new()
+ var state: RefCounted
+@@ -9,16 +10,30 @@
+ var recoil: float = 0.0
+ var _fallback_sound: AudioStreamWAV
+ var _sound_remaining: float = 0.0
++var protocols: Node
+ 
+ func _ready() -> void:
+ 	state = preload("res://scripts/combat/weapon_state.gd").new(config)
+ 	state.cancelled.connect(_on_cancel)
+ 	wielder = get_parent() as CharacterBody2D
++	protocols = preload("res://scripts/protocols/protocol_runtime.gd").new()
++	protocols.name = "Protocols"
++	add_child(protocols)
+ 	sound = AudioStreamPlayer2D.new()
+ 	_fallback_sound = _shot_sound()
+ 	sound.stream = config.fire_sound if config.fire_sound != null else _fallback_sound
+ 	sound.volume_db = config.fire_volume_db
+ 	add_child(sound)
++	if "--protocol-lab" in OS.get_cmdline_user_args():
++		call_deferred("_open_protocol_lab")
++
++func _open_protocol_lab() -> void:
++	# Release模板禁止引擎级场景路径覆盖，使用应用自定义参数进入独立试验场。
++	var scene: Node = get_tree().current_scene
++	if is_instance_valid(scene) and scene.scene_file_path == "res://scenes/main.tscn":
++		var result: Error = get_tree().change_scene_to_file("res://scenes/protocol_lab.tscn")
++		if result != OK:
++			push_error("协议试验入口加载失败：%s" % error_string(result))
+ 
+ func tick(delta: float) -> void:
+ 	state.tick(delta)
+@@ -41,8 +56,10 @@
+ 		return false
+ 	var bullet: Node2D = preload("res://scripts/combat/projectile.gd").new()
+ 	# 从身体中心扫掠，避免枪口越过薄墙后在墙另一侧生成弹丸。
+-	bullet.configure(wielder.global_position, Vector2.RIGHT.rotated(global_rotation), config.damage, config.projectile_speed, 5, [wielder.get_rid()] as Array[RID], config)
++	var attack: RefCounted = protocols.create_attack()
++	bullet.configure(wielder.global_position, Vector2.RIGHT.rotated(global_rotation), config.damage, config.projectile_speed, 5, [wielder.get_rid()] as Array[RID], config, attack)
+ 	get_tree().current_scene.add_child(bullet)
++	attack_started.emit(attack)
+ 	flash = 0.055
+ 	recoil = clampf(config.recoil_pixels, 0.0, 4.0)
+ 	sound.stream = config.fire_sound if config.fire_sound != null else _fallback_sound
+@@ -56,6 +73,7 @@
+ 	return true
+ 
+ func _on_cancel() -> void:
++	protocols.reset()
+ 	sound.stop()
+ 	_sound_remaining = 0.0
+ 	flash = 0.0
+--- /dev/null
++++ b/scripts/protocols/kinetic_recovery.gd
+@@ -0,0 +1,21 @@
++extends RefCounted
++## 一个效果只负责自己的参数与状态转移；不持有场景、目标或资源引用。
++var charge_limit: int = 3
++var bonus_damage: float = 10.0
++
++func configure(parameters: Dictionary) -> bool:
++	var limit: Variant = parameters.get("charge_limit", 3)
++	var bonus: Variant = parameters.get("bonus_damage", 10.0)
++	if not (limit is int) or int(limit) < 1 or int(limit) > 1000:
++		return false
++	if not (bonus is float or bonus is int) or not is_finite(float(bonus)) or float(bonus) <= 0.0:
++		return false
++	charge_limit = int(limit)
++	bonus_damage = float(bonus)
++	return true
++
++func damage_bonus(charges: int) -> float:
++	return bonus_damage if charges >= charge_limit else 0.0
++
++func next_charges(charges: int) -> int:
++	return 0 if charges >= charge_limit else mini(charge_limit, charges + 1)
+--- /dev/null
++++ b/scripts/protocols/protocol_definition.gd
+@@ -0,0 +1,17 @@
++extends Resource
++## 仅静态配置，临时层数与装备状态只存在于 ProtocolRuntime。
++@export var id: StringName
++@export var display_name: String
++@export_multiline var description: String
++@export var protocol_type: StringName = &"hit_charge"
++@export var trigger: StringName = &"valid_direct_damage"
++@export var parameters: Dictionary = {}
++@export var allow_duplicate_equip: bool = false
++@export var effect_script: Script
++
++func is_valid() -> bool:
++	if id.is_empty() or display_name.is_empty() or effect_script == null or not effect_script.can_instantiate():
++		return false
++	var base: StringName = effect_script.get_instance_base_type()
++	return (base == &"RefCounted" or ClassDB.is_parent_class(base, &"RefCounted")) \
++		and protocol_type == &"hit_charge" and trigger == &"valid_direct_damage"
+--- /dev/null
++++ b/scripts/protocols/protocol_lab.gd
+@@ -0,0 +1,55 @@
++extends "res://scripts/game.gd"
++## 独立调试入口：沿用原Game创建原地图/玩家/六名敌人，不改变主入口。
++var _protocol_label: Label
++var _runtime: Node
++
++func _ready() -> void:
++	super._ready()
++	_runtime = player.weapon.protocols
++	var layer := CanvasLayer.new()
++	layer.name = "ProtocolDebug"
++	layer.layer = 21
++	add_child(layer)
++	_protocol_label = Label.new()
++	_protocol_label.position = Vector2(326, 16)
++	_protocol_label.add_theme_font_size_override("font_size", 11)
++	_protocol_label.add_theme_color_override("font_color", Color("83f4df"))
++	_protocol_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
++	layer.add_child(_protocol_label)
++	_runtime.changed.connect(_refresh_protocol)
++	player.weapon.attack_started.connect(_on_attack_started)
++	_refresh_protocol()
++
++func _unhandled_input(event: InputEvent) -> void:
++	if event is InputEventKey and event.pressed and not event.echo and status == "active" and not get_tree().paused and not restarting:
++		var handled: bool = true
++		match event.keycode:
++			KEY_F6:
++				print("M03 LAB acquire=", _runtime.acquire(preload("res://resources/protocols/kinetic_recovery.tres")))
++			KEY_F7:
++				print("M03 LAB equip=", _runtime.equip(&"kinetic_recovery"))
++			KEY_F8:
++				print("M03 LAB unequip=", _runtime.unequip())
++			_:
++				handled = false
++		if handled:
++			get_viewport().set_input_as_handled()
++			return
++	super._unhandled_input(event)
++
++func _refresh_protocol() -> void:
++	var state_text: String = "未获得"
++	if not _runtime.active:
++		state_text = "本局结束 · 已清理"
++	elif _runtime.equipped != null:
++		state_text = "已装备"
++	elif _runtime.owned.has(&"kinetic_recovery"):
++		state_text = "已获得 · 未装备"
++	_protocol_label.text = "M03 试验 / F6 获得  F7 装备  F8 卸载\n动能回收：%s  |  充能 %d/3" % [state_text, _runtime.charges]
++	print("M03 LAB state=", state_text, " charges=", _runtime.charges)
++
++func _on_attack_started(context: RefCounted) -> void:
++	context.valid_damage.connect(_on_valid_damage, CONNECT_ONE_SHOT)
++
++func _on_valid_damage(id: int, target_id: int, amount: float, origin: int) -> void:
++	print("M03 LAB valid_damage attack=", id, " target=", target_id, " actual=", amount, " origin=", origin, " charges=", _runtime.charges)
+--- /dev/null
++++ b/scripts/protocols/protocol_runtime.gd
+@@ -0,0 +1,84 @@
++extends Node
++## 单局、单槽。攻击只弱引用本节点，装备代次阻止旧弹继承新装备。
++signal changed
++var owned: Dictionary = {}
++var equipped: Resource
++var charges: int = 0
++var generation: int = 0
++var active: bool = true
++var _effect: RefCounted
++var _settling: bool = false
++
++func acquire(definition: Resource) -> bool:
++	if not active or definition == null or not definition.has_method("is_valid") or not definition.is_valid():
++		return false
++	if owned.has(definition.id):
++		return false
++	owned[definition.id] = definition
++	changed.emit()
++	return true
++
++func equip(id: StringName) -> bool:
++	if not active or not owned.has(id) or equipped != null or _settling:
++		return false
++	var definition: Resource = owned[id]
++	if not definition.is_valid():
++		return false
++	var candidate: RefCounted = definition.effect_script.new()
++	if not candidate.has_method("configure") or not candidate.has_method("damage_bonus") or not candidate.has_method("next_charges"):
++		return false
++	if not candidate.configure(definition.parameters):
++		return false
++	equipped = definition
++	_effect = candidate
++	charges = 0
++	generation += 1
++	changed.emit()
++	return true
++
++func unequip() -> bool:
++	if equipped == null:
++		return false
++	equipped = null
++	_effect = null
++	charges = 0
++	generation += 1
++	changed.emit()
++	return true
++
++func reset() -> void:
++	active = false
++	owned.clear()
++	equipped = null
++	_effect = null
++	charges = 0
++	generation += 1
++	changed.emit()
++
++func create_attack(origin: int = 0) -> RefCounted:
++	var attack: RefCounted = preload("res://scripts/combat/attack_context.gd").new()
++	attack.origin = origin
++	if active and equipped != null and origin == 0:
++		attack.bind_runtime(self, generation)
++	return attack
++
++func accepts(attack: RefCounted) -> bool:
++	return active and equipped != null and _effect != null and attack.origin == 0 \
++		and attack.generation == generation
++
++func begin_hit(attack: RefCounted) -> float:
++	if not accepts(attack) or _settling:
++		return 0.0
++	_settling = true
++	return float(_effect.damage_bonus(charges))
++
++func finish_hit(attack: RefCounted, actual_damage: float, authorized: bool) -> void:
++	# 死亡/清场可能在 take_damage 内同步 reset，绝不恢复已终止的状态。
++	if authorized:
++		_settling = false
++		if actual_damage > 0.0 and accepts(attack):
++			charges = int(_effect.next_charges(charges))
++			changed.emit()
++
++func _exit_tree() -> void:
++	reset()
+--- /dev/null
++++ b/scenes/protocol_lab.tscn
+@@ -0,0 +1,6 @@
++[gd_scene load_steps=2 format=3]
++
++[ext_resource type="Script" path="res://scripts/protocols/protocol_lab.gd" id="1"]
++
++[node name="ProtocolLab" type="Node2D"]
++script = ExtResource("1")
+--- /dev/null
++++ b/resources/protocols/kinetic_recovery.tres
+@@ -0,0 +1,15 @@
++[gd_resource type="Resource" script_class="" load_steps=3 format=3]
++
++[ext_resource type="Script" path="res://scripts/protocols/protocol_definition.gd" id="1"]
++[ext_resource type="Script" path="res://scripts/protocols/kinetic_recovery.gd" id="2"]
++
++[resource]
++script = ExtResource("1")
++id = &"kinetic_recovery"
++display_name = "动能回收"
++description = "有效命中积累3层充能，下一次有效命中额外造成10点伤害并清空充能。"
++protocol_type = &"hit_charge"
++trigger = &"valid_direct_damage"
++parameters = {"charge_limit": 3, "bonus_damage": 10.0}
++allow_duplicate_equip = false
++effect_script = ExtResource("2")
+--- /dev/null
++++ b/tests/test_m03_lab.gd
+@@ -0,0 +1,73 @@
++extends SceneTree
++var checks: int = 0
++var failures: int = 0
++func _initialize() -> void:
++	call_deferred("_run")
++func check(ok: bool, label: String) -> void:
++	checks += 1
++	if ok:
++		print("PASS: " + label)
++	else:
++		failures += 1
++		push_error("FAIL: " + label)
++func key(code: Key) -> void:
++	var event := InputEventKey.new()
++	event.keycode = code
++	event.pressed = true
++	root.push_input(event)
++	await process_frame
++	event = InputEventKey.new()
++	event.keycode = code
++	event.pressed = false
++	root.push_input(event)
++	await process_frame
++func _run() -> void:
++	var game: Node = load("res://scenes/protocol_lab.tscn").instantiate()
++	root.add_child(game)
++	current_scene = game
++	game.player.set_physics_process(false)
++	for enemy: Node in get_nodes_in_group("enemies"):
++		enemy.set_physics_process(false)
++	var runtime: Node = game.player.weapon.protocols
++	check(runtime.owned.is_empty() and runtime.equipped == null, "独立入口初始没有自动获得或装备")
++	check(get_nodes_in_group("enemies").size() == 6 and get_nodes_in_group("player").size() == 1, "独立入口沿用真实主战斗与六敌人")
++	await key(KEY_F7)
++	check(runtime.equipped == null, "未获得时F7不能装备")
++	await key(KEY_F6)
++	check(runtime.owned.size() == 1, "真实视口输入F6获得协议")
++	await key(KEY_F6)
++	check(runtime.owned.size() == 1, "重复F6不复制协议")
++	await key(KEY_F7)
++	check(runtime.equipped != null and runtime.charges == 0, "真实视口输入F7装备")
++	var target: Node = get_nodes_in_group("enemies")[0]
++	runtime.create_attack().resolve_damage(target, 25.0)
++	check(runtime.charges == 1, "调试入口连接真实敌人Health")
++	check("充能 1/3" in game._protocol_label.text, "最小提示实时显示充能")
++	await key(KEY_F7)
++	check(runtime.charges == 1, "重复装备不刷新充能")
++	await key(KEY_F8)
++	check(runtime.equipped == null and runtime.charges == 0 and runtime.owned.size() == 1, "F8卸装清充能并保留所有权")
++	await key(KEY_F8)
++	check(runtime.equipped == null and runtime.charges == 0, "重复卸载无副作用")
++	await key(KEY_F7)
++	check(runtime.equipped != null, "卸载后可以再次装备")
++	game.toggle_pause()
++	await key(KEY_F8)
++	check(runtime.equipped != null, "暂停时调试输入不修改协议")
++	game.toggle_pause()
++	game.player.take_damage(1000.0)
++	check(not runtime.active and runtime.owned.is_empty() and runtime.equipped == null and runtime.charges == 0, "真实死亡清空调试运行态")
++	await key(KEY_F6)
++	await key(KEY_F7)
++	check(runtime.owned.is_empty() and runtime.equipped == null, "死亡后不能用调试键恢复本局装备")
++	game.restart()
++	await process_frame
++	await process_frame
++	await physics_frame
++	game = current_scene
++	check(game.has_node("ProtocolDebug") and game.player.weapon.protocols.owned.is_empty(), "真实重开仍进入协议实验且状态全新")
++	game.queue_free()
++	await create_timer(0.2).timeout
++	check(get_nodes_in_group("player").is_empty() and get_nodes_in_group("enemies").is_empty(), "调试入口退出释放原角色")
++	print("M03 LAB: %d checks, %d failures" % [checks, failures])
++	quit(0 if failures == 0 else 1)
+--- /dev/null
++++ b/tests/test_m03_protocol.gd
+@@ -0,0 +1,387 @@
++extends SceneTree
++## M03 正式专项：真实Actor/Health/Weapon/Projectile，测试夹具仅停AI和输入更新。
++
++const DEFINITION_PATH: String = "res://resources/protocols/kinetic_recovery.tres"
++const RUNTIME_PATH: String = "res://scripts/protocols/protocol_runtime.gd"
++const ATTACK_PATH: String = "res://scripts/combat/attack_context.gd"
++const PROJECTILE_PATH: String = "res://scripts/combat/projectile.gd"
++var checks: int = 0
++var failures: int = 0
++var definition: Resource
++
++class RejectingTarget extends Node:
++	var health: Node
++	var calls: int = 0
++	func _ready() -> void:
++		add_to_group("enemies")
++		health = load("res://scripts/core/health.gd").new()
++		add_child(health)
++	func take_damage(_amount: float) -> void:
++		calls += 1
++
++class LegacyTarget extends Node:
++	var hp: float = 100.0
++	var calls: int = 0
++	func take_damage(amount: float) -> void:
++		calls += 1
++		hp -= amount
++
++func _initialize() -> void:
++	call_deferred("_run")
++
++func check(condition: bool, label: String) -> void:
++	checks += 1
++	if condition:
++		print("PASS: " + label)
++	else:
++		failures += 1
++		push_error("FAIL: " + label)
++
++func _run() -> void:
++	for path: String in [DEFINITION_PATH, RUNTIME_PATH, ATTACK_PATH, "res://scenes/protocol_lab.tscn"]:
++		check(ResourceLoader.exists(path), "M03 必要资源存在：" + path)
++	if failures > 0:
++		_finish()
++		return
++	definition = load(DEFINITION_PATH)
++	_test_resource()
++	await _test_states_and_damage()
++	await _test_invalid_damage_and_sources()
++	await _test_generations_and_frequency()
++	await _test_real_projectiles()
++	await _test_lifecycle()
++	await _test_restarts()
++	check(get_nodes_in_group("player").is_empty() and get_nodes_in_group("enemies").is_empty(), "所有真实测试场景角色释放")
++	check(get_nodes_in_group("projectiles").is_empty() and get_nodes_in_group("combat_feedback").is_empty(), "所有测试弹丸和反馈释放")
++	_finish()
++
++func _finish() -> void:
++	print("M03 PROTOCOL: %d checks, %d failures" % [checks, failures])
++	quit(0 if failures == 0 else 1)
++
++func _spawn_game(path: String = "res://scenes/main.tscn") -> Node:
++	var game: Node = load(path).instantiate()
++	root.add_child(game)
++	current_scene = game
++	_freeze(game)
++	return game
++
++func _freeze(game: Node) -> void:
++	game.player.set_physics_process(false)
++	for enemy: Node in get_nodes_in_group("enemies"):
++		enemy.set_physics_process(false)
++
++func _enemy(index: int = 0, hp: float = 100000.0) -> Node:
++	var target: Node = get_nodes_in_group("enemies")[index]
++	target.health.max_health = hp
++	target.health.reset()
++	return target
++
++func _equip(runtime: Node) -> void:
++	check(runtime.acquire(definition), "本局获得动能回收")
++	check(runtime.equip(&"kinetic_recovery"), "本局装备动能回收")
++
++func _hit(runtime: Node, target: Node, damage: float = 25.0, origin: int = 0) -> float:
++	var context: RefCounted = runtime.create_attack(origin)
++	return float(context.resolve_damage(target, damage))
++
++func _dispose(game: Node) -> void:
++	game.queue_free()
++	await process_frame
++	await process_frame
++	current_scene = null
++
++func _wait_physics(frames: int) -> void:
++	for i: int in range(frames):
++		await physics_frame
++
++func _test_resource() -> void:
++	check(definition != null and definition.is_valid(), "静态 Resource 可加载且配置有效")
++	check(definition.id == &"kinetic_recovery" and definition.display_name == "动能回收", "静态ID和显示名称符合定义")
++	check(not String(definition.description).is_empty(), "静态描述存在")
++	check(definition.protocol_type == &"hit_charge" and definition.trigger == &"valid_direct_damage", "协议类型与触发条件可配置")
++	check(definition.parameters.charge_limit == 3 and definition.parameters.bonus_damage == 10.0, "动能回收3层和10点加成来自Resource")
++	check(not definition.allow_duplicate_equip, "默认禁止重复装备")
++	check(definition.get("charges") == null and definition.get("equipped") == null, "定义Resource不保存运行态充能或装备")
++	var effect: RefCounted = definition.effect_script.new()
++	check(effect.configure({"charge_limit": 2, "bonus_damage": 7.0}), "小型效果支持非默认Resource参数")
++	check(effect.damage_bonus(1) == 0.0 and effect.damage_bonus(2) == 7.0 and effect.next_charges(2) == 0, "效果读取2层7点配置且正确消耗")
++	for invalid: Dictionary in [{"charge_limit": 0}, {"charge_limit": -1}, {"charge_limit": 1.5}, {"bonus_damage": NAN}, {"bonus_damage": INF}, {"bonus_damage": -1.0}]:
++		check(not effect.configure(invalid), "拒绝无效协议参数：" + str(invalid))
++
++func _test_states_and_damage() -> void:
++	var game: Node = _spawn_game()
++	var runtime: Node = game.player.weapon.protocols
++	var target: Node = _enemy()
++	var parameters_before: Dictionary = definition.parameters.duplicate(true)
++	var config_before: float = game.player.weapon.config.damage
++	check(runtime.owned.is_empty() and runtime.equipped == null and runtime.charges == 0, "新局空所有权、空槽和0层")
++	check(not runtime.equip(&"kinetic_recovery"), "未获得时不能装备")
++	check(not runtime.acquire(null), "空定义不能获得")
++	var invalid: Resource = load("res://scripts/protocols/protocol_definition.gd").new()
++	check(not runtime.acquire(invalid), "无ID无效果的定义不能获得")
++	check(_hit(runtime, target) == 25.0 and runtime.charges == 0, "未装备原版25点伤害且不充能")
++	check(runtime.acquire(definition), "获得协议返回成功")
++	check(not runtime.acquire(definition) and runtime.owned.size() == 1, "重复获得不产生多个实例")
++	check(_hit(runtime, target) == 25.0 and runtime.charges == 0, "仅获得未装备不改变伤害")
++	check(runtime.equip(&"kinetic_recovery") and runtime.charges == 0, "装备从0层开始")
++	var changed_count: Array[int] = [0]
++	var events: Array[int] = [0]
++	target.health.changed.connect(func(_current: float, _maximum: float) -> void: changed_count[0] += 1)
++	for index: int in range(4):
++		var context: RefCounted = runtime.create_attack()
++		var signal_data: Array[Variant] = []
++		context.valid_damage.connect(func(id: int, target_id: int, amount: float, origin: int) -> void:
++			events[0] += 1
++			signal_data.assign([id, target_id, amount, origin]))
++		var expected: float = 35.0 if index == 3 else 25.0
++		var health_before: float = target.health.current
++		check(context.resolve_damage(target, 25.0) == expected, "第%d次有效命中伤害为%d" % [index + 1, int(expected)])
++		check(target.health.current == health_before - expected and changed_count[0] == index + 1, "第%d击仅调用一次Health结算" % [index + 1])
++		check(runtime.charges == ((index + 1) % 4), "有效命中后充能为%d" % ((index + 1) % 4))
++		check(signal_data == [context.attack_id, target.get_instance_id(), expected, 0], "有效伤害事件包含唯一攻击ID、目标、实际伤害和来源")
++		check(context.resolved and context.requested_damage == expected and context.actual_damage == expected, "上下文保存单次请求伤害和实际伤害")
++		check(context.resolve_damage(target, 25.0) == 0.0 and changed_count[0] == index + 1 and events[0] == index + 1, "相同攻击事件重放不重复伤害/充能/事件")
++		if index < 3:
++			var epoch: int = runtime.generation
++			check(not runtime.equip(&"kinetic_recovery") and runtime.generation == epoch and runtime.charges == index + 1, "重复装备不刷新代次或充能")
++	check(runtime.charges == 0, "强化命中清空全部层数且本击不重复充能")
++	check(definition.parameters == parameters_before and game.player.weapon.config.damage == config_before, "命中过程不修改Protocol/Weapon静态配置")
++	var shared_context: RefCounted = runtime.create_attack()
++	var reentrant: Array[float] = []
++	var on_health: Callable = func(_current: float, _maximum: float) -> void:
++		reentrant.append(float(shared_context.resolve_damage(target, 25.0)))
++	target.health.changed.connect(on_health)
++	check(shared_context.resolve_damage(target, 25.0) == 25.0 and reentrant == [0.0], "Health信号重入相同攻击仍只有一次伤害")
++	target.health.changed.disconnect(on_health)
++	check(runtime.charges == 1, "重入不重复获得充能")
++	check(runtime.unequip() and runtime.charges == 0 and runtime.equipped == null, "未满层卸载立即清理装备和充能")
++	check(not runtime.unequip() and runtime.charges == 0, "重复卸载幂等")
++	check(runtime.owned.size() == 1 and _hit(runtime, target) == 25.0 and runtime.charges == 0, "卸载保留获得记录并恢复普通伤害")
++	check(runtime.equip(&"kinetic_recovery"), "卸载后允许重新装备")
++	for i: int in range(3):
++		_hit(runtime, target)
++	check(runtime.charges == 3, "再次装备后可以正常蓄满3层")
++	check(runtime.unequip() and runtime.charges == 0, "满充能卸载立即清空层数")
++	check(_hit(runtime, target) == 25.0 and runtime.charges == 0, "满层卸载后下一击无加成泄漏")
++	await _dispose(game)
++
++func _test_invalid_damage_and_sources() -> void:
++	var game: Node = _spawn_game()
++	var runtime: Node = game.player.weapon.protocols
++	var target: Node = _enemy()
++	_equip(runtime)
++	for value: float in [0.0, -1.0, NAN, INF]:
++		check(_hit(runtime, target, value) == 0.0 and runtime.charges == 0, "无效伤害不会充能：" + str(value))
++	var wall := Node.new()
++	game.add_child(wall)
++	check(_hit(runtime, wall) == 0.0 and runtime.charges == 0, "不支持伤害接口的墙体不充能")
++	var legacy := LegacyTarget.new()
++	game.add_child(legacy)
++	check(_hit(runtime, legacy) == 0.0 and legacy.hp == 75.0 and legacy.calls == 1 and runtime.charges == 0, "旧无Health目标继续原伤害接口但不授权协议")
++	var reject := RejectingTarget.new()
++	game.add_child(reject)
++	check(_hit(runtime, reject) == 0.0 and reject.calls == 1 and runtime.charges == 0, "有碰撞接口但未造成真实伤害时不充能")
++	for i: int in range(3):
++		_hit(runtime, target)
++	check(runtime.charges == 3, "拒绝伤害前满充能")
++	check(_hit(runtime, reject) == 0.0 and runtime.charges == 3, "满层无效伤害不消耗已有充能")
++	var secondary: RefCounted = runtime.create_attack(1)
++	secondary.parent_attack_id = runtime.create_attack().attack_id
++	check(secondary.resolve_damage(target, 25.0) == 25.0 and runtime.charges == 3, "协议二次来源既不加成也不充能/消耗")
++	check(secondary.origin == 1 and secondary.parent_attack_id > 0, "二次效果保留来源及父攻击标识")
++	check(_hit(runtime, target) == 35.0 and runtime.charges == 0, "禁止二次触发后下一次直接命中正确强化")
++	var player_health: float = game.player.health.current
++	check(_hit(runtime, game.player) == 25.0 and game.player.health.current == player_health - 25.0 and runtime.charges == 0, "非敌方Actor不会激活命中蓄能协议")
++	var dead: Node = _enemy(1, 10.0)
++	dead.take_damage(10.0)
++	check(_hit(runtime, dead) == 0.0 and runtime.charges == 0, "死亡目标不能产生有效伤害或充能")
++	var lethal: Node = _enemy(2, 5.0)
++	var lethal_context: RefCounted = runtime.create_attack()
++	check(lethal_context.resolve_damage(lethal, 25.0) == 5.0 and lethal_context.requested_damage == 25.0, "致死实际伤害与过量请求伤害明确区分")
++	check(runtime.charges == 1, "非最后敌人的致死有效命中正常加一层")
++	await _dispose(game)
++
++func _test_generations_and_frequency() -> void:
++	var game: Node = _spawn_game()
++	var runtime: Node = game.player.weapon.protocols
++	var first: Node = _enemy(0, 1000000.0)
++	var second: Node = _enemy(1, 1000000.0)
++	var unarmed_context: RefCounted = runtime.create_attack()
++	_equip(runtime)
++	check(unarmed_context.resolve_damage(first, 25.0) == 25.0 and runtime.charges == 0, "未装备时发出的攻击不会追溯获得新协议")
++	for i: int in range(3):
++		_hit(runtime, first)
++	var old_context: RefCounted = runtime.create_attack()
++	var old_epoch: int = runtime.generation
++	runtime.unequip()
++	runtime.equip(&"kinetic_recovery")
++	check(runtime.generation > old_epoch and old_context.resolve_damage(first, 25.0) == 25.0 and runtime.charges == 0, "卸载重装后旧攻击不继承新装备状态")
++	var ids: Dictionary = {}
++	var total: float = 0.0
++	var all_exact: bool = true
++	for i: int in range(1000):
++		var context: RefCounted = runtime.create_attack()
++		var expected: float = 35.0 if i % 4 == 3 else 25.0
++		var target: Node = first if i % 2 == 0 else second
++		var amount: float = context.resolve_damage(target, 25.0)
++		all_exact = all_exact and amount == expected and runtime.charges == (i + 1) % 4
++		total += amount
++		ids[context.attack_id] = true
++	check(ids.size() == 1000, "高频1000次跨多敌攻击标识全部唯一")
++	check(all_exact and total == 27500.0 and runtime.charges == 0, "1000次多敌连续结算精确循环25/25/25/35且无残留")
++	check(definition.parameters == {"charge_limit": 3, "bonus_damage": 10.0}, "高频命中不写回定义资源")
++	var pending: RefCounted = runtime.create_attack()
++	var ref: WeakRef = weakref(runtime)
++	await _dispose(game)
++	check(ref.get_ref() == null, "持有未结算上下文不会阻止旧运行态释放")
++	var new_game: Node = _spawn_game()
++	var fresh_target: Node = _enemy()
++	check(pending.resolve_damage(fresh_target, 25.0) == 25.0, "旧运行态已释放的上下文安全回退普通伤害")
++	check(new_game.player.weapon.protocols.charges == 0 and new_game.player.weapon.protocols.owned.is_empty(), "旧攻击不会污染另一局运行态")
++	await _dispose(new_game)
++
++func _test_real_projectiles() -> void:
++	var game: Node = _spawn_game()
++	var player: Node = game.player
++	var weapon: Node = player.weapon
++	var runtime: Node = weapon.protocols
++	var target: Node = _enemy(0, 1000.0)
++	target.position = Vector2(300, 480)
++	_equip(runtime)
++	await _wait_physics(2)
++	var camera: Camera2D = player.get_node("Camera2D")
++	var transform_before: Transform2D = camera.transform
++	var camera_position: Vector2 = camera.global_position
++	var player_position: Vector2 = player.global_position
++	var attacks: Array[RefCounted] = []
++	var collision_events: Array[int] = [0]
++	var valid_events: Array[int] = [0]
++	var changed_events: Array[int] = [0]
++	weapon.attack_started.connect(func(context: RefCounted) -> void:
++		attacks.append(context)
++		context.valid_damage.connect(func(_id: int, _target_id: int, _amount: float, _origin: int) -> void: valid_events[0] += 1))
++	target.health.changed.connect(func(_current: float, _maximum: float) -> void: changed_events[0] += 1)
++	for i: int in range(4):
++		weapon.tick(0.2)
++		weapon.aim_at(target.global_position)
++		var before: float = target.health.current
++		check(weapon.try_shoot(), "真实Weapon第%d发成功生成弹丸" % (i + 1))
++		var shots: Array[Node] = get_nodes_in_group("projectiles")
++		check(shots.size() == 1 and shots[0].attack == attacks.back(), "真实弹丸携带本次唯一攻击上下文")
++		shots[0].impacted.connect(func(_point: Vector2, actor: bool) -> void:
++			if actor:
++				collision_events[0] += 1)
++		await _wait_physics(14)
++		var expected: float = 35.0 if i == 3 else 25.0
++		check(target.health.current == before - expected and runtime.charges == (i + 1) % 4, "真实扫掠第%d击伤害和充能正确" % (i + 1))
++	check(weapon.state.ammo == 26 and attacks.size() == 4, "四次真实开火仅消耗四发弹药并生成四个攻击事件")
++	check(collision_events[0] == 4 and valid_events[0] == 4 and changed_events[0] == 4, "四次攻击、碰撞、有效伤害各对应一次Health结算")
++	check(camera.transform == transform_before and camera.global_position == camera_position and player.global_position == player_position, "真实协议射击不改变Camera和Player变换")
++	check(camera.zoom == Vector2.ONE and camera.offset == Vector2.ZERO and not camera.position_smoothing_enabled, "协议触发保持Camera缩放、偏移和无平滑基线")
++	check(ProjectSettings.get_setting("display/window/size/viewport_width") == 960 and ProjectSettings.get_setting("display/window/size/viewport_height") == 540, "协议场景保持960×540逻辑视口")
++	check(player.move_speed == 170.0 and player.dash_speed == 460.0 and player.dash_duration == 0.14, "协议系统保持原移动冲刺配置")
++	weapon.tick(0.2)
++	weapon.aim_at(target.global_position)
++	check(weapon.try_shoot() and runtime.charges == 0, "攻击发射事件本身不会产生充能")
++	runtime.unequip()
++	var target_before: float = target.health.current
++	await _wait_physics(14)
++	check(target.health.current == target_before - 25.0 and runtime.charges == 0, "真实飞行弹在卸载后命中没有额外伤害泄漏")
++	runtime.equip(&"kinetic_recovery")
++	weapon.tick(0.2)
++	weapon.aim_at(Vector2(0, 480))
++	weapon.try_shoot()
++	var wall_collision: Array[int] = [0]
++	get_nodes_in_group("projectiles")[0].impacted.connect(func(_point: Vector2, actor: bool) -> void:
++		if not actor:
++			wall_collision[0] += 1)
++	var valid_before: int = valid_events[0]
++	await _wait_physics(16)
++	check(wall_collision[0] == 1 and runtime.charges == 0 and valid_events[0] == valid_before, "真实撞墙只产生碰撞事件且不充能")
++	var bullet: Node = load(PROJECTILE_PATH).new()
++	var miss_context: RefCounted = runtime.create_attack()
++	bullet.configure(Vector2(176, 480), Vector2.UP, 25.0, 1.0, 5, [player.get_rid()] as Array[RID], null, miss_context)
++	bullet.lifetime = 0.001
++	game.add_child(bullet)
++	await _wait_physics(3)
++	check(runtime.charges == 0 and not miss_context.resolved and get_nodes_in_group("projectiles").is_empty(), "真实未命中弹丸过期回收且不产生有效伤害")
++	await _dispose(game)
++
++func _test_lifecycle() -> void:
++	var game: Node = _spawn_game()
++	var runtime: Node = game.player.weapon.protocols
++	var target: Node = _enemy()
++	_equip(runtime)
++	_hit(runtime, target)
++	_hit(runtime, target)
++	var pending: RefCounted = runtime.create_attack()
++	var effect_ref: WeakRef = weakref(runtime.get("_effect"))
++	var cancel_connections: int = game.player.weapon.state.get_signal_connection_list("cancelled").size()
++	game.player.take_damage(1000.0)
++	check(game.status == "dead" and not runtime.active and runtime.owned.is_empty(), "真实玩家死亡同步终止并清理本局协议所有权")
++	check(runtime.equipped == null and runtime.charges == 0 and runtime.get("_effect") == null, "真实死亡清空装备、临时充能和效果引用")
++	check(effect_ref.get_ref() == null, "死亡及时释放小型效果对象")
++	check(not runtime.acquire(definition) and not runtime.equip(&"kinetic_recovery"), "死亡终态不能通过调试接口重新装备")
++	check(pending.resolve_damage(target, 25.0) == 25.0 and runtime.charges == 0, "死亡后旧攻击不能恢复充能")
++	game.player.weapon.state.cancel()
++	game.player.weapon.state.cancel()
++	check(cancel_connections == 1 and game.player.weapon.state.get_signal_connection_list("cancelled").size() == 1, "重复取消不新增生产信号连接")
++	check(not game.player.weapon.try_shoot(), "真实死亡后Weapon不能继续攻击")
++	await _dispose(game)
++	game = _spawn_game()
++	runtime = game.player.weapon.protocols
++	target = _enemy()
++	_equip(runtime)
++	for i: int in range(3):
++		_hit(runtime, target)
++	var enemies: Array[Node] = get_nodes_in_group("enemies")
++	for enemy: Node in enemies:
++		enemy.take_damage(10000000.0)
++	check(game.status == "cleared" and not runtime.active and runtime.charges == 0, "真实清场终止满充能协议并清零")
++	check(runtime.equipped == null and runtime.owned.is_empty() and not game.player.weapon.try_shoot(), "清场后装备引用/所有权释放且不能继续攻击")
++	await _dispose(game)
++	game = _spawn_game()
++	runtime = game.player.weapon.protocols
++	_equip(runtime)
++	enemies = get_nodes_in_group("enemies")
++	for i: int in range(1, enemies.size()):
++		enemies[i].take_damage(1000.0)
++	var final_target: Node = enemies[0]
++	final_target.health.current = 10.0
++	check(_hit(runtime, final_target) == 10.0 and game.status == "cleared", "最后一敌的有效伤害在原Game流程中触发清场")
++	check(runtime.charges == 0 and runtime.equipped == null and not runtime.active, "结算中同步清场不会在返回后恢复临时状态")
++	await _dispose(game)
++
++func _test_restarts() -> void:
++	var game: Node = _spawn_game("res://scenes/protocol_lab.tscn")
++	var old_refs: Array[WeakRef] = []
++	for cycle: int in range(3):
++		var runtime: Node = game.player.weapon.protocols
++		var target: Node = _enemy()
++		_equip(runtime)
++		for i: int in range(3):
++			_hit(runtime, target)
++		check(runtime.charges == 3, "第%d次重开前具有真实满充能状态" % (cycle + 1))
++		old_refs.append(weakref(game.player))
++		old_refs.append(weakref(runtime))
++		old_refs.append(weakref(runtime.get("_effect")))
++		var pending: RefCounted = runtime.create_attack()
++		game.restart()
++		game.restart()
++		await process_frame
++		await process_frame
++		await _wait_physics(2)
++		game = current_scene
++		_freeze(game)
++		var fresh: Node = game.player.weapon.protocols
++		check(game.status == "active" and game.remaining == 6 and get_nodes_in_group("player").size() == 1, "第%d次真实reload恢复唯一玩家与六敌" % (cycle + 1))
++		check(fresh.active and fresh.owned.is_empty() and fresh.equipped == null and fresh.charges == 0, "第%d次重开协议所有权/装备/充能全部干净" % (cycle + 1))
++		check(fresh.changed.get_connections().size() == 1 and game.player.weapon.state.cancelled.get_connections().size() == 1, "第%d次重开调试状态与生产取消信号各仅一个连接" % (cycle + 1))
++		var new_target: Node = _enemy()
++		check(pending.resolve_damage(new_target, 25.0) == 25.0 and fresh.charges == 0, "第%d次重开旧上下文不能影响新局协议" % (cycle + 1))
++	var released: bool = true
++	for ref: WeakRef in old_refs:
++		released = released and ref.get_ref() == null
++	check(released, "连续三次重开释放旧Player、运行态和效果引用")
++	await _dispose(game)
+--- /dev/null
++++ b/tests/test_m03_resource.gd
+@@ -0,0 +1,7 @@
++extends SceneTree
++func _initialize() -> void:
++	var exists: bool = ResourceLoader.exists("res://resources/protocols/kinetic_recovery.tres")
++	print("M03 RESOURCE CONTRACT: 1 checks, %d failures" % (0 if exists else 1))
++	if not exists:
++		push_error("FAIL: kinetic_recovery definition missing before implementation")
++	quit(0 if exists else 1)
+--- /dev/null
++++ b/tests/test_m03_review.gd
+@@ -0,0 +1,254 @@
++extends SceneTree
++## Independent review probes. Production scripts are never modified here.
++
++const RUNTIME: Script = preload("res://scripts/protocols/protocol_runtime.gd")
++const ATTACK: Script = preload("res://scripts/combat/attack_context.gd")
++const HEALTH: Script = preload("res://scripts/core/health.gd")
++const DEFINITION: Resource = preload("res://resources/protocols/kinetic_recovery.tres")
++
++class Target extends Node:
++	var health: Node
++	var calls: int = 0
++	var amounts: Array[float] = []
++	var blocked: bool = false
++	func take_damage(amount: float) -> void:
++		calls += 1
++		amounts.append(amount)
++		if not blocked:
++			health.damage(amount)
++
++class ForeignHealthTarget extends Node:
++	var health: RefCounted = RefCounted.new()
++	var calls: int = 0
++	var amount: float = 0.0
++	func take_damage(value: float) -> void:
++		calls += 1
++		amount = value
++
++class NodeEffect extends Node:
++	static var last_created_id: int = 0
++	func _init() -> void:
++		last_created_id = get_instance_id()
++	func configure(_parameters: Dictionary) -> bool:
++		return true
++	func damage_bonus(_charges: int) -> float:
++		return 0.0
++	func next_charges(charges: int) -> int:
++		return charges + 1
++
++class ResourceEffect extends Resource:
++	func configure(_parameters: Dictionary) -> bool:
++		return true
++	func damage_bonus(charges: int) -> float:
++		return 5.0 if charges == 1 else 0.0
++	func next_charges(charges: int) -> int:
++		return 1 if charges == 0 else 0
++
++var checks: int = 0
++var failures: int = 0
++
++func _initialize() -> void:
++	call_deferred("_run")
++
++func check(condition: bool, label: String) -> void:
++	checks += 1
++	if condition:
++		print("PASS: " + label)
++	else:
++		failures += 1
++		push_error("FAIL: " + label)
++
++func _runtime() -> Node:
++	var runtime: Node = RUNTIME.new()
++	root.add_child(runtime)
++	check(runtime.acquire(DEFINITION) and runtime.equip(&"kinetic_recovery"), "review runtime obtains and equips protocol")
++	return runtime
++
++func _target(value: float = 1000.0) -> Target:
++	var target := Target.new()
++	root.add_child(target)
++	target.add_to_group("enemies")
++	target.health = HEALTH.new()
++	target.health.max_health = value
++	target.add_child(target.health)
++	return target
++
++func _test_core() -> void:
++	var runtime: Node = _runtime()
++	var target: Target = _target()
++	var changes: Array[int] = [0]
++	target.health.changed.connect(func(_current: float, _maximum: float) -> void: changes[0] += 1)
++	for index: int in range(4):
++		var attack: RefCounted = runtime.create_attack()
++		var expected: float = 35.0 if index == 3 else 25.0
++		check(attack.resolve_damage(target, 25.0) == expected, "review direct hit %d has correct actual damage" % (index + 1))
++		check(attack.resolve_damage(target, 25.0) == 0.0, "review same context cannot settle twice")
++	check(target.amounts == [25.0, 25.0, 25.0, 35.0] and changes[0] == 4 and runtime.charges == 0, "review fourth bonus uses a single original Health entry")
++	target.blocked = true
++	check(runtime.create_attack().resolve_damage(target, 25.0) == 0.0 and runtime.charges == 0, "review blocked effective damage does not charge")
++	target.blocked = false
++	var child: RefCounted = runtime.create_attack(1)
++	child.parent_attack_id = 123
++	check(child.resolve_damage(target, 25.0) == 25.0 and runtime.charges == 0, "review secondary origin cannot charge")
++	var early: RefCounted = runtime.create_attack()
++	runtime.unequip()
++	runtime.equip(&"kinetic_recovery")
++	check(early.resolve_damage(target, 25.0) == 25.0 and runtime.charges == 0, "review unequip and equip invalidate in-flight generation")
++	var same: RefCounted = runtime.create_attack()
++	var duplicate: Array[float] = [-1.0]
++	target.health.changed.connect(func(_c: float, _m: float) -> void: duplicate[0] = same.resolve_damage(target, 25.0), CONNECT_ONE_SHOT)
++	check(same.resolve_damage(target, 25.0) == 25.0 and duplicate[0] == 0.0 and runtime.charges == 1, "review same-context Health signal reentry is rejected")
++	var weak: WeakRef = weakref(runtime)
++	var pending: RefCounted = runtime.create_attack()
++	runtime.free()
++	check(weak.get_ref() == null and pending.resolve_damage(target, 25.0) == 25.0, "review context weak runtime does not retain released tree")
++	target.free()
++
++func _test_foreign_health() -> void:
++	var target := ForeignHealthTarget.new()
++	root.add_child(target)
++	var attack: RefCounted = ATTACK.new()
++	attack.resolve_damage(target, 25.0)
++	check(target.calls == 1 and target.amount == 25.0 and attack.actual_damage == 0.0, "review legacy target with unrelated health object keeps take_damage compatibility")
++	target.free()
++
++func _test_nested_direct() -> void:
++	var runtime: Node = _runtime()
++	var outer: RefCounted = runtime.create_attack()
++	var inner: RefCounted = runtime.create_attack()
++	var target: Target = _target()
++	var nested: Array[float] = [0.0]
++	var duplicate: Array[float] = [-1.0]
++	target.health.changed.connect(func(_current: float, _maximum: float) -> void:
++		nested[0] = inner.resolve_damage(target, 25.0)
++		duplicate[0] = inner.resolve_damage(target, 25.0), CONNECT_ONE_SHOT)
++	var actual: float = outer.resolve_damage(target, 25.0)
++	check(nested[0] == 0.0 and inner.actual_damage == 0.0 and target.calls == 1, "review independent nested direct is deferred and returns zero before settlement")
++	check(actual == 25.0 and runtime.charges == 1, "review outer direct damage completes independently of deferred attack")
++	await process_frame
++	check(duplicate[0] == 0.0, "review duplicate resolution while nested attack pending does not add another attack")
++	check(target.calls == 2 and target.health.current == 950.0, "review independent nested direct attacks each reach original Health once")
++	check(outer.actual_damage == 25.0 and inner.actual_damage == 25.0, "review independent nested direct damage is attributed once per context")
++	check(runtime.charges == 2, "review independent nested direct hits each grant one charge")
++	print("REVIEW NESTED OBSERVED outer=%s inner=%s charges=%s" % [outer.actual_damage, inner.actual_damage, runtime.charges])
++	runtime.free()
++	target.free()
++
++func _test_deferred_boundary() -> void:
++	var runtime: Node = _runtime()
++	var target: Target = _target()
++	for _index: int in range(2):
++		runtime.create_attack().resolve_damage(target, 25.0)
++	var outer: RefCounted = runtime.create_attack()
++	var fourth: RefCounted = runtime.create_attack()
++	target.health.changed.connect(func(_c: float, _m: float) -> void: fourth.resolve_damage(target, 25.0), CONNECT_ONE_SHOT)
++	outer.resolve_damage(target, 25.0)
++	check(runtime.charges == 3 and target.calls == 3, "review nested fourth waits until outer third effective hit commits")
++	await process_frame
++	check(target.calls == 4 and fourth.actual_damage == 35.0 and target.amounts == [25.0, 25.0, 25.0, 35.0] and runtime.charges == 0, "review deferred fourth consumes bonus in one Health call")
++	var doomed: Target = _target()
++	var inner: RefCounted = runtime.create_attack()
++	var weak: WeakRef = weakref(doomed)
++	doomed.health.changed.connect(func(_c: float, _m: float) -> void: inner.resolve_damage(doomed, 25.0), CONNECT_ONE_SHOT)
++	runtime.create_attack().resolve_damage(doomed, 25.0)
++	doomed.free()
++	await process_frame
++	check(weak.get_ref() == null and inner.actual_damage == 0.0, "review deferred nested context weakly references a released target")
++	check(runtime.charges == 1, "review released deferred target grants no extra charge")
++	runtime.free()
++	target.free()
++
++func _test_effect_contract() -> void:
++	var runtime: Node = RUNTIME.new()
++	root.add_child(runtime)
++	var malformed: Resource = DEFINITION.duplicate(true)
++	malformed.id = &"review_node_effect"
++	malformed.effect_script = NodeEffect
++	var acquired: bool = runtime.acquire(malformed)
++	var equipped: bool = runtime.equip(&"review_node_effect") if acquired else false
++	check(not acquired or not equipped, "review Node effect is rejected without equipping")
++	var candidate: Object = instance_from_id(NodeEffect.last_created_id) if NodeEffect.last_created_id != 0 else null
++	check(candidate == null, "review invalid effect type does not instantiate an orphan Node")
++	if is_instance_valid(candidate):
++		candidate.free()
++	runtime.free()
++	var alternate: Resource = DEFINITION.duplicate(true)
++	alternate.id = &"review_resource_effect"
++	alternate.effect_script = ResourceEffect
++	runtime = RUNTIME.new()
++	root.add_child(runtime)
++	var target: Target = _target()
++	check(runtime.acquire(alternate) and runtime.equip(alternate.id), "review alternate Resource-derived effect uses same extension contract")
++	runtime.create_attack().resolve_damage(target, 25.0)
++	runtime.create_attack().resolve_damage(target, 25.0)
++	check(target.amounts == [25.0, 30.0] and runtime.charges == 0, "review alternate effect works without weapon or projectile changes")
++	runtime.free()
++	target.free()
++
++func _test_transient_deferred() -> void:
++	var runtime: Node = _runtime()
++	var target: Target = _target()
++	var pending: Array[WeakRef] = [null]
++	target.health.changed.connect(func(_c: float, _m: float) -> void:
++		var context: RefCounted = runtime.create_attack()
++		pending[0] = weakref(context)
++		context.resolve_damage(target, 25.0), CONNECT_ONE_SHOT)
++	runtime.create_attack().resolve_damage(target, 25.0)
++	check(pending[0].get_ref() != null and target.calls == 1, "review transient nested context survives until deferred settlement")
++	await process_frame
++	check(target.calls == 2 and runtime.charges == 2, "review transient nested context executes once after local reference disappears")
++	check(pending[0].get_ref() == null, "review deferred completion releases transient context")
++	runtime.free()
++	target.free()
++
++func _test_scene_lifecycles() -> void:
++	var scene: PackedScene = preload("res://scenes/protocol_lab.tscn")
++	var game: Node = scene.instantiate()
++	root.add_child(game)
++	current_scene = game
++	var old_runtimes: Array[WeakRef] = []
++	var pending: Array[RefCounted] = []
++	for round_index: int in range(3):
++		game.player.set_physics_process(false)
++		for enemy: Node in get_nodes_in_group("enemies"):
++			enemy.set_physics_process(false)
++		var runtime: Node = game.player.weapon.protocols
++		check(runtime.owned.is_empty() and runtime.equipped == null and runtime.charges == 0 and runtime.active, "review real reload %d starts with fresh protocol state" % (round_index + 1))
++		check(runtime.changed.get_connections().size() == 1 and game.player.weapon.state.cancelled.get_connections().size() == 1 and game.player.weapon.attack_started.get_connections().size() == 1, "review real reload %d has one listener per production/debug signal" % (round_index + 1))
++		runtime.acquire(DEFINITION)
++		runtime.equip(&"kinetic_recovery")
++		pending.append(runtime.create_attack())
++		old_runtimes.append(weakref(runtime))
++		if round_index == 0:
++			game.player.take_damage(1000.0)
++			check(game.status == "dead" and not runtime.active and runtime.owned.is_empty() and runtime.charges == 0, "review actual player death clears all protocol ownership and state")
++		elif round_index == 1:
++			for enemy: Node in get_nodes_in_group("enemies"):
++				enemy.take_damage(1000.0)
++			check(game.status == "cleared" and not runtime.active and runtime.owned.is_empty() and runtime.charges == 0, "review actual final enemy clear resets protocol state")
++		game.restart()
++		await process_frame
++		await process_frame
++		await physics_frame
++		game = current_scene
++		check(old_runtimes[-1].get_ref() == null, "review real reload %d frees prior runtime despite retained attack" % (round_index + 1))
++	check(game.player.weapon.protocols.changed.get_connections().size() == 1 and game.player.weapon.protocols.owned.is_empty(), "review third replacement keeps one debug binding and no inherited ownership")
++	var final_runtime: WeakRef = weakref(game.player.weapon.protocols)
++	game.queue_free()
++	await process_frame
++	check(final_runtime.get_ref() == null and get_nodes_in_group("player").is_empty() and get_nodes_in_group("enemies").is_empty(), "review exiting replacement tree releases runtime and scene actors")
++	var no_runtime_held: bool = true
++	for previous: WeakRef in old_runtimes:
++		no_runtime_held = no_runtime_held and previous.get_ref() == null
++	check(no_runtime_held and pending.size() == 3, "review three retained in-flight contexts do not retain old protocol trees")
++
++func _run() -> void:
++	_test_core()
++	_test_foreign_health()
++	await _test_nested_direct()
++	await _test_deferred_boundary()
++	_test_effect_contract()
++	await _test_transient_deferred()
++	await _test_scene_lifecycles()
++	print("M03 REVIEW: %d checks, %d failures" % [checks, failures])
++	quit(0 if failures == 0 else 1)
+--- a/tools/audit-resources.ps1
++++ b/tools/audit-resources.ps1
+@@ -1,6 +1,7 @@
++param([string]$LogDirectory = 'reports')
+ $ErrorActionPreference = 'Stop'
+ $projectRoot = Split-Path -Parent $PSScriptRoot
+-$sourceFiles = @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'scripts'),(Join-Path $projectRoot 'scenes'),(Join-Path $projectRoot 'tests') -Recurse -File | Where-Object Extension -in '.gd','.tscn','.tres')
++$sourceFiles = @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'scripts'),(Join-Path $projectRoot 'scenes'),(Join-Path $projectRoot 'tests'),(Join-Path $projectRoot 'resources') -Recurse -File | Where-Object Extension -in '.gd','.tscn','.tres')
+ $missing = @()
+ $references = 0
+ foreach ($source in $sourceFiles) {
+@@ -20,6 +21,8 @@
+     references = $references
+     missing = $missing
+ }
+-$result | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $projectRoot 'reports\resource-audit.json') -Encoding utf8
++$logDir = if ([IO.Path]::IsPathRooted($LogDirectory)) { $LogDirectory } else { Join-Path $projectRoot $LogDirectory }
++New-Item -ItemType Directory -Path $logDir -Force | Out-Null
++$result | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $logDir 'resource-audit.json') -Encoding utf8
+ $result | ConvertTo-Json -Depth 4 | Write-Host
+ if ($missing.Count -gt 0) { throw '发现缺失资源引用。' }
+--- /dev/null
++++ b/tools/build-m03.ps1
+@@ -0,0 +1,20 @@
++param(
++    [string]$GodotPath = (Join-Path $PSScriptRoot '..\.tools\godot\editor\Godot_v4.7.2-stable_win64_console.exe')
++)
++$ErrorActionPreference = 'Stop'
++$projectRoot = Split-Path -Parent $PSScriptRoot
++& (Join-Path $PSScriptRoot 'build-windows.ps1') -GodotPath $GodotPath -OutputDirectory 'builds\M03\windows' -LogDirectory 'reports\m03'
++$destination = Join-Path $projectRoot 'builds\M03\windows'
++Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\M03-使用说明.md') -Destination (Join-Path $destination '使用说明.md') -Force
++Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\M03-使用说明.md') -Destination (Join-Path $destination 'M03-使用说明.md') -Force
++@'
++@echo off
++cd /d "%~dp0"
++start "" "%~dp0ZeroBoundary.exe" -- --protocol-lab
++'@ | Set-Content -LiteralPath (Join-Path $destination '启动M03协议试验.cmd') -Encoding ascii
++foreach ($name in @('DELIVERY.md', 'REVIEW.md', 'validation-summary.json')) {
++    $report = Join-Path $projectRoot "reports\m03\$name"
++    if (Test-Path -LiteralPath $report) {
++        Copy-Item -LiteralPath $report -Destination (Join-Path $destination "M03-$name") -Force
++    }
++}
+--- /dev/null
++++ b/tools/capture-m03.gd
+@@ -0,0 +1,72 @@
++extends SceneTree
++## GPU真实武器/弹丸/敌人结算。仅固定测试夹具，不修改任何生产基线。
++var game: Node
++var checks: int = 0
++var failures: int = 0
++
++func _initialize() -> void:
++	call_deferred("_run")
++
++func check(ok: bool, label: String) -> void:
++	checks += 1
++	if not ok:
++		failures += 1
++		push_error("FAIL: " + label)
++	else:
++		print("PASS: " + label)
++
++func _run() -> void:
++	game = load("res://scenes/protocol_lab.tscn").instantiate()
++	root.add_child(game)
++	current_scene = game
++	game.set_process(false)
++	game.player.set_physics_process(false)
++	for enemy: Node in get_nodes_in_group("enemies"):
++		enemy.set_physics_process(false)
++	var target: Node2D = get_nodes_in_group("enemies")[0]
++	target.position = Vector2(300, 480)
++	load("res://scripts/visual/depth.gd").apply(target, target.global_position.y)
++	target.health.max_health = 500.0
++	target.health.current = 500.0
++	DisplayServer.window_set_title("零界 M03 · 协议真实战斗验收")
++	for frame: int in range(4):
++		paused = false
++		await physics_frame
++	var runtime: Node = game.player.weapon.protocols
++	check(runtime.acquire(load("res://resources/protocols/kinetic_recovery.tres")), "获得真实协议Resource")
++	check(runtime.equip(&"kinetic_recovery"), "装备动能回收")
++	await capture("equipped.png")
++	for index: int in range(4):
++		await fire_at(target)
++		check(target.health.current == 500.0 - 25.0 * (index + 1) - (10.0 if index == 3 else 0.0), "第%d发真实弹丸伤害" % (index + 1))
++		check(runtime.charges == (index + 1 if index < 3 else 0), "第%d发充能状态" % (index + 1))
++		if index == 2:
++			await capture("charged.png")
++		if index == 3:
++			await capture("enhanced.png")
++	check(runtime.unequip(), "卸载动能回收")
++	await fire_at(target)
++	check(target.health.current == 365.0 and runtime.charges == 0, "卸载后恢复25普通伤害且零充能")
++	await capture("unequipped.png")
++	game.player.take_damage(1000.0)
++	check(not runtime.active and runtime.owned.is_empty() and runtime.equipped == null, "真实玩家死亡清理协议")
++	await capture("death.png")
++	print("M03 GPU: %d checks, %d failures" % [checks, failures])
++	game.queue_free()
++	await create_timer(0.2).timeout
++	quit(0 if failures == 0 else 1)
++
++func fire_at(target: Node2D) -> void:
++	game.player.weapon.tick(0.2)
++	game.player.weapon.aim_at(target.global_position)
++	check(game.player.weapon.try_shoot(), "真实Weapon成功发弹")
++	for frame: int in range(30):
++		paused = false
++		await physics_frame
++		if get_nodes_in_group("projectiles").is_empty():
++			break
++
++func capture(filename: String) -> void:
++	await RenderingServer.frame_post_draw
++	var result: Error = root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://reports/m03/" + filename))
++	check(result == OK, "GPU截图保存 " + filename)
+--- a/tools/verify.ps1
++++ b/tools/verify.ps1
+@@ -25,5 +25,11 @@
+ Invoke-Check 'tests-m02-ai' @('--headless','--path',$projectRoot,'--script','res://tests/test_m02_ai.gd')
+ Invoke-Check 'tests-m02-hud' @('--headless','--path',$projectRoot,'--script','res://tests/test_m02_hud.gd')
+ Invoke-Check 'tests-m02-protection' @('--headless','--path',$projectRoot,'--script','res://tests/test_m02_protection.gd')
++Invoke-Check 'tests-m03-resource' @('--headless','--path',$projectRoot,'--script','res://tests/test_m03_resource.gd')
++Invoke-Check 'tests-m03-protocol' @('--headless','--path',$projectRoot,'--script','res://tests/test_m03_protocol.gd')
++Invoke-Check 'tests-m03-lab' @('--headless','--path',$projectRoot,'--script','res://tests/test_m03_lab.gd')
++Invoke-Check 'tests-m03-review' @('--headless','--path',$projectRoot,'--script','res://tests/test_m03_review.gd')
++Invoke-Check 'protocol-lab-smoke' @('--headless','--path',$projectRoot,'res://scenes/protocol_lab.tscn','--fixed-fps','60','--quit-after','180')
++Invoke-Check 'protocol-launch-smoke' @('--headless','--path',$projectRoot,'--fixed-fps','60','--quit-after','180','--','--protocol-lab')
+ Invoke-Check 'main-smoke' @('--headless','--path',$projectRoot,'--fixed-fps','60','--quit-after','1800')
+ Write-Host '全部命令完成，且无 Error/Warning。'

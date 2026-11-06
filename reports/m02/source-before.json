@@ -1,0 +1,92 @@
+[
+  {
+    "Algorithm": "SHA256",
+    "Hash": "8D98BECA336C9B4E15168E15A95FADAB72777296EF67380B2AE4BF250E13B0B5",
+    "Path": "C:\\Users\\Administrator\\Documents\\ChatGPT\\禁区掠夺者：道徒\\scripts\\game.gd"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "168C59A1DE29A769291DA651DACECA92E6F8878C7454D32DB007ABA4EF66B5DF",
+    "Path": "C:\\Users\\Administrator\\Documents\\ChatGPT\\禁区掠夺者：道徒\\scripts\\actors\\enemy.gd"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "C4D00A1BB516F4D049A7313D62FE0A9215EE6D0C9E3FBEC1135BD90A388C69EA",
+    "Path": "C:\\Users\\Administrator\\Documents\\ChatGPT\\禁区掠夺者：道徒\\scripts\\actors\\player.gd"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "5E1D73765347F40B3DC90465EA9D7B0FC224B69D94974D4787A70E5B19FA67BC",
+    "Path": "C:\\Users\\Administrator\\Documents\\ChatGPT\\禁区掠夺者：道徒\\scripts\\combat\\projectile.gd"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "30A62419FAB0EDC7CCD2526FA6F989F0B36CD0624E90294E82826E521FBE40A8",
+    "Path": "C:\\Users\\Administrator\\Documents\\ChatGPT\\禁区掠夺者：道徒\\scripts\\combat\\weapon_config.gd"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "D615C555541A88E9BF5675F84B19DFB632461937F1EA81B2F08F53C3FB9FE0FB",
+    "Path": "C:\\Users\\Administrator\\Documents\\ChatGPT\\禁区掠夺者：道徒\\scripts\\combat\\weapon_state.gd"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "D068E7B3DC3BE66C0445F2F4E1293BA55A33A56013ADA12FF0814BF498B9F55F",
+    "Path": "C:\\Users\\Administrator\\Documents\\ChatGPT\\禁区掠夺者：道徒\\scripts\\combat\\weapon.gd"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "BB78A66AB6333355ABBB507A972B9EF859718650C276B64E53A2EFC400C9832A",
+    "Path": "C:\\Users\\Administrator\\Documents\\ChatGPT\\禁区掠夺者：道徒\\scripts\\core\\health.gd"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "5606FBDA2EC44409F770EF75AF3E3E436CFFAA8D21986ED16A0E9381247F418F",
+    "Path": "C:\\Users\\Administrator\\Documents\\ChatGPT\\禁区掠夺者：道徒\\scripts\\ui\\crosshair.gd"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "6E2EF33423D95B34AED2B650ABD91EAAE5F147FBBB39298E89D0F624199459AD",
+    "Path": "C:\\Users\\Administrator\\Documents\\ChatGPT\\禁区掠夺者：道徒\\scripts\\ui\\hud.gd"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "DA74B5AF978FC33C30AAC2A011247467AFBBA6F0C359D33B3B6DD3A7B89F06A2",
+    "Path": "C:\\Users\\Administrator\\Documents\\ChatGPT\\禁区掠夺者：道徒\\scripts\\visual\\actor_shadow.gd"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "1E078AF30393215F268D2A1F89D72DF25F5073C55576CAFCF549880F46C84D90",
+    "Path": "C:\\Users\\Administrator\\Documents\\ChatGPT\\禁区掠夺者：道徒\\scripts\\visual\\depth.gd"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "0FABE818232F97942C4E114C73D45714CE3EFFADCF9CF32DF4AD04FD50E2E280",
+    "Path": "C:\\Users\\Administrator\\Documents\\ChatGPT\\禁区掠夺者：道徒\\scripts\\visual\\occlusion_outline.gd"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "532962048D6BE17DBFA05B7C2310B1946FA9FBE9930F7DEC94169F18E7D20873",
+    "Path": "C:\\Users\\Administrator\\Documents\\ChatGPT\\禁区掠夺者：道徒\\scripts\\world\\arena.gd"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "C297ACEE39BE09618484E1FDFA04A0B2A06EC744B3E8CAF8860546EBEC1D085B",
+    "Path": "C:\\Users\\Administrator\\Documents\\ChatGPT\\禁区掠夺者：道徒\\scripts\\world\\cargo_visual.gd"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "BC2B1565350E26ABBEE377699B7BD51FEA028DD60AA7E7E8DC570E007C49DAED",
+    "Path": "C:\\Users\\Administrator\\Documents\\ChatGPT\\禁区掠夺者：道徒\\scenes\\enemy.tscn"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "97F8F16BC7B029F397A6F9BC52C60E4A5154F07315AC940B8A9BAC9B36B866BB",
+    "Path": "C:\\Users\\Administrator\\Documents\\ChatGPT\\禁区掠夺者：道徒\\scenes\\main.tscn"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "1672C0576E1946F2D3C65E51007E37DAE2EA89D6AFAF8C54A3808224BEB047AC",
+    "Path": "C:\\Users\\Administrator\\Documents\\ChatGPT\\禁区掠夺者：道徒\\scenes\\player.tscn"
+  }
+]

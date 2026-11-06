@@ -1,0 +1,14 @@
+[
+  {
+    "scenario": "invalid-json",
+    "exitCode": 1,
+    "expectedExitCode": 1,
+    "pass": true
+  },
+  {
+    "scenario": "wrong-stage",
+    "exitCode": 1,
+    "expectedExitCode": 1,
+    "pass": true
+  }
+]

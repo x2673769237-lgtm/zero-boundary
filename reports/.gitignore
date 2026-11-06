@@ -1,0 +1,9 @@
+# Keep reports, baseline JSON and useful screenshots; omit transient process output.
+*.log
+*.pid
+/m04.1/runs/
+
+# Repeated captures already present in their parent directories.
+/m04.1/gpu/gpu/
+/m04.1/gpu-960x540/gpu-960x540/
+/m04.1/gpu-1600x900/gpu-1600x900/

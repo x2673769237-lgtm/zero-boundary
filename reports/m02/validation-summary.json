@@ -1,0 +1,62 @@
+{
+  "date": "2026-11-03",
+  "checks": 358.0,
+  "failures": 0,
+  "runs": [
+    {
+      "name": "tests-core-integration",
+      "checks": 49,
+      "failures": 0,
+      "log": "reports\\m02\\final\\tests-core-integration.log"
+    },
+    {
+      "name": "tests-enemy",
+      "checks": 28,
+      "failures": 0,
+      "log": "reports\\m02\\final\\tests-enemy.log"
+    },
+    {
+      "name": "tests-hud",
+      "checks": 81,
+      "failures": 0,
+      "log": "reports\\m02\\final\\tests-hud.log"
+    },
+    {
+      "name": "tests-depth",
+      "checks": 24,
+      "failures": 0,
+      "log": "reports\\m02\\final\\tests-depth.log"
+    },
+    {
+      "name": "tests-m02-combat",
+      "checks": 30,
+      "failures": 0,
+      "log": "reports\\m02\\final\\tests-m02-combat.log"
+    },
+    {
+      "name": "tests-m02-audio",
+      "checks": 6,
+      "failures": 0,
+      "log": "reports\\m02\\final\\tests-m02-audio.log"
+    },
+    {
+      "name": "tests-m02-ai",
+      "checks": 30,
+      "failures": 0,
+      "log": "reports\\m02\\final\\tests-m02-ai.log"
+    },
+    {
+      "name": "tests-m02-hud",
+      "checks": 65,
+      "failures": 0,
+      "log": "reports\\m02\\final\\tests-m02-hud.log"
+    },
+    {
+      "name": "tests-m02-protection",
+      "checks": 45,
+      "failures": 0,
+      "log": "reports\\m02\\final\\tests-m02-protection.log"
+    }
+  ],
+  "exe_sha256": "5BD25D740FA5E112C1F9C6A7543B2D3A964ACF77D293E1EC99287E08DC8C213F"
+}

@@ -1,0 +1,24 @@
+{
+  "originalFiles": 120,
+  "unchanged": 116,
+  "differences": [
+    {
+      "path": "scripts\\combat\\projectile.gd",
+      "status": "changed"
+    },
+    {
+      "path": "scripts\\combat\\weapon.gd",
+      "status": "changed"
+    },
+    {
+      "path": "tools\\audit-resources.ps1",
+      "status": "changed"
+    },
+    {
+      "path": "tools\\verify.ps1",
+      "status": "changed"
+    }
+  ],
+  "oldArtifacts": 20,
+  "oldArtifactsChanged": []
+}

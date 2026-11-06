@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "stage": "M04.1",
+  "status": "engineering_preview",
+  "grid_size": 32,
+  "logical_viewport": [960, 540],
+  "default_window": [1280, 720],
+  "palette": [
+    {"id": "floor", "hex": "#1C2A34"},
+    {"id": "steel", "hex": "#314553"},
+    {"id": "roof", "hex": "#647985"},
+    {"id": "player", "hex": "#597783"},
+    {"id": "protocol", "hex": "#7BF0DB"},
+    {"id": "danger", "hex": "#FF986C"},
+    {"id": "warning", "hex": "#C9A45F"}
+  ],
+  "actors": [
+    {"id": "player", "canvas": [48, 48], "anchor": [24, 36], "body_rect": [-13, -28, 26, 30], "collision_radius": 9},
+    {"id": "sentinel", "canvas": [48, 48], "anchor": [24, 36], "body_rect": [-16, -31, 33, 34], "collision_radius": 12}
+  ],
+  "weapon": {"canvas": [64, 16], "anchor": [8, 8], "hand_offset": [0, -8], "body_end_x": 30, "flash_end_x": 42},
+  "cargo": [
+    {"id": "cargo_01", "footprint": [352, 256, 128, 160], "height": 32, "canvas": [160, 192], "anchor": [80, 192]},
+    {"id": "cargo_02", "footprint": [352, 544, 128, 128], "height": 38, "canvas": [160, 192], "anchor": [80, 192]},
+    {"id": "cargo_03", "footprint": [672, 384, 192, 128], "height": 34, "canvas": [224, 192], "anchor": [112, 192]},
+    {"id": "cargo_04", "footprint": [960, 256, 96, 192], "height": 42, "canvas": [128, 256], "anchor": [64, 256]},
+    {"id": "cargo_05", "footprint": [1120, 576, 192, 96], "height": 32, "canvas": [224, 128], "anchor": [112, 128]},
+    {"id": "cargo_06", "footprint": [640, 96, 128, 96], "height": 36, "canvas": [160, 160], "anchor": [80, 160]},
+    {"id": "cargo_07", "footprint": [896, 704, 96, 128], "height": 40, "canvas": [128, 192], "anchor": [64, 192]}
+  ],
+  "walls": [
+    {"id": "north", "footprint_size": [64, 32], "height": 34, "canvas": [96, 96]},
+    {"id": "south", "footprint_size": [64, 32], "height": 20, "canvas": [96, 96]},
+    {"id": "west", "footprint_size": [32, 64], "height": 28, "canvas": [96, 96]},
+    {"id": "east", "footprint_size": [32, 64], "height": 28, "canvas": [96, 96]}
+  ],
+  "planned_assets": [
+    {"id": "floor", "path": "res://art/m04/environment/floor_atlas.png", "canvas": [512, 512], "status": "planned"},
+    {"id": "decals", "path": "res://art/m04/environment/decals_atlas.png", "canvas": [256, 256], "status": "planned"},
+    {"id": "cargo", "path": "res://art/m04/environment/cargo_01.png", "canvas": [160, 192], "status": "planned"},
+    {"id": "walls", "path": "res://art/m04/environment/walls_atlas.png", "canvas": [384, 96], "status": "planned"},
+    {"id": "ui", "path": "res://art/m04/ui/tactical_icons.png", "canvas": [192, 24], "status": "planned"}
+  ]
+}

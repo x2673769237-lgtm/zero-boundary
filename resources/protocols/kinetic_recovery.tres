@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/protocols/protocol_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/protocols/kinetic_recovery.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"kinetic_recovery"
+display_name = "动能回收"
+description = "有效命中积累3层充能，下一次有效命中额外造成10点伤害并清空充能。"
+protocol_type = &"hit_charge"
+trigger = &"valid_direct_damage"
+parameters = {"charge_limit": 3, "bonus_damage": 10.0}
+allow_duplicate_equip = false
+effect_script = ExtResource("2")

@@ -1,0 +1,3 @@
+# Historical protection manifests hash original file bytes, including line endings.
+# Preserve those bytes when committing and checking out on Windows or other systems.
+* -text
