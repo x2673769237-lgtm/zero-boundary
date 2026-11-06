@@ -1,0 +1,87 @@
+# 禁区掠夺者：零界
+
+Windows 单人 2.5D 像素俯视战术射击原型，使用 Godot 标准版与 GDScript。[本仓库](https://github.com/x2673769237-lgtm/zero-boundary)用于受邀朋友私下协作，主分支为 `main`。
+
+当前协作说明更新于 **2026-11-06**。根目录 `README.md` 保留为 M02 历史说明；当前工程入口、阶段边界和协作方法以本页及 [CONTRIBUTING.md](../CONTRIBUTING.md) 为准。
+
+## 当前内容
+
+- **M03 协议基础系统**：主入口仍为 `scenes/main.tscn`；独立协议试验场支持获得、单槽装备和卸载“动能回收”。有效命中积累 3 层，下一次有效命中额外造成 10 点伤害。尚无正式战利品、背包、撤离成长或完整关卡。详见 [M03 交付记录](../reports/m03/DELIVERY.md)。
+- **M04.1 独立工程预览**：`scenes/art_preview.tscn` 展示七种箱体规格、排序与透明遮挡对照。它是程序绘制的工程样板，没有真实战斗运行态，也没有接入正式游戏美术。五类计划 PNG 仍为 `planned`。详见 [实施规格](../docs/M04-ART-IMPLEMENTATION.md)。
+- **主角静止身体设计母版**：已有透明背景设计 PNG，实际为 **1254×1254**；不是 48×48 游戏切片，未完成动画、锚点对齐或正式接入。详见 [母版验收记录](../art/protagonist/v1/验收记录.md)。
+
+![主角静止身体设计母版，尚非游戏切片](/art/protagonist/v1/player-idle-design-v1.png)
+
+M03 历史报告记录了 585 项断言通过；M04.1 历史证据见 [该阶段交付报告](../reports/m04.1/DELIVERY.md)。这些数字属于对应日期的历史运行，不能作为本次 clone 或你的设备已经验证通过的证明。
+
+## Windows 获取和启动
+
+先安装 Git，并准备已安装的 Godot 标准版编辑器。既有交付记录使用 `4.7.2.stable.official.ed1daf0bf`；这不是“最新版本”声明，也不保证其他版本兼容。私有仓库须先接受邀请，并使用有权限的 GitHub 账号完成 Git 认证；不要把 token 写进命令或仓库地址。
+
+在 **Windows PowerShell** 执行：
+
+```powershell
+New-Item -ItemType Directory -Path 'C:\Dev' -Force | Out-Null
+git clone 'https://github.com/x2673769237-lgtm/zero-boundary.git' 'C:\Dev\zero-boundary'
+if ($LASTEXITCODE -ne 0) { throw '克隆失败，请检查仓库权限与 Git 认证。' }
+Set-Location -LiteralPath 'C:\Dev\zero-boundary'
+git branch --show-current
+```
+
+打开已安装的 Godot 编辑器，在项目管理器选择“导入”，选中 `C:\Dev\zero-boundary\project.godot`，等待导入后按 **F5** 运行主项目。主场景不会自动获得或装备协议。
+
+`.tools/`、`.godot/`、`builds/` 不进入 Git，因此 clone **不附带 Godot 编辑器、导出模板、导入缓存或 EXE**。首次导入生成 `.godot/` 是正常行为。
+
+也可在项目根目录的 PowerShell 指定你本机编辑器的完整路径；以下引擎路径请替换为实际位置：
+
+```powershell
+Set-Location -LiteralPath 'C:\Dev\zero-boundary'
+$GodotPath = 'C:\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe'
+if (-not (Test-Path -LiteralPath $GodotPath -PathType Leaf)) { throw '请将 GodotPath 改为本机编辑器路径。' }
+& $GodotPath --editor --path .
+```
+
+主游戏操作：WASD 移动、鼠标瞄准、左键射击、R 换弹、空格冲刺、Esc 暂停。协议试验与独立美术预览可分别运行：
+
+```powershell
+# 在同一 PowerShell 中，关闭上一次运行窗口后分别执行。
+& $GodotPath --path . 'res://scenes/protocol_lab.tscn'
+# 协议试验：F6 获得、F7 装备、F8 卸载。
+& $GodotPath --path . 'res://scenes/art_preview.tscn'
+# 美术预览：左右切箱体，1/2/3 切案例，G 切参考线，N 切霓虹示意。
+```
+
+在编辑器中也可打开对应场景按 **F6**，无需修改主入口。旧 `preview-m04.ps1`、`verify-m04.ps1` 和 M04 启动器依赖原机器的 **337 文件冻结快照**，其中包含不入 Git 的缓存与旧构建，**不适用于新 clone**。以上直接运行场景的方法不执行该历史快照校验；本次未修订原保护工具。
+
+## 验证与本地构建
+
+以下命令均在 `C:\Dev\zero-boundary` 的 **PowerShell** 中执行，`$GodotPath` 仍指向上面选定的编辑器。新日志放到忽略目录，避免覆盖历史报告：
+
+```powershell
+$ErrorActionPreference = 'Stop'
+Set-Location -LiteralPath 'C:\Dev\zero-boundary'
+$RunStamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+$LogDirectory = Join-Path 'C:\Dev\zero-boundary\.tools\local-reports' "verify-$RunStamp"
+& '.\tools\verify.ps1' -GodotPath $GodotPath -LogDirectory $LogDirectory
+& '.\tools\audit-resources.ps1' -LogDirectory $LogDirectory
+```
+
+`verify.ps1` 执行导入、现有 13 套测试及场景启动检查，遇到引擎错误或警告会失败。请以本次控制台输出和新日志为准；它不等于视觉、音效或长时游玩验收。本次没有新增 CI。
+
+构建还需要 `export_presets.cfg` 指定的本地 **4.7.2** Windows 导出模板。下面第一条命令会下载固定版本编辑器与模板到 `.tools/`；若该位置已有匹配文件，可跳过准备步骤：
+
+```powershell
+& '.\tools\provision-engine.ps1' -Version '4.7.2'
+$BuildGodotPath = 'C:\Dev\zero-boundary\.tools\godot\editor\Godot_v4.7.2-stable_win64_console.exe'
+$BuildLogDirectory = Join-Path 'C:\Dev\zero-boundary\.tools\local-reports' ('build-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+& '.\tools\build-windows.ps1' -GodotPath $BuildGodotPath -OutputDirectory 'builds\local\windows' -LogDirectory $BuildLogDirectory
+& '.\builds\local\windows\ZeroBoundary.exe'
+```
+
+输出为 `C:\Dev\zero-boundary\builds\local\windows\ZeroBoundary.exe`，内嵌 PCK，构建后可单独运行。`build-m03.ps1` 固定写入 `builds/M03/windows` 和 `reports/m03/export.log`，会覆盖同名本地历史日志，因此日常协作使用上面的通用构建命令。现有构建工具附带的根目录说明仍是历史内容。
+
+## 协作与许可
+
+先阅读 [协作约定](../CONTRIBUTING.md)，从 `main` 建立 `feature/xxx` 或 `art/xxx`，提交后发 PR。保留 Godot 的 `.uid`、资源旁 `.import`；不提交 `.godot/`、`.tools/`、`builds/` 或任何 token。
+
+项目未授予开源许可，不新增 MIT、Apache 等项目许可证。第三方组件声明见 [LICENSES.md](../LICENSES.md)，其中 Godot 的许可不等于本项目代码或美术的开源授权。
