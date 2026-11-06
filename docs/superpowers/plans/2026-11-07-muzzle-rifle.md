@@ -35,4 +35,4 @@
 ### Task 4: Delivery
 - [x] Cross-review, full old/new regression, resource audit and real main GPU evidence.
 - [x] New EXE/PCK verification and original-project artifact copy; update current use/evidence docs.
-- [ ] Commit/push/update PR and verify private remote SHA.
+- [x] Commit/push/update PR and verify private remote SHA.
