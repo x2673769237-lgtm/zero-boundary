@@ -39,7 +39,8 @@ func _run() -> void:
 	key.keycode = KEY_3
 	key.pressed = true
 	gun._unhandled_key_input(key)
-	check(gun.get_weapon_id() == "k9" and gun.get_grip_profile() == "one_handed", "logical number key selects single hand")
+	check(gun.get_weapon_id() == "grenade" and gun.get_grip_profile() == "one_handed", "logical number key selects single-hand held grenade")
+	var grenade: RefCounted = gun.state
 	gun.equip_weapon("ar08")
 	gun.tick(0.13)
 	var rifle: RefCounted = gun.state
@@ -69,23 +70,24 @@ func _run() -> void:
 	check(rifle.cooldown <= 0.0, "holstered rifle cooldown keeps elapsing")
 	check(gun.try_shoot() and pistol.ammo == 11, "pistol really fires after switch lock")
 	var grips: Dictionary = gun.get_grip_points()
-	check(gun.recoil == 1.0 and grips.primary == gun.config.primary_grip - Vector2(1, 0) and grips.support == gun.config.support_grip - Vector2(1, 0), "both grip targets follow actual nonzero visual recoil")
+	var visual_offset: Vector2 = gun.get_visual_offset()
+	check(gun.recoil == 1.0 and grips.primary.is_equal_approx(gun.config.primary_grip * 0.65 + visual_offset - Vector2(1, 0)) and grips.support.is_equal_approx(gun.config.support_grip * 0.65 + visual_offset - Vector2(1, 0)), "both grip targets follow scaled gun and actual nonzero visual recoil")
 	var bullets: Array[Node] = get_nodes_in_group("projectiles")
 	var bullet: Node = bullets.back()
 	check(bullet.damage == 18.0 and bullet.speed == 1050.0 and bullet.mask == 5 and bullet.excluded == [game.player.get_rid()], "pistol projectile captures damage speed type and owner")
 	check(gun.config.fire_rate == 4.0 and gun.config.reload_duration == 1.1 and gun.config.recoil_pixels == 1.0, "pistol tuning is distinct")
 	var cooldown: float = pistol.cooldown
-	check(gun.equip_weapon("k9", "one_handed") and gun.state == pistol and pistol.ammo == 11 and pistol.cooldown == cooldown, "alternate grip shares ammo and cooldown")
+	check(not gun.equip_weapon("k9", "one_handed") and gun.state == pistol and pistol.ammo == 11 and pistol.cooldown == cooldown and gun.get_grip_profile() == "pistol", "invalid single-hand pistol request preserves ammo cooldown and two-hand grip")
 	gun.tick(0.125)
 	check(is_equal_approx(pistol.cooldown, cooldown - 0.125), "active state ticks exactly once")
 	game.hud._process(0.0)
-	check("K-9" in game.hud.find_child("WeaponLabel", true, false).text and "单手" in game.hud.find_child("WeaponLabel", true, false).text, "HUD displays actual pistol and single hand")
-	check(not gun.equip_weapon("unknown") and not gun.equip_weapon("ar08", "pistol") and gun.state == pistol and gun.get_grip_profile() == "one_handed", "unknown id and invalid profile have no side effects")
+	check("K-9" in game.hud.find_child("WeaponLabel", true, false).text and "单手" not in game.hud.find_child("WeaponLabel", true, false).text, "HUD displays actual pistol without misclassifying it as single-hand equipment")
+	check(not gun.equip_weapon("unknown") and not gun.equip_weapon("ar08", "pistol") and gun.state == pistol and gun.get_grip_profile() == "pistol", "unknown id and invalid profile have no side effects")
 	check(gun.equip_weapon("ar08") and gun.state == rifle and rifle.ammo == 29 and rifle.reserve == 120, "switch back retains rifle ammo without reload credit")
 	check(bullet.damage == 18.0 and bullet.speed == 1050.0 and runtime.accepts(bullet.attack), "in-flight pistol snapshot survives rifle switch")
 	check(gun.equip_weapon("k9"), "return to spent pistol")
 	gun.tick(0.13)
-	check(gun.equip_weapon("k9", "one_handed") and gun.try_shoot() and pistol.ammo == 10, "same weapon grip change adds no switch firing lock")
+	check(gun.equip_weapon("k9", "pistol") and gun.try_shoot() and pistol.ammo == 10, "same pistol reselect adds no switch firing lock")
 	check(pistol.start_reload(), "pistol starts its own reload")
 	gun.tick(1.0)
 	check(pistol.ammo == 10 and pistol.reserve == 60, "pistol reload does not credit early")
@@ -93,8 +95,9 @@ func _run() -> void:
 	check(pistol.ammo == 12 and pistol.reserve == 58, "pistol reload completes conserving its reserve")
 	for index: int in range(5):
 		gun.equip_weapon("ar08")
-		gun.equip_weapon("k9", "one_handed")
-	check(pistol.ammo == 12 and pistol.reserve == 58 and rifle.ammo == 29 and rifle.reserve == 120 and runtime.generation == generation and runtime.charges == 2, "repeated swaps never duplicate ammo or reset protocol")
+		gun.equip_weapon("grenade")
+		gun.equip_weapon("k9", "pistol")
+	check(pistol.ammo == 12 and pistol.reserve == 58 and rifle.ammo == 29 and rifle.reserve == 120 and grenade.ammo == 0 and grenade.reserve == 0 and runtime.generation == generation and runtime.charges == 2, "repeated three-slot swaps never duplicate ammo or reset protocol")
 	gun.equip_weapon("ar08")
 	paused = true
 	check(not gun.equip_weapon("k9"), "pause rejects switching")
@@ -116,7 +119,7 @@ func _run() -> void:
 	check(gun.get_weapon_id() == "k9" and gun.get_grip_profile() == "pistol", "real viewport key event selects pistol")
 	gun.equip_weapon("ar08")
 	gun.state.cancel()
-	check(rifle.disabled and pistol.disabled and not gun.equip_weapon("k9"), "terminal cancellation disables all inventory")
+	check(rifle.disabled and pistol.disabled and grenade.disabled and not gun.equip_weapon("k9"), "terminal cancellation disables all firearm and held inventory")
 	check(not runtime.active and runtime.generation == generation + 1, "terminal cancellation resets runtime once")
 	game.free()
 	for terminal: String in ["dead", "cleared"]:
@@ -148,6 +151,7 @@ func _run() -> void:
 	check(old_gun.get_ref() == null and not paused and gun.get_weapon_id() == "ar08" and gun.state.ammo == 30, "real scene restart releases inventory owner and restores rifle")
 	check(gun.equip_weapon("k9") and gun.state != old_pistol and gun.state.ammo == 12 and gun.state.reserve == 60, "real restart creates fresh pistol ammo")
 	check(gun.state.cancelled.get_connections().size() == 1 and gun.protocols.generation == 0 and gun.protocols.active, "real restart keeps one cancellation callback and clean runtime")
+	check(gun.equip_weapon("grenade") and gun.state != grenade and gun.state.ammo == 0 and gun.state.reserve == 0, "real restart creates an empty fresh held state")
 	game.free()
 	_finish()
 
@@ -172,8 +176,8 @@ func _test_rifle_shoulder() -> void:
 				# World/local float32 round trips near world (192,480) lose about 0.00007px.
 				check(shifted_origin.distance_to(Vector2(0, -17)) < 0.001, "rifle render origin remains at shoulder for angle %.2f transform %s recoil %.1f" % [angle, transformed, kick])
 				var grips: Dictionary = gun.get_grip_points()
-				var primary_shift: Vector2 = player.to_local(gun.to_global(grips.primary)) - player.to_local(gun.to_global(gun.config.primary_grip - Vector2(kick, 0)))
-				var support_shift: Vector2 = player.to_local(gun.to_global(grips.support)) - player.to_local(gun.to_global(gun.config.support_grip - Vector2(kick, 0)))
+				var primary_shift: Vector2 = player.to_local(gun.to_global(grips.primary)) - player.to_local(gun.to_global(gun.config.primary_grip * 0.65 - Vector2(kick, 0)))
+				var support_shift: Vector2 = player.to_local(gun.to_global(grips.support)) - player.to_local(gun.to_global(gun.config.support_grip * 0.65 - Vector2(kick, 0)))
 				check(primary_shift.distance_to(Vector2(0, -9)) < 0.001 and support_shift.distance_to(Vector2(0, -9)) < 0.001, "both rifle hands share the actor-space lift and local recoil")
 				check(gun.position == Vector2(0, -8) and gun.transform == original_transform, "visual shoulder lift preserves weapon node transform")
 			if angle == 0.0 or angle == PI:
@@ -183,9 +187,10 @@ func _test_rifle_shoulder() -> void:
 	check(gun.try_shoot(), "lifted rifle still produces real shot")
 	var bullet: Node2D = get_nodes_in_group("projectiles").back()
 	check(bullet.global_position.is_equal_approx(player.global_position) and bullet.direction.is_equal_approx(Vector2.RIGHT.rotated(gun.global_rotation)), "shoulder rendering preserves ground-plane projectile origin and heading")
-	for profile: String in ["pistol", "one_handed"]:
-		gun.equip_weapon("k9", profile)
-		check(gun.get_visual_offset() == Vector2.ZERO and gun.get_grip_points().primary == gun.config.primary_grip, "K9 " + profile + " keeps original draw and grip origin")
+	gun.equip_weapon("k9", "pistol")
+	var pistol_origin: Vector2 = player.to_local(gun.to_global(gun.get_visual_offset()))
+	check(pistol_origin.distance_to(Vector2.RIGHT.rotated(gun.rotation) * 8.0 + Vector2(0, -17)) < 0.001, "K9 two-hand draw origin extends forward from chest")
+	check(not gun.equip_weapon("k9", "one_handed") and gun.get_grip_profile() == "pistol", "K9 single-hand profile is no longer valid")
 	var foreign_actor := CharacterBody2D.new()
 	game.add_child(foreign_actor)
 	var foreign_gun: Node2D = load("res://scripts/combat/weapon.gd").new()

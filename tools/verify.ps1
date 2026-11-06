@@ -34,6 +34,8 @@ Invoke-Check 'tests-player-visual-protection' @('--headless','--path',$projectRo
 Invoke-Check 'tests-player-animation-integration' @('--headless','--path',$projectRoot,'--script','res://tests/test_player_animation_integration.gd')
 Invoke-Check 'tests-weapon-inventory' @('--headless','--path',$projectRoot,'--script','res://tests/test_weapon_inventory.gd')
 Invoke-Check 'tests-weapon-grips' @('--headless','--path',$projectRoot,'--script','res://tests/test_weapon_grips.gd')
+Invoke-Check 'tests-player-locomotion' @('--headless','--path',$projectRoot,'--script','res://tests/test_player_locomotion.gd')
+Invoke-Check 'tests-equipment-visuals' @('--headless','--path',$projectRoot,'--script','res://tests/test_equipment_visuals.gd')
 Invoke-Check 'tests-m04-art' @('--headless','--path',$projectRoot,'--script','res://tests/test_m04_art.gd')
 Invoke-Check 'protocol-lab-smoke' @('--headless','--path',$projectRoot,'res://scenes/protocol_lab.tscn','--fixed-fps','60','--quit-after','180')
 Invoke-Check 'protocol-launch-smoke' @('--headless','--path',$projectRoot,'--fixed-fps','60','--quit-after','180','--','--protocol-lab')

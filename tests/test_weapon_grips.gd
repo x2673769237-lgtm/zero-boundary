@@ -26,7 +26,7 @@ func run() -> void:
 	check(pose.configure(player, animation, weapon), "delivered real torso configures production compositor")
 	var initial_position: Vector2 = weapon.position
 	var signatures := {}
-	for selection in [["ar08", "rifle"], ["k9", "pistol"], ["k9", "one_handed"]]:
+	for selection in [["ar08", "rifle"], ["k9", "pistol"], ["grenade", "one_handed"]]:
 		weapon.equip_weapon(selection[0], selection[1])
 		for angle in [0.0, 0.47, PI / 2, PI, -PI / 2, -2.6]:
 			weapon.rotation = angle

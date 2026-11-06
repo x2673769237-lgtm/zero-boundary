@@ -12,8 +12,8 @@ var disabled: bool = false
 
 func _init(data: Resource = null) -> void:
 	config = data if data != null else preload("res://scripts/combat/weapon_config.gd").new()
-	ammo = maxi(1, config.magazine_size)
-	reserve = maxi(0, config.starting_reserve)
+	ammo = maxi(1, config.magazine_size) if config.can_fire else 0
+	reserve = maxi(0, config.starting_reserve) if config.can_fire else 0
 
 func tick(delta: float) -> void:
 	if not is_finite(delta) or delta <= 0.0 or disabled:
@@ -32,14 +32,14 @@ func tick(delta: float) -> void:
 			reloading = false
 
 func try_fire() -> bool:
-	if disabled or reloading or cooldown > 0.00001 or ammo <= 0:
+	if not config.can_fire or disabled or reloading or cooldown > 0.00001 or ammo <= 0:
 		return false
 	ammo -= 1
 	cooldown = maxf(0.00002, cooldown + _interval())
 	return true
 
 func start_reload() -> bool:
-	if disabled or reloading or reserve <= 0 or ammo >= config.magazine_size:
+	if not config.can_fire or disabled or reloading or reserve <= 0 or ammo >= config.magazine_size:
 		return false
 	reloading = true
 	reload_total = maxf(0.01, config.reload_duration)

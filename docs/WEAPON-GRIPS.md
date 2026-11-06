@@ -1,59 +1,56 @@
-# 三分类持握与 K-9 手枪
+# 武器比例、双手持枪与单手道具
 
-更新日期：2026-11-07。功能已接入正式 `scenes/main.tscn`，运行游戏即可使用；当前源码在 `codex/player-animations` 分支和 [PR #1](https://github.com/x2673769237-lgtm/zero-boundary/pull/1)，尚未合并 `main`。
+更新日期：2026-11-07。已接入正式 `scenes/main.tscn`，源码在 `codex/player-animations` 分支及 [PR #1](https://github.com/x2673769237-lgtm/zero-boundary/pull/1)，尚未合并 `main`。
 
-按 **1** 使用 AR-08 步枪双手持握，主手握后把、副手握护木；按 **2** 使用 K-9 手枪双手持握，双手在握把附近合拢；按 **3** 使用同一把 K-9 单手持握，副手自然放松并随步频摆动。其余操作：WASD 移动、鼠标瞄准、按住左键射击、R 换弹、Space 冲刺、Esc 暂停。
+按 **1** 使用 AR-08 双手抵肩；按 **2** 使用 K-9 双手手枪；按 **3** 使用手雷单手持物展示。玩家两把枪缩至上一版显示尺寸的 **65%**，手与枪口闪光共用缩放；敌人和地面弹道保持。手枪不再允许单手握姿。
 
-![正式游戏步枪、双手手枪与单手手枪对照](../reports/weapon-grips/gpu/grip-comparison.png)
+![实际游戏比例与三种装备持握](../reports/stance-refinement/gpu/grip-comparison.png)
 
-## 两把枪，三种姿势
+手雷目前仅用于持物外观展示，没有投掷或爆炸功能；左键不会发射子弹，R不会装弹，也不会产生枪声或协议攻击。HUD显示“持物展示”。单手姿势可供后续其他轻型道具复用。
 
-AR-08 和 K-9 分别保存弹匣、备弹与冷却。**2 和 3 共享同一把 K-9 的弹药状态**，切换握姿不会生成新弹匣或补充弹药。切换不同武器有 **0.12 秒**准备时间，取消当前未完成换弹，不返还或复制弹药；换回原武器仍使用它自己的剩余状态。
+## 移动换弹修复
 
-武器切换不会重新获得或装备协议，不重置协议充能。暂停、死亡或本局清场后，切枪不能恢复战斗。
+上身装弹与下身步频使用独立时钟：只要实际移动速度非零，下身就继续播放行走帧，不被换弹、射击或受击覆盖。顶墙/停止时下身待机，暂停同时冻结两种时钟；死亡仍使用原完整倒地帧。
 
-K-9 是原创虚构脉冲手枪，当前静态配置如下；每秒发数表示射速，与画面帧率无关：
+![实际主场景移动换弹连续帧](../reports/stance-refinement/moving-reload.gif)
 
-| 配置 | 数值 |
-| --- | --- |
-| 弹匣容量 / 初始备弹 | 12 / 60 |
-| 射速 | 每秒4发 |
-| 基础伤害 | 18 |
-| 换弹时间 | 1.1秒 |
-| 弹速 | 1050像素/秒 |
+换弹副手随真实 `reload_remaining/reload_total` 从腰包到弹匣再回握点；主手持续持枪。下身方向跟移动，上身方向跟瞄准，允许侧移和后退换弹。箱后描边使用实际合成身体 alpha，缓存保持有界。
 
-AR-08 的原基础数值保留。配置来源为 `resources/weapons/k9_pulse_pistol.tres`；运行时与 HUD 展示当前实际武器及单手状态。
+## 装备与姿势依据
 
-## 持握如何跟随实际战斗
+两把枪各自保存弹匣、备弹和冷却。切换装备会取消未完成换弹，有0.12秒准备时间，切回不补弹；协议运行态、在途攻击和充能连续。暂停、死亡或清场后不能通过切装备恢复战斗。
 
-四方向无臂头胸随瞄准，腿部沿真实移动方向和步频；双段像素手臂连接肩部与武器的实际握点。主手与双手模式副手会跟随任意瞄准角和真实后坐，不依赖旧全身图里垂在身侧的手。头胸/肩有最多1像素后坐，脚底锚点保持。
+K-9战斗数值保留：12发弹匣、60备弹、每秒4发、18基础伤害、1.1秒换弹、1050像素/秒弹速。AR-08基础数值未改。
 
-换弹副手随真实归一化进度访问腰包、弹匣与返回点，主手持续握枪；单手模式平时的另一只手不接触枪。步枪枪托抬到肩高，人物坐标系的视觉偏移随瞄准换算，左右转向不会上下翻转。枪向上时在身体后，向下时在身体前，武器节点位置和瞄准旋转保留。箱后轮廓取实际身体、双臂和手套的合成 alpha，不将枪计入身体轮廓。
+美术参考核实于2026-11-07，采用公开资料中的抵肩、前护木支撑和胸前双手前伸外观，简化到48×48像素角色。它是游戏姿势参考，不是动作捕捉或完整实兵训练模拟：
 
-死亡恢复原完整倒地动画并隐藏枪及持握层。暂停冻结；重新部署重建状态与唯一信号绑定。缺少新头胸图时回退上一轮完整人物动画。
+- [U.S. Army Marksmanship Unit公开训练记录](https://www.army.mil/article-amp/71615/usamu_provides_advanced_marksmanship_training_amt)，原文日期2012-01-18：枪托与肩部、支撑手与护木的接触关系。
+- [USMC MCRP 3-01B Pistol Marksmanship](https://www.trngcmd.marines.mil/Portals/207/Docs/TBS/MCRP%203-01B%20Pistol%20Marksmanship.pdf)，图4-5：双手在身体前方合握手枪。官方索引内容可检索，当前PDF直读返回403。
 
-## 获取、运行与构建
+原Player/Game/Health、碰撞、摄像机、瞄准旋转、武器节点和旧保护基线本轮未改。缺少新上身素材时回退原全身动画。
 
-最新本地可执行文件为 `builds/weapon-grips-final/ZeroBoundary.exe`，内嵌资源，双击即可运行。旧动画构建 `builds/player-integration-final/` 保留作历史版本。Git 仓库不包含 EXE、引擎与导出模板。
+## 运行和构建
 
-朋友首次获取，在 Windows PowerShell 执行：
+最新独立程序为 `builds/stance-refinement-final/ZeroBoundary.exe`，双击运行，无需Godot。旧构建目录保留。其他操作为WASD移动、鼠标瞄准、按住左键射击、R换弹、Space冲刺、Esc暂停。
+
+朋友首次获取源码，在Windows PowerShell执行：
 
 ```powershell
 New-Item -ItemType Directory -Path 'C:\Dev' -Force | Out-Null
 git clone --branch 'codex/player-animations' 'https://github.com/x2673769237-lgtm/zero-boundary.git' 'C:\Dev\zero-boundary'
-if ($LASTEXITCODE -ne 0) { throw '克隆失败，请确认私有仓库权限和 Git 认证。' }
+if ($LASTEXITCODE -ne 0) { throw '克隆失败，请检查私有仓库权限和Git认证。' }
 Set-Location -LiteralPath 'C:\Dev\zero-boundary'
 ```
 
-在 Godot 导入 `C:\Dev\zero-boundary\project.godot` 后按 F5。构建时在同一项目根目录 PowerShell 指定本机匹配的编辑器和模板完整路径：
+用Godot导入 `C:\Dev\zero-boundary\project.godot` 后按F5。构建和验证在同一项目根目录的PowerShell执行，替换为本机匹配版本的完整路径：
 
 ```powershell
 $GodotPath = 'C:\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe'
 $TemplateDirectory = 'C:\Tools\Godot\export_templates\4.7.2.stable'
-& '.\tools\build-weapon-grips.ps1' -GodotPath $GodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\weapon-grips-final'
-& '.\builds\weapon-grips-final\ZeroBoundary.exe'
+& '.\tools\verify.ps1' -GodotPath $GodotPath -LogDirectory '.tools\local-reports\stance-tests'
+& '.\tools\audit-resources.ps1' -LogDirectory '.tools\local-reports\stance-tests'
+& '.\tools\build-stance-refinement.ps1' -GodotPath $GodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\stance-refinement-final'
+& '.\builds\stance-refinement-final\ZeroBoundary.exe'
 ```
 
-此脚本检查新素材，在隔离副本导出并验证内嵌 PCK。`Weapon` 本轮加入库存与切换功能；`Player`、`Game`、`Health` 的原控制继续受保护。
-
-完整验证命令见 [正式动画接入说明](PLAYER-ANIMATIONS-IN-GAME.md)，实际测试、GPU 截图与最终 EXE 记录见 [本轮交付报告](../reports/weapon-grips/DELIVERY.md)。这些是对应环境的运行证据，不等于其他设备已完成验证。
+EXE、引擎和日志不进入Git；源码、素材、截图和动图进入仓库。实际21套测试和最终EXE/PCK证据见 [本轮交付报告](../reports/stance-refinement/DELIVERY.md)。上一版 [分类持握交付记录](../reports/weapon-grips/DELIVERY.md) 保留为历史证据。

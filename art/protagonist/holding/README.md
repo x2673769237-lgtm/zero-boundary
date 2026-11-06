@@ -5,3 +5,5 @@
 原始生成图、右向修正版和完整提示词保存在 `source/`。运行 `tools/export-weapon-grip-assets.ps1` 只做裁边、最近邻缩放、对齐和固定调色板量化；没有依靠缩放生成动作。运行素材 alpha 只有 0/255，尺寸及 SHA256 见 `reports/weapon-grips/asset-validation.json`。
 
 新 K-9 手枪的原始生成图在 `art/weapons/source/k9-source.png`，提示词同时记录在本目录 `source/prompts.json`。正式武器贴图为 64×16，绘制轴点 `(8,8)`，主握点 `(3,3)`、副握点 `(4,4)` 均相对轴点，完整配置见 `resources/weapons/k9_pulse_pistol.tres`。
+
+当前玩家枪械绘制为原尺寸的0.65，握点由同一变换映射。单手改为手雷持物：`art/weapons/grenade-held.png` 使用64×16画布、7×9有效范围，原图/提示词在 `art/weapons/source/grenade-source.png` 与 `grenade-prompt.txt`；`tools/export-held-grenade.ps1` 可复现机械导出。手雷目前只展示持物，不包含投掷/爆炸。

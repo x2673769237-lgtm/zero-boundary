@@ -68,7 +68,7 @@ func get_composition_key() -> String:
 	return _key if _holding else ""
 
 func _frame_image() -> Image:
-	var frame := animation.sprite.sprite_frames.get_frame_texture(animation.sprite.animation, animation.sprite.frame) as AtlasTexture
+	var frame := animation.get_locomotion_texture() as AtlasTexture
 	if frame == null:
 		return null
 	var id := frame.atlas.get_instance_id()
@@ -94,9 +94,11 @@ func update_pose() -> void:
 	var grips: Dictionary = weapon.get_grip_points()
 	var primary: Vector2 = actor.to_local(weapon.to_global(grips.primary))
 	var support: Vector2 = actor.to_local(weapon.to_global(grips.support))
-	var phase: float = animation.get_phase()
-	var moving: bool = animation.get_state() in ["walk", "dash"]
-	var bob := 1 if moving and animation.sprite.frame % 2 == 1 else 0
+	var phase: float = animation.get_locomotion_phase()
+	var moving: bool = animation.is_locomoting()
+	var leg_frame: int = animation.get_locomotion_frame()
+	var leg_texture: AtlasTexture = animation.get_locomotion_texture()
+	var bob := 1 if moving and leg_frame % 2 == 1 else 0
 	var upper_shift := Vector2i((-heading * clampf(float(weapon.recoil) * 0.3, 0.0, 1.0)).round()) + Vector2i(0, bob)
 	var swing := sin(phase * 14.0) * 2.0 if moving else 0.0
 	if profile == "one_handed":
@@ -113,7 +115,7 @@ func update_pose() -> void:
 		else:
 			support = magazine.lerp(support, (progress - 0.7) / 0.3)
 	_hands = {"primary": primary, "support": support}
-	var next_key := "%s:%d:%s:%s:%s:%s:%d" % [animation.sprite.animation, animation.sprite.frame, _upper_face, profile, primary, support, bob]
+	var next_key := "%s:%d:%s:%s:%s:%s:%d:%s:%s" % [animation.sprite.animation, animation.sprite.frame, _upper_face, profile, primary, support, bob, leg_texture.atlas.get_instance_id(), leg_texture.region]
 	if next_key != _key:
 		_key = next_key
 		_image.fill(Color.TRANSPARENT)
@@ -142,10 +144,11 @@ func _draw_arms(primary: Vector2, support: Vector2, profile: String, shift: Vect
 	right += shift
 	var dominant := right if _upper_face != "west" else left
 	var other := left if _upper_face != "west" else right
-	# The rifle elbow is tucked; pistol elbows reach forward; the free elbow hangs at the hip.
-	var elbow := dominant.lerp(primary, 0.55) + Vector2(0, 3 if profile == "rifle" else 1)
+	# Compact armor stance: rifle rear elbow down, support arm below the fore-end;
+	# pistol forearms converge in front of the chest, utility off-hand hangs free.
+	var elbow := dominant.lerp(primary, 0.55) + Vector2(0, 4 if profile == "rifle" else (1 if profile == "pistol" else 3))
 	_arm(dominant, elbow, primary)
-	elbow = other.lerp(support, 0.5) + Vector2(0, 4 if profile == "one_handed" else 2)
+	elbow = other.lerp(support, 0.5) + Vector2(0, 4 if profile in ["one_handed", "rifle"] else 1)
 	_arm(other, elbow, support)
 
 func _arm(shoulder: Vector2, elbow: Vector2, hand: Vector2) -> void:
@@ -153,8 +156,8 @@ func _arm(shoulder: Vector2, elbow: Vector2, hand: Vector2) -> void:
 	_line(elbow, hand, 2, Color("101d28"))
 	_line(shoulder, elbow, 1, Color("526c7d"))
 	_line(elbow, hand, 1, Color("354d61"))
-	_dot(hand, 2, Color("101d28"))
-	_dot(hand, 1, Color("718b94"))
+	_dot(hand, 1, Color("101d28"))
+	_dot(hand, 0, Color("718b94"))
 
 func _line(a: Vector2, b: Vector2, radius: int, color: Color) -> void:
 	var count := maxi(1, ceili(a.distance_to(b) * 2))

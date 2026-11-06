@@ -10,6 +10,8 @@ var _state := "idle"
 var _face := "south"
 var _motion := Vector2.ZERO
 var _time := 0.0
+var _locomotion_time := 0.0
+var _locomotion_face := "south"
 var _configured := false
 
 func _ready() -> void:
@@ -93,8 +95,10 @@ func set_motion(motion: Vector2) -> void:
 	_motion = motion
 	if absf(motion.x) > absf(motion.y):
 		_face = "east" if motion.x > 0 else "west"
+		_locomotion_face = _face
 	elif absf(motion.y) > absf(motion.x):
 		_face = "south" if motion.y > 0 else "north"
+		_locomotion_face = _face
 	if PRIORITY[_state] == 0:
 		var next := "idle" if motion.is_zero_approx() else "walk"
 		if next != _state:
@@ -120,6 +124,13 @@ func play_action(state: String, face: String = "south", force: bool = false) -> 
 func advance(delta: float) -> void:
 	if not _configured or not is_finite(delta) or delta < 0:
 		return
+	if is_locomoting():
+		var walk: Dictionary = _definitions.walk
+		var walk_duration := float(walk.columns.size()) / float(walk.fps)
+		if walk.loop:
+			_locomotion_time = fposmod(_locomotion_time + fposmod(delta, walk_duration), walk_duration)
+		else:
+			_locomotion_time = minf(_locomotion_time + minf(delta, walk_duration), walk_duration)
 	var entry: Dictionary = _definitions[_state]
 	var duration := float(entry.columns.size()) / float(entry.fps)
 	# Reduce loop deltas before addition to avoid overflow from large finite inputs.
@@ -146,6 +157,8 @@ func reset_animation() -> void:
 	_face = "south"
 	_motion = Vector2.ZERO
 	_time = 0.0
+	_locomotion_time = 0.0
+	_locomotion_face = "south"
 	_sync_frame()
 
 func get_state() -> String:
@@ -172,6 +185,29 @@ func get_facing() -> String:
 
 func get_phase() -> float:
 	return _time
+
+## Lower-body sampling follows actual movement, independently of upper-body actions.
+func is_locomoting() -> bool:
+	return _configured and _state != "death" and not _motion.is_zero_approx()
+
+## Seconds within the configured walk cycle; idle and death preserve the last phase.
+func get_locomotion_phase() -> float:
+	return _locomotion_time
+
+func get_locomotion_frame() -> int:
+	if not _configured or not is_instance_valid(sprite):
+		return 0
+	if _state == "death":
+		return sprite.frame
+	if not is_locomoting():
+		return 0
+	return mini(int(_locomotion_time * float(_definitions.walk.fps)), _definitions.walk.columns.size() - 1)
+
+func get_locomotion_texture() -> AtlasTexture:
+	if not _configured or not is_instance_valid(sprite):
+		return null
+	var name: String = str(sprite.animation) if _state == "death" else ("walk" if is_locomoting() else "idle") + "_" + _locomotion_face
+	return sprite.sprite_frames.get_frame_texture(name, get_locomotion_frame()) as AtlasTexture
 
 
 func is_configured() -> bool:

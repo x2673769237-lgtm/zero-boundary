@@ -32,6 +32,9 @@ func _ready() -> void:
 		var pistol: Resource = preload("res://resources/weapons/k9_pulse_pistol.tres")
 		_configs["k9"] = pistol
 		_inventory["k9"] = preload("res://scripts/combat/weapon_state.gd").new(pistol)
+		var grenade: Resource = preload("res://resources/weapons/held_grenade.tres")
+		_configs["grenade"] = grenade
+		_inventory["grenade"] = preload("res://scripts/combat/weapon_state.gd").new(grenade)
 	protocols = preload("res://scripts/protocols/protocol_runtime.gd").new()
 	protocols.name = "Protocols"
 	add_child(protocols)
@@ -115,7 +118,8 @@ func equip_weapon(id: String, profile: String = "") -> bool:
 		return false
 	var next_config: Resource = _configs[id]
 	var next_profile: String = next_config.grip_profile if profile.is_empty() else profile
-	if (id == "ar08" and next_profile != "rifle") or (id == "k9" and next_profile not in ["pistol", "one_handed"]):
+	# A grip describes equipment classification, not an alternate firing stance.
+	if next_profile != next_config.grip_profile:
 		return false
 	if id != _weapon_id:
 		state.cancel_reload()
@@ -138,16 +142,25 @@ func get_weapon_id() -> String:
 func get_grip_profile() -> String:
 	return _grip_profile
 
+func get_visual_scale() -> float:
+	return 0.65 if config.equipment_kind == "firearm" and is_instance_valid(wielder) and wielder.is_in_group("player") else 1.0
+
 func get_visual_offset() -> Vector2:
-	if _weapon_id != "ar08" or not is_instance_valid(wielder) or not wielder.is_in_group("player"):
+	if not is_instance_valid(wielder) or not wielder.is_in_group("player"):
 		return Vector2.ZERO
-	# Raise the rifle in actor space, independently of aim rotation and actor transforms.
+	# Cosmetic actor-space anchors survive aim rotation and transformed parents.
+	var actor_offset := Vector2(0, -9)
+	if _weapon_id == "k9":
+		actor_offset += Vector2.RIGHT.rotated(rotation) * 8.0
+	elif config.equipment_kind == "held_prop":
+		actor_offset = Vector2.RIGHT.rotated(rotation) * 3.0 + Vector2(0, -2)
 	var anchor: Vector2 = wielder.to_local(global_position)
-	return to_local(wielder.to_global(anchor + Vector2(0, -9)))
+	return to_local(wielder.to_global(anchor + actor_offset))
 
 func get_grip_points() -> Dictionary:
 	var offset: Vector2 = get_visual_offset() - Vector2(recoil, 0)
-	return {"primary": config.primary_grip + offset, "support": config.support_grip + offset}
+	var visual_scale: float = get_visual_scale()
+	return {"primary": config.primary_grip * visual_scale + offset, "support": config.support_grip * visual_scale + offset}
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
@@ -157,13 +170,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	match code:
 		KEY_1: selected = equip_weapon("ar08", "rifle")
 		KEY_2: selected = equip_weapon("k9", "pistol")
-		KEY_3: selected = equip_weapon("k9", "one_handed")
+		KEY_3: selected = equip_weapon("grenade", "one_handed")
 	if selected:
 		get_viewport().set_input_as_handled()
 
 func _draw() -> void:
 	# 仅移动武器绘制，不移动节点、准星、玩家或Camera2D。
-	draw_set_transform(get_visual_offset() - Vector2(recoil, 0))
+	draw_set_transform(get_visual_offset() - Vector2(recoil, 0), 0.0, Vector2.ONE * get_visual_scale())
 	if config.weapon_texture != null:
 		draw_texture(config.weapon_texture, -config.texture_pivot)
 	elif _weapon_id == "ar08":

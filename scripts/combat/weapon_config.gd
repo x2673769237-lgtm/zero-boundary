@@ -2,6 +2,8 @@ extends Resource
 ## 静态配置；运行时弹药与计时不写入此资源。
 @export var weapon_id: String = "ar08"
 @export var display_name: String = "AR-08 / 突击步枪"
+@export_enum("firearm", "held_prop") var equipment_kind: String = "firearm"
+@export var can_fire: bool = true
 @export_enum("rifle", "pistol", "one_handed") var grip_profile: String = "rifle"
 @export var weapon_texture: Texture2D
 @export var texture_pivot: Vector2 = Vector2(8, 8)

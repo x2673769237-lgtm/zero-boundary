@@ -113,7 +113,7 @@ func _build_ui() -> void:
 	_reload_bar.visible = false
 
 	var footer := _panel(_root, "ControlStrip", Rect2(16, -26, -16, 20), false, true, true)
-	_label(footer, "Controls", "WASD 移动 / 鼠标 瞄准 / 左键 射击 / R 换弹 / SPACE 冲刺 / 1 步枪 / 2 手枪 / 3 单手 / ESC 暂停", Rect2(8, 2, 820, 16), 10, MUTED)
+	_label(footer, "Controls", "WASD 移动 / 鼠标 瞄准 / 左键 射击 / R 换弹 / SPACE 冲刺 / 1 步枪 / 2 手枪 / 3 手雷展示 / ESC 暂停", Rect2(8, 2, 820, 16), 10, MUTED)
 	var protocol := _label(footer, "Protocol", "P0 / LIVE", Rect2(-84, 2, 76, 16), 9, CYAN)
 	protocol.anchor_left = 1.0
 	protocol.anchor_right = 1.0
@@ -186,6 +186,9 @@ func _refresh() -> void:
 	var capacity := maxi(1, int(config.get("magazine_size")))
 	var reloading := bool(state.get("reloading"))
 	var reload_remaining := maxf(0.0, float(state.get("reload_remaining")))
+	# Older HUD fixtures without this field continue to present normal firearms.
+	var can_fire_value: Variant = config.get("can_fire")
+	var can_fire: bool = can_fire_value if can_fire_value is bool else true
 	_ammo_text.text = "%02d" % ammo
 	_reserve_text.text = "/ %03d" % reserve
 	_ammo_text.add_theme_color_override("font_color", ORANGE if ammo <= 5 else INK)
@@ -210,6 +213,14 @@ func _refresh() -> void:
 	else:
 		_weapon_status.text = "R 换弹" if ammo == 0 and reserve > 0 else ("弹药耗尽" if ammo == 0 else "全自动")
 	_weapon_status.add_theme_color_override("font_color", ORANGE if reloading or ammo <= 5 else CYAN)
+	if not can_fire:
+		_ammo_text.text = "—"
+		_reserve_text.text = ""
+		_ammo_text.add_theme_color_override("font_color", MUTED)
+		_magazine_bar.visible = false
+		_reload_bar.visible = false
+		_weapon_status.text = "持物展示"
+		_weapon_status.add_theme_color_override("font_color", CYAN)
 
 	var cooldown := maxf(0.0, float(_player.get("dash_cooldown_remaining")))
 	_dash_text.text = "冷却 %.1fs" % cooldown if cooldown > 0.0 else "就绪  /  READY"

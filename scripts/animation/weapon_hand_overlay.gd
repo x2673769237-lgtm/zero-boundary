@@ -6,10 +6,10 @@ func _draw() -> void:
 		return
 	for point in pose.get_hand_positions().values():
 		var polygon := PackedVector2Array()
-		for corner in [Vector2(-2,-2), Vector2(2,-2), Vector2(2,2), Vector2(-2,2)]:
+		for corner in [Vector2(-1.5,-1.5), Vector2(1.5,-1.5), Vector2(1.5,1.5), Vector2(-1.5,1.5)]:
 			polygon.append(to_local(pose.actor.to_global(point + corner)))
 		draw_colored_polygon(polygon, Color("10202a"))
 		polygon.clear()
-		for corner in [Vector2(-1,-1), Vector2(1,-1), Vector2(1,1), Vector2(-1,1)]:
+		for corner in [Vector2(-0.5,-0.5), Vector2(0.5,-0.5), Vector2(0.5,0.5), Vector2(-0.5,0.5)]:
 			polygon.append(to_local(pose.actor.to_global(point + corner)))
 		draw_colored_polygon(polygon, Color("718b94"))
