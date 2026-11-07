@@ -19,6 +19,8 @@ var _ammo_text: Label
 var _reserve_text: Label
 var _weapon_status: Label
 var _weapon_label: Label
+var _armor_panel: Control
+var _armor_text: Label
 var _reload_bar: ProgressBar
 var _magazine_bar: ProgressBar
 var _dash_text: Label
@@ -72,6 +74,8 @@ func _build_ui() -> void:
 	_label(brand, "OperationSerial", "ZB / 01    零界行动", Rect2(16, 8, 252, 16), 10, CYAN)
 	_label(brand, "OperationTitle", "禁区掠夺者", Rect2(15, 24, 260, 28), 23)
 	_label(brand, "OperationSubtitle", "ZB / COMBAT LINK   /   战术链路已接入", Rect2(16, 51, 252, 12), 9, MUTED)
+	_armor_panel = _panel(_root, "ArmorPanel", Rect2(16, 88, 180, 29))
+	_armor_text = _label(_armor_panel, "ArmorText", "4 / 装甲", Rect2(10, 5, 162, 19), 11, MUTED)
 
 	var sector := _panel(_root, "SectorPanel", Rect2(-196, 14, 180, 67), true)
 	_label(sector, "SectorLabel", "工业禁区  /  SECTOR 07", Rect2(12, 8, 156, 15), 10, MUTED)
@@ -158,6 +162,10 @@ func _build_overlay() -> void:
 func _refresh() -> void:
 	if not is_instance_valid(_game) or not is_instance_valid(_player):
 		return
+	var equipment := _player.get_node_or_null("VisualController/ArmorEquipment")
+	_armor_panel.visible = equipment != null and equipment.has_method("get_display_name") and not equipment.get_display_name().is_empty()
+	if _armor_panel.visible:
+		_armor_text.text = "4 切换装甲 / " + equipment.get_display_name()
 	var health: Node = _player.get("health")
 	var weapon: Node = _player.get("weapon")
 	if not is_instance_valid(health) or not is_instance_valid(weapon):

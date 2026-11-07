@@ -3,10 +3,12 @@ extends Node2D
 const ANIMATION = preload("res://scripts/animation/player_animation.gd")
 const HOLD_POSE = preload("res://scripts/animation/player_hold_pose.gd")
 const FRAME_OUTLINE = preload("res://scripts/animation/player_frame_outline.gd")
+const ARMOR_EQUIPMENT = preload("res://scripts/equipment/player_armor.gd")
 @export_file("*.json") var manifest_path: String = ANIMATION.MANIFEST
 var hold_pose: Node2D
 var animation: Node2D
 var actor: CharacterBody2D
+var armor_equipment: Node
 var _health: Node
 var _weapon: Node2D
 var _outline: Node2D
@@ -56,6 +58,10 @@ func _bind_actor() -> void:
 	hold_pose.name = "PlayerHoldPose"
 	add_child(hold_pose)
 	hold_pose.configure(actor, animation, _weapon)
+	armor_equipment = ARMOR_EQUIPMENT.new()
+	armor_equipment.name = "ArmorEquipment"
+	add_child(armor_equipment)
+	armor_equipment.configure(actor, animation, hold_pose)
 	if _health.dead:
 		_on_death()
 
@@ -125,6 +131,8 @@ func _attach_outline() -> void:
 func _exit_tree() -> void:
 	if not _active:
 		return
+	if is_instance_valid(armor_equipment):
+		armor_equipment.free()
 	if is_instance_valid(hold_pose):
 		hold_pose.free()
 	if is_instance_valid(actor):

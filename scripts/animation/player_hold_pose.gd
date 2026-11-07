@@ -5,6 +5,7 @@ const HAND_SOCKETS := "res://resources/animation/original_hand_sockets.json"
 const FACES := ["south", "north", "west", "east"]
 const OVERLAY := preload("res://scripts/animation/weapon_hand_overlay.gd")
 const OFFSET := Vector2(-24, -36)
+const SHOULDER_REGIONS := [Rect2i(14,18,6,7), Rect2i(28,18,6,7), Rect2i(14,18,6,7), Rect2i(28,18,6,7), Rect2i(16,19,4,5), Rect2i(24,18,8,7), Rect2i(16,18,8,7), Rect2i(28,19,4,5)]
 var torso_path := TORSO
 var hand_sockets_path := HAND_SOCKETS
 var _hand_sockets: Dictionary = {}
@@ -23,6 +24,7 @@ var _original_color := Color.WHITE
 var _holding := false
 var _upper_face := "south"
 var _arms: Dictionary = {}
+var _appearance: Resource
 
 func configure(owner_actor: CharacterBody2D, player_animation: Node2D, equipped: Node2D) -> bool:
 	actor = owner_actor
@@ -75,6 +77,31 @@ func get_composed_image() -> Image:
 
 func get_composition_key() -> String:
 	return _key if _holding else ""
+
+func set_armor_appearance(appearance: Resource) -> bool:
+	if not is_instance_valid(body) or not is_instance_valid(hand_overlay) or appearance == null or not appearance.has_method("is_valid") or not appearance.is_valid():
+		return false
+	var torso: Image = appearance.get_torso_image()
+	if torso == null or torso.get_size() != Vector2i(192,48):
+		return false
+	_appearance = appearance
+	_torso = torso
+	_sources.clear()
+	_key = ""
+	update_pose()
+	return true
+
+func get_material_color(material_name: String) -> Color:
+	var defaults := {"sleeve_outline": Color("101d28"), "sleeve_shadow": Color("354d61"), "sleeve_light": Color("526c7d"), "joint_color": Color("1b2d3c"), "glove_color": Color("718b94")}
+	if is_instance_valid(_appearance):
+		return _appearance.map_color(_appearance.get(material_name))
+	return defaults.get(material_name, Color.WHITE)
+
+func get_shoulder_regions() -> Array:
+	return _appearance.shoulder_regions if is_instance_valid(_appearance) else SHOULDER_REGIONS
+
+func _armor_key() -> String:
+	return str(_appearance.get_instance_id()) if is_instance_valid(_appearance) else "base"
 
 func _load_hand_sockets() -> void:
 	_hand_sockets.clear()
@@ -205,7 +232,7 @@ func update_pose() -> void:
 	var elbow := dominant.lerp(primary, 0.55) + Vector2(0, 4 if profile == "rifle" else 1)
 	var support_elbow := other.lerp(support, 0.5) + Vector2(0, 4 if profile == "rifle" else 1)
 	_arms = {"primary": {"shoulder": dominant, "elbow": elbow, "hand": primary}, "support": {"shoulder": other, "elbow": support_elbow, "hand": support}}
-	var next_key := "%s:%d:%s:%s:%s:%s:%s:%d:%s:%s" % [animation.sprite.animation, animation.sprite.frame, _upper_face, profile, primary, support, support_elbow, bob, leg_texture.atlas.get_instance_id(), leg_texture.region]
+	var next_key := "%s:%d:%s:%s:%s:%s:%s:%d:%s:%s:%s" % [animation.sprite.animation, animation.sprite.frame, _upper_face, profile, primary, support, support_elbow, bob, leg_texture.atlas.get_instance_id(), leg_texture.region, _armor_key()]
 	if next_key != _key:
 		_key = next_key
 		_image.fill(Color.TRANSPARENT)
@@ -214,33 +241,51 @@ func update_pose() -> void:
 			# Side gloves in the old atlas are deliberately excluded from the leg mask.
 			_image.blit_rect(legs, Rect2i(17, 28, 15, 6), Vector2i(17, 28))
 			_image.blit_rect(legs, Rect2i(0, 34, 48, 14), Vector2i(0, 34))
+		# Sleeves start beneath the chest/shoulder armor. Forearms reach forward
+		# over the vest, while back-facing arms are naturally hidden by the torso.
+		_draw_upper_arms()
 		if _upper_face == "north":
-			_draw_arms()
+			_draw_forearms()
 		_image.blend_rect(_torso, Rect2i(FACES.find(_upper_face) * 48, 0, 48, 48), upper_shift)
 		if _upper_face != "north":
-			_draw_arms()
+			_draw_forearms()
+		_draw_shoulder_plates(upper_shift)
 		_texture.update(_image)
 	animation.sprite.self_modulate.a = 0
 	hand_overlay.queue_redraw()
 
-func _draw_arms() -> void:
-	var primary: Dictionary = _arms.primary
-	_arm(primary.shoulder, primary.elbow, primary.hand)
-	var support: Dictionary = _arms.support
-	_arm(support.shoulder, support.elbow, support.hand)
+func _draw_upper_arms() -> void:
+	for arm: Dictionary in _arms.values():
+		# Tapered upper sleeve; one-pixel rim, distinct lit fabric and elbow seam.
+		_tapered_segment(arm.shoulder, arm.elbow, 2, 1, get_material_color("sleeve_light"))
+		_dot(arm.elbow, 1, get_material_color("joint_color"))
 
-func _arm(shoulder: Vector2, elbow: Vector2, hand: Vector2, radius: int = 2) -> void:
-	_line(shoulder, elbow, radius, Color("101d28"))
-	_line(elbow, hand, radius, Color("101d28"))
-	_line(shoulder, elbow, radius - 1, Color("526c7d"))
-	_line(elbow, hand, radius - 1, Color("354d61"))
-	_dot(hand, 1, Color("101d28"))
-	_dot(hand, 0, Color("718b94"))
+func _draw_forearms() -> void:
+	for arm: Dictionary in _arms.values():
+		_tapered_segment(arm.elbow, arm.hand, 1, 1, get_material_color("sleeve_shadow"))
+		# A short cuff separates sleeve from the existing small glove.
+		var cuff: Vector2 = arm.hand.lerp(arm.elbow, 0.22)
+		_dot(cuff, 1, get_material_color("joint_color"))
+		_dot(arm.hand, 1, get_material_color("sleeve_outline"))
+		_dot(arm.hand, 0, get_material_color("glove_color"))
 
-func _line(a: Vector2, b: Vector2, radius: int, color: Color) -> void:
+func _tapered_segment(a: Vector2, b: Vector2, start_radius: int, end_radius: int, fabric: Color) -> void:
 	var count := maxi(1, ceili(a.distance_to(b) * 2))
-	for i in range(count + 1):
-		_dot(a.lerp(b, float(i) / count), radius, color)
+	var outline := get_material_color("sleeve_outline")
+	for i in range(count+1):
+		var weight := float(i)/count
+		_dot(a.lerp(b,weight), roundi(lerpf(start_radius,end_radius,weight)), outline)
+	for i in range(count+1):
+		var weight := float(i)/count
+		_dot(a.lerp(b,weight), maxi(0,roundi(lerpf(start_radius,end_radius,weight))-1), fabric)
+
+func _draw_shoulder_plates(shift: Vector2i) -> void:
+	var row := FACES.find(_upper_face)
+	var regions := get_shoulder_regions()
+	for side in 2:
+		var region: Rect2i = regions[row*2+side]
+		# Reuse current armor's authored pixels, not a hard-coded shoulder blob.
+		_image.blend_rect(_torso, Rect2i(region.position+Vector2i(row*48,0),region.size), region.position+shift)
 
 func _dot(point: Vector2, radius: int, color: Color) -> void:
 	var center := Vector2i((point - OFFSET).round())

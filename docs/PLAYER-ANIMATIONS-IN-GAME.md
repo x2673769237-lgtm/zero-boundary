@@ -1,10 +1,12 @@
 # 主角动画与三分类持握已接入正式游戏
 
-更新日期：2026-11-07。从 `scenes/main.tscn` 启动即使用四方向玩家动画、三分类持握和 K-9 手枪。协议试验场复用同一个玩家场景。独立动画预览继续保留。
+按 **4** 切换巡行装甲和沙灰装甲。持枪肩甲、袖子和手套跟随当前装备，单手继续使用完整人物帧。详见 [装甲外观与接入说明](ARMOR-APPEARANCES.md)。
+
+更新日期：2026-11-08。从 `scenes/main.tscn` 启动即使用四方向玩家动画、三分类持握和 K-9 手枪。协议试验场复用同一个玩家场景。独立动画预览继续保留。
 
 ## 运行最新版本
 
-最新本地独立构建为 `builds/original-item-final/ZeroBoundary.exe`，双击运行，无需安装 Godot。旧 `builds/muzzle-rifle-final/`、`builds/weapon-grips-final/` 和 `builds/player-integration-final/` 保留为历史版本。
+最新本地独立构建为 `builds/modular-armor-final/ZeroBoundary.exe`，双击运行，无需安装 Godot。旧 `builds/muzzle-rifle-final/`、`builds/weapon-grips-final/` 和 `builds/player-integration-final/` 保留为历史版本。
 
 源码位于 [PR #1](https://github.com/x2673769237-lgtm/zero-boundary/pull/1) 的 `codex/player-animations` 分支，尚未合并 `main`。朋友获取本轮源码，在 Windows PowerShell 执行：
 
@@ -54,12 +56,12 @@ $GodotPath = 'C:\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe'
 & '.\tools\audit-resources.ps1' -LogDirectory '.tools\local-reports\original-item-tests'
 ```
 
-验证器执行25套测试及场景启动检查，包含原始全身帧与单手物品锚点。实际运行结果与设备相关，以本次日志为准。构建使用匹配版本的编辑器和 Windows 导出模板，在隔离副本导出：
+验证器执行27套测试及场景启动检查，包含原始全身帧与单手物品锚点。实际运行结果与设备相关，以本次日志为准。构建使用匹配版本的编辑器和 Windows 导出模板，在隔离副本导出：
 
 ```powershell
 $TemplateDirectory = 'C:\Tools\Godot\export_templates\4.7.2.stable'
-& '.\tools\build-original-item.ps1' -GodotPath $GodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\original-item-final'
-& '.\builds\original-item-final\ZeroBoundary.exe'
+& '.\tools\build-modular-armor.ps1' -GodotPath $GodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\modular-armor-final'
+& '.\builds\modular-armor-final\ZeroBoundary.exe'
 ```
 
-实际测试、正式 main 场景 GPU 对照和 EXE/PCK 证据见 [本轮交付记录](../reports/original-item/DELIVERY.md)。[枪口弹道报告](../reports/muzzle-rifle/DELIVERY.md) 和 [动画接入报告](../reports/player-integration/DELIVERY.md) 保留为历史证据。本项目仍为单机开发原型，没有新增联网、存档或完整关卡。
+实际测试、正式 main 场景 GPU 对照和 EXE/PCK 证据见 [本轮交付记录](../reports/modular-armor/DELIVERY.md)。[枪口弹道报告](../reports/muzzle-rifle/DELIVERY.md) 和 [动画接入报告](../reports/player-integration/DELIVERY.md) 保留为历史证据。本项目仍为单机开发原型，没有新增联网、存档或完整关卡。

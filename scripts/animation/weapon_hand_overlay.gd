@@ -17,8 +17,8 @@ func _draw() -> void:
 		var polygon := PackedVector2Array()
 		for corner in [Vector2(-1.5,-1.5), Vector2(1.5,-1.5), Vector2(1.5,1.5), Vector2(-1.5,1.5)]:
 			polygon.append(to_local(pose.actor.to_global(point + corner)))
-		draw_colored_polygon(polygon, Color("10202a"))
+		draw_colored_polygon(polygon, pose.get_material_color("sleeve_outline"))
 		polygon.clear()
 		for corner in [Vector2(-0.5,-0.5), Vector2(0.5,-0.5), Vector2(0.5,0.5), Vector2(-0.5,0.5)]:
 			polygon.append(to_local(pose.actor.to_global(point + corner)))
-		draw_colored_polygon(polygon, Color("718b94"))
+		draw_colored_polygon(polygon, pose.get_material_color("glove_color"))

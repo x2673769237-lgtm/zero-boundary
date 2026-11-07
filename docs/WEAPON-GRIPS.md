@@ -1,6 +1,8 @@
 # 裂隙主武器、真实枪口与单手道具
 
-更新日期：2026-11-07。已接入正式 `scenes/main.tscn`，源码在 `codex/player-animations` 分支及 [PR #1](https://github.com/x2673769237-lgtm/zero-boundary/pull/1)，尚未合并 `main`。
+按 **4** 切换巡行装甲和沙灰装甲。持枪肩甲、袖子和手套跟随当前装备，单手继续使用完整人物帧。详见 [装甲外观与接入说明](ARMOR-APPEARANCES.md)。
+
+更新日期：2026-11-08。已接入正式 `scenes/main.tscn`，源码在 `codex/player-animations` 分支及 [PR #1](https://github.com/x2673769237-lgtm/zero-boundary/pull/1)，尚未合并 `main`。
 
 按 **1** 使用 AR-08「裂隙」未来脉冲步枪；按 **2** 使用 K-9 双手手枪；按 **3** 使用手雷单手持物展示。新主武器直接绑定 `art/weapons/ar08-rift-rifle.png`，枪托、握把、护木与能量槽来自同一张生产贴图，原生枪体24×9像素，以1.0比例显示；K-9保留0.65比例。手枪保持双手，单手留给道具。
 
@@ -45,7 +47,7 @@ K-9战斗数值保留：12发弹匣、60备弹、每秒4发、18基础伤害、1
 
 ## 运行和构建
 
-最新独立程序为 `builds/original-item-final/ZeroBoundary.exe`，双击运行，无需Godot。旧构建目录保留。其他操作为WASD移动、鼠标瞄准、按住左键射击、R换弹、Space冲刺、Esc暂停。
+最新独立程序为 `builds/modular-armor-final/ZeroBoundary.exe`，双击运行，无需Godot。旧构建目录保留。其他操作为WASD移动、鼠标瞄准、按住左键射击、R换弹、Space冲刺、Esc暂停。
 
 朋友首次获取源码，在Windows PowerShell执行：
 
@@ -63,8 +65,8 @@ $GodotPath = 'C:\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe'
 $TemplateDirectory = 'C:\Tools\Godot\export_templates\4.7.2.stable'
 & '.\tools\verify.ps1' -GodotPath $GodotPath -LogDirectory '.tools\local-reports\original-item-tests'
 & '.\tools\audit-resources.ps1' -LogDirectory '.tools\local-reports\original-item-tests'
-& '.\tools\build-original-item.ps1' -GodotPath $GodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\original-item-final'
-& '.\builds\original-item-final\ZeroBoundary.exe'
+& '.\tools\build-modular-armor.ps1' -GodotPath $GodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\modular-armor-final'
+& '.\builds\modular-armor-final\ZeroBoundary.exe'
 ```
 
-EXE、引擎和日志不进入Git；源码、素材、截图和动图进入仓库。验证器执行25套测试；本轮结果、原始帧对照和最终EXE/PCK证据见 [本轮交付报告](../reports/original-item/DELIVERY.md)。[裂隙与枪口交付记录](../reports/muzzle-rifle/DELIVERY.md) 和 [分类持握交付记录](../reports/weapon-grips/DELIVERY.md) 保留为历史证据，其中旧单手姿势已被本轮原始动作持物替代。
+EXE、引擎和日志不进入Git；源码、素材、截图和动图进入仓库。验证器执行27套测试；本轮结果、装甲对照和最终EXE/PCK证据见 [本轮交付报告](../reports/modular-armor/DELIVERY.md)。[裂隙与枪口交付记录](../reports/muzzle-rifle/DELIVERY.md) 和 [分类持握交付记录](../reports/weapon-grips/DELIVERY.md) 保留为历史证据，其中旧单手姿势已被本轮原始动作持物替代。
