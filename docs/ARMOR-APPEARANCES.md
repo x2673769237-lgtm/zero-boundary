@@ -4,7 +4,7 @@
 
 按 **4** 在巡行装甲（灰蓝）与沙灰装甲之间切换，左上方显示当前名称。两套是外观示例；本轮没有新增减伤数值、装甲耐久、背包、掉落或存档。暂停、死亡与清场后不能切换，重新部署恢复默认装甲。
 
-换装不会重置移动步频、射击/换弹动作、弹药或当前武器。枪械继续双手持握；单手道具仍使用原始完整人物帧和原手位，仅替换装甲外观。受击、冲刺和倒地沿用同一套装甲，不会突然变回默认配色。
+换装不会重置移动步频、射击动作、能量/储能、自动充能进度或当前武器。两把正式枪耗空后自动充能，R不换弹；靠近出生点左上方能源补给点按E可重复补满两枪。枪械继续双手持握；单手道具仍使用原始完整人物帧和原手位，仅替换装甲外观。受击、冲刺和倒地沿用同一套装甲，不会突然变回默认配色。
 
 ![巡行装甲四向与三种装备](../reports/modular-armor/gpu/scout-equipment.png)
 
@@ -29,7 +29,7 @@ if equipment.register_armor(appearance):
 
 ## 运行与验证
 
-最新独立程序为 `builds/modular-armor-final/ZeroBoundary.exe`。完整测试与截图见 [交付记录](../reports/modular-armor/DELIVERY.md)。源码仍在 [PR #1](https://github.com/x2673769237-lgtm/zero-boundary/pull/1) 的 `codex/player-animations` 分支，尚未合并main。
+最新独立程序为 `builds/energy-weapons-final/ZeroBoundary.exe`。完整测试与截图见 [交付记录](../reports/energy-weapons/DELIVERY.md)。源码仍在 [PR #1](https://github.com/x2673769237-lgtm/zero-boundary/pull/1) 的 `codex/player-animations` 分支，尚未合并main。
 
 在项目根目录的Windows PowerShell执行，替换编辑器和导出模板为本机完整路径：
 
@@ -39,6 +39,6 @@ $GodotPath = 'C:\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe'
 $TemplateDirectory = 'C:\Tools\Godot\export_templates\4.7.2.stable'
 & '.\tools\verify.ps1' -GodotPath $GodotPath -LogDirectory '.tools\local-reports\armor-tests'
 & '.\tools\audit-resources.ps1' -LogDirectory '.tools\local-reports\armor-tests'
-& '.\tools\build-modular-armor.ps1' -GodotPath $GodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\modular-armor-final'
-& '.\builds\modular-armor-final\ZeroBoundary.exe'
+& '.\tools\build-energy-weapons.ps1' -GodotPath $GodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\energy-weapons-final'
+& '.\builds\energy-weapons-final\ZeroBoundary.exe'
 ```

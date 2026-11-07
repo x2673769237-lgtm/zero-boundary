@@ -6,7 +6,7 @@
 
 ## 运行最新版本
 
-最新本地独立构建为 `builds/modular-armor-final/ZeroBoundary.exe`，双击运行，无需安装 Godot。旧 `builds/muzzle-rifle-final/`、`builds/weapon-grips-final/` 和 `builds/player-integration-final/` 保留为历史版本。
+最新本地独立构建为 `builds/energy-weapons-final/ZeroBoundary.exe`，双击运行，无需安装 Godot。旧 `builds/muzzle-rifle-final/`、`builds/weapon-grips-final/` 和 `builds/player-integration-final/` 保留为历史版本。
 
 源码位于 [PR #1](https://github.com/x2673769237-lgtm/zero-boundary/pull/1) 的 `codex/player-animations` 分支，尚未合并 `main`。朋友获取本轮源码，在 Windows PowerShell 执行：
 
@@ -19,20 +19,20 @@ Set-Location -LiteralPath 'C:\Dev\zero-boundary'
 
 已有 clone 时先保存自己的改动，再 fetch 并切换此分支。用 Godot 导入 `C:\Dev\zero-boundary\project.godot`，按 **F5** 运行主游戏。Git 不包含 `builds/`、引擎和导出模板，首次 clone 需要本地导入或构建。
 
-操作：WASD 移动、鼠标瞄准/左键射击、R 换弹、Space 冲刺、Esc 暂停；**1 为 AR-08「裂隙」未来步枪，2 为 K-9 双手手枪，3 为手雷单手持物展示**。裂隙使用原生24像素枪体，K-9保留0.65比例；手枪固定双手，手雷不能射击或换弹，本轮不包含投掷/爆炸。两枪分别保存弹药和冷却，切换有0.12秒准备时间并取消未完成换弹，切回不补弹。详细规则见 [武器说明](WEAPON-GRIPS.md)。
+操作：WASD移动、鼠标瞄准/左键射击、Space冲刺、Esc暂停；**1为AR-08「裂隙」未来步枪，2为K-9双手手枪，3为手雷单手持物展示**。两枪使用能量，耗空后自动充能（AR-08 1.4秒、K-9 1.1秒），不播放换弹，R无效；蓝/橙/红分别表示就绪/充能中/耗尽。靠近出生点左上方补给点按 **E** 可重复补满两枪。切枪保留各自储能、冷却和充能进度，有0.12秒准备时间。手雷仍无投掷/爆炸。详细规则见 [武器说明](WEAPON-GRIPS.md)。
 
 ![原始人物动作与单手持物的正式游戏对照](../reports/original-item/gpu/original-and-item.png)
 
 [主武器与枪口起射对照](../reports/muzzle-rifle/gpu/muzzle-origin-comparison.png)
 
-[真实移动换弹动图](../reports/muzzle-rifle/moving-reload.gif)：独立下身步频修复了换弹期间脚步冻结的问题。
+[旧手动武器移动换弹记录](../reports/muzzle-rifle/moving-reload.gif)：此为历史行为；当前两枪自动充能，不播放装填动作。
 
 ## 实际状态与视觉约束
 
-- 枪械模式下，下身按实际移动选择方向与独立步频，射击/换弹/受击不重置步频；顶墙或停止时待机。四方向头胸按瞄准选择，允许边横移边换弹。
+- 枪械模式下，下身按实际移动选择方向与独立步频，射击/充能/受击不重置步频；顶墙或停止时待机。四方向头胸按瞄准选择，充能期间继续维持持枪动作。
 - 枪械主手贴真实握把，步枪副手贴护木，手枪副手靠握把。枪械随瞄准旋转，没有烘焙进人物图。
 - 单手道具使用原始人物完整帧，身体与双臂像素保持原图，只将当前物品放到该帧的原手位。待机、行走、受击和冲刺都沿用原动作；人物朝向和道具姿态不受鼠标转向影响，不额外合成手臂或手套。
-- 只有成功射击触发反馈；持枪的手与头胸/肩跟随实际后坐，脚底锚点保持。换弹副手按真实 `reload_total/reload_remaining` 在腰包、弹匣和握点之间移动。
+- 只有成功射击触发反馈；持枪的手与头胸/肩跟随实际后坐，脚底锚点保持。旧手动换弹手部路径继续供显式非能量配置使用，两把正式能量枪不触发该路径。
 - 真实掉血触发受击；冲刺跟随真实剩余时间。死亡恢复原完整侧倒动画，隐藏枪和持握层；暂停冻结，重新部署创建全新状态。
 - 武器节点保留原位置；枪械按瞄准方向前后排序，道具按原人物朝向排序并跟随原手位。Weapon从抬高枪轴瞄准，玩家子弹与闪光从真实枪口起射，包含后坐和贴墙前缀检查。原脚底影、摄像机、碰撞与玩家移动/生命控制保持。
 - 箱体沿用透明与排序逻辑；箱后轮廓取实际身体 alpha，枪械模式使用合成身体，单手模式使用原始全身帧，不包含武器或道具。箱前和死亡时不显示穿透轮廓。
@@ -45,7 +45,7 @@ Set-Location -LiteralPath 'C:\Dev\zero-boundary'
 
 缺少新头胸素材时回退原完整动画，缺少原动画清单时回退旧程序绘制；移除组件会恢复其拥有的视觉属性并清理手套层。Windows导出显式包含原手位JSON，保证独立EXE与编辑器使用同一份数据。
 
-`Weapon` 管理两把枪和一个非战斗持物槽；弹药按两枪分别保存。手枪只允许双手持握，单手配置用于手雷等道具。`Player`、`Game`、`Health` 的原控制与碰撞/摄像机继续受保护，原保护基线没有重录。
+`Weapon` 管理两把枪和一个非战斗持物槽；可用能量、储能与充能进度按两枪分别保存。手枪只允许双手持握，单手配置用于手雷等道具。`Game`仅增加补给点接入；原Player/Health、碰撞与摄像机保持，原保护基线没有重录。
 
 在项目根目录的 PowerShell 执行验证：
 
@@ -56,12 +56,12 @@ $GodotPath = 'C:\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe'
 & '.\tools\audit-resources.ps1' -LogDirectory '.tools\local-reports\original-item-tests'
 ```
 
-验证器执行27套测试及场景启动检查，包含原始全身帧与单手物品锚点。实际运行结果与设备相关，以本次日志为准。构建使用匹配版本的编辑器和 Windows 导出模板，在隔离副本导出：
+验证器执行28套测试及场景启动检查，包含原始全身帧与单手物品锚点。实际运行结果与设备相关，以本次日志为准。构建使用匹配版本的编辑器和 Windows 导出模板，在隔离副本导出：
 
 ```powershell
 $TemplateDirectory = 'C:\Tools\Godot\export_templates\4.7.2.stable'
-& '.\tools\build-modular-armor.ps1' -GodotPath $GodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\modular-armor-final'
-& '.\builds\modular-armor-final\ZeroBoundary.exe'
+& '.\tools\build-energy-weapons.ps1' -GodotPath $GodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\energy-weapons-final'
+& '.\builds\energy-weapons-final\ZeroBoundary.exe'
 ```
 
-实际测试、正式 main 场景 GPU 对照和 EXE/PCK 证据见 [本轮交付记录](../reports/modular-armor/DELIVERY.md)。[枪口弹道报告](../reports/muzzle-rifle/DELIVERY.md) 和 [动画接入报告](../reports/player-integration/DELIVERY.md) 保留为历史证据。本项目仍为单机开发原型，没有新增联网、存档或完整关卡。
+实际测试、正式 main 场景 GPU 对照和 EXE/PCK 证据见 [本轮交付记录](../reports/energy-weapons/DELIVERY.md)。[枪口弹道报告](../reports/muzzle-rifle/DELIVERY.md) 和 [动画接入报告](../reports/player-integration/DELIVERY.md) 保留为历史证据。本项目仍为单机开发原型，没有新增联网、存档或完整关卡。

@@ -108,6 +108,8 @@ func exercise(game, player, visual) -> void:
 	player.set_physics_process(false)
 	player.weapon.config = player.weapon.config.duplicate()
 	player.weapon.state.config = player.weapon.config
+	# The animation layer still supports explicitly configured manual weapons.
+	player.weapon.config.uses_energy = false
 	player.weapon.config.reload_duration = 4.0
 	check(player.weapon.state.start_reload(), "real configured reload starts")
 	visual._process(0)

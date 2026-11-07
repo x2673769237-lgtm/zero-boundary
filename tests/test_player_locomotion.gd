@@ -158,6 +158,8 @@ func test_real_main_reload() -> void:
 	var weapon = player.weapon
 	weapon.config = weapon.config.duplicate()
 	weapon.state.config = weapon.config
+	# Retain the explicit manual-reload locomotion regression for legacy configs.
+	weapon.config.uses_energy = false
 	weapon.config.reload_duration = 4.0
 	weapon.state.ammo = 0
 	check(weapon.state.start_reload(), "real main gameplay reload begins")

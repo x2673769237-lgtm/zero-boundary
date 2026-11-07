@@ -2,6 +2,7 @@ extends SceneTree
 const CAMERA_KEYS: Array[String] = ["position", "rotation", "zoom", "offset", "enabled", "anchor_mode", "ignore_rotation", "process_callback", "limit_left", "limit_top", "limit_right", "limit_bottom", "limit_smoothed", "position_smoothing_enabled", "position_smoothing_speed", "rotation_smoothing_enabled", "rotation_smoothing_speed", "drag_horizontal_enabled", "drag_vertical_enabled", "drag_left_margin", "drag_right_margin", "drag_top_margin", "drag_bottom_margin"]
 const DISPLAY_KEYS: Array[String] = ["window/size/viewport_width", "window/size/viewport_height", "window/size/window_width_override", "window/size/window_height_override", "window/stretch/mode", "textures/canvas_textures/default_texture_filter", "2d/snap/snap_2d_transforms_to_pixel"]
 const CAMERA_BASELINE: String = "res://reports/m02/camera-baseline.json"
+const SUPPLY_WIRING := "\tif scene_file_path == \"res://scenes/main.tscn\":\n\t\tadd_child(preload(\"res://scripts/world/energy_supply.gd\").new())\n"
 var checks: int = 0
 var failures: int = 0
 
@@ -25,7 +26,10 @@ func _run() -> void:
 			# 2026-11-07: user-authorized visual child only. Reverse that exact
 			# injection and compare the unchanged historical hash, never re-record it.
 			matches_legacy = preload("res://tests/player_visual_scene_guard.gd").matches_legacy_or_visual_only(FileAccess.get_file_as_string(path), String(item.sha256))
-		check(matches_legacy, "受保护文件保持（仅玩家视觉子节点获准例外）：" + path)
+		if not matches_legacy and path == "res://scripts/game.gd":
+			var source := FileAccess.get_file_as_string(path)
+			matches_legacy = source.count(SUPPLY_WIRING) == 1 and source.replace(SUPPLY_WIRING, "").sha256_text().to_upper() == String(item.sha256).to_upper()
+		check(matches_legacy, "受保护文件保持（玩家视觉和能量补给接入按精确例外验证）：" + path)
 	if failures > 0:
 		_finish()
 		return

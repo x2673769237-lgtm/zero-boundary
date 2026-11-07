@@ -5,12 +5,14 @@
 
 [resource]
 script = ExtResource("1_config")
+uses_energy = true
 weapon_id = "ar08"
 display_name = "AR-08 / 裂隙脉冲步枪"
 equipment_kind = "firearm"
 can_fire = true
 grip_profile = "rifle"
 weapon_texture = ExtResource("2_texture")
+energy_glow_region = Rect2i(16, 6, 3, 2)
 visual_scale = 1.0
 texture_pivot = Vector2(8, 7)
 primary_grip = Vector2(4, 3)

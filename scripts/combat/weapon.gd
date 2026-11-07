@@ -3,6 +3,9 @@ signal shot_fired
 signal attack_started(context: RefCounted)
 signal equipped_changed(id: String, profile: String)
 
+const ENERGY_CHARGING_COLOR := Color("ffad65")
+const ENERGY_EMPTY_COLOR := Color("ff6a65")
+
 var _config_explicit: bool = false
 @export var config: Resource = preload("res://scripts/combat/weapon_config.gd").new():
 	set(value):
@@ -26,6 +29,7 @@ var _aim_target: Vector2
 var _has_aim_target: bool = false
 var _held_item_anchor := Vector2.ZERO
 var _has_held_item_anchor := false
+var _energy_glow_cache: Dictionary = {}
 
 func _ready() -> void:
 	wielder = get_parent() as CharacterBody2D
@@ -180,6 +184,19 @@ func equip_weapon(id: String, profile: String = "") -> bool:
 func get_weapon_id() -> String:
 	return _weapon_id
 
+func refill_energy() -> bool:
+	if not is_inside_tree() or _terminal or get_tree().paused or not _is_player_weapon():
+		return false
+	if not wielder.is_alive() or state == null or state.disabled:
+		return false
+	var replenished := false
+	for stored: RefCounted in _inventory.values():
+		if stored.refill_energy():
+			replenished = true
+	if replenished:
+		queue_redraw()
+	return replenished
+
 func get_grip_profile() -> String:
 	return _grip_profile
 
@@ -228,6 +245,54 @@ func get_draw_transform() -> Transform2D:
 func get_muzzle_global_position() -> Vector2:
 	return to_global(get_draw_transform() * config.muzzle_offset)
 
+## Texture used by the draw call, with only the authored energy region recolored.
+func get_draw_texture() -> Texture2D:
+	var source: Texture2D = config.weapon_texture
+	if source == null or state == null or not _is_player_weapon() or not config.uses_energy:
+		return source
+	var region: Rect2i = config.energy_glow_region
+	if not region.has_area():
+		return source
+	var status: String = state.get_energy_status()
+	var tint: Color
+	match status:
+		"ready": tint = config.energy_ready_color
+		"charging": tint = ENERGY_CHARGING_COLOR
+		"empty": tint = ENERGY_EMPTY_COLOR
+		_: return source
+	if tint.a == 0.0:
+		return source
+	var cache_key := "%s:%s" % [_weapon_id, status]
+	var cached: Dictionary = _energy_glow_cache.get(cache_key, {})
+	if cached.get("source") == source and cached.get("region") == region and cached.get("tint") == tint:
+		return cached.texture
+	var texture := _recolor_energy_region(source, region, tint)
+	_energy_glow_cache[cache_key] = {"source": source, "region": region, "tint": tint, "texture": texture}
+	return texture
+
+func _recolor_energy_region(source: Texture2D, region: Rect2i, tint: Color) -> Texture2D:
+	var original := source.get_image()
+	if original == null or not Rect2i(Vector2i.ZERO, original.get_size()).encloses(region):
+		return source
+	var image := original.duplicate() as Image
+	if image.is_compressed() and image.decompress() != OK:
+		return source
+	var peak := 0.0
+	for y in range(region.position.y, region.end.y):
+		for x in range(region.position.x, region.end.x):
+			var pixel := image.get_pixel(x, y)
+			if pixel.a > 0.0:
+				peak = maxf(peak, pixel.get_luminance())
+	if peak <= 0.0:
+		return source
+	for y in range(region.position.y, region.end.y):
+		for x in range(region.position.x, region.end.x):
+			var pixel := image.get_pixel(x, y)
+			if pixel.a > 0.0:
+				var light := pixel.get_luminance() / peak
+				image.set_pixel(x, y, Color(tint.r * light, tint.g * light, tint.b * light, pixel.a))
+	return ImageTexture.create_from_image(image)
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
@@ -247,8 +312,9 @@ func _draw() -> void:
 		return
 	# 仅移动武器绘制，不移动节点、准星、玩家或Camera2D。
 	draw_set_transform_matrix(get_draw_transform())
-	if config.weapon_texture != null:
-		draw_texture(config.weapon_texture, -config.texture_pivot)
+	var texture := get_draw_texture()
+	if texture != null:
+		draw_texture(texture, -config.texture_pivot)
 	elif _weapon_id == "ar08":
 		_draw_rifle()
 	if flash > 0.0:

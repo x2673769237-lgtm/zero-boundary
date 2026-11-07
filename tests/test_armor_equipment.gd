@@ -34,6 +34,8 @@ func run() -> void:
 	check(label != null and label.text.contains(equipment.get_display_name()) and label.text.contains("4"), "HUD presents current armor and key")
 	check(not equipment.equip_armor("missing") and equipment.get_armor_id() == "scout", "unknown armor rejected transactionally")
 	weapon.state.ammo -= 3
+	# Preserve the legacy manual-reload equip contract; production guns use energy.
+	weapon.config.uses_energy = false
 	check(weapon.state.start_reload(), "real reload fixture active")
 	animation.set_motion(Vector2.LEFT * 100)
 	animation.advance(0.1875)
@@ -74,6 +76,7 @@ func run() -> void:
 			check(matches, "palette-only complete original frame " + name + str(index))
 	check(equipment.equip_armor("scout") and sprite.sprite_frames == base_frames, "default restores exact original atlas object")
 	weapon.state.cancel_reload()
+	weapon.config.uses_energy = true
 	weapon.equip_weapon("grenade")
 	animation.reset_animation()
 	animation.set_motion(Vector2.RIGHT * 100)

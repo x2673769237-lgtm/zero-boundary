@@ -24,30 +24,30 @@
 
 ![真实枪口起射四向验证](../reports/muzzle-rifle/gpu/muzzle-origin-comparison.png)
 
-## 移动换弹修复
+## 能量状态与补给
 
-上身装弹与下身步频使用独立时钟：只要实际移动速度非零，下身就继续播放行走帧，不被换弹、射击或受击覆盖。顶墙/停止时下身待机，暂停同时冻结两种时钟；死亡仍使用原完整倒地帧。
+两把正式枪均使用能量：蓝色表示就绪，橙色表示充能中，红色表示能量耗尽。可用能量耗空后自动从储能补充，AR-08需1.4秒，K-9需1.1秒。充能完成前不能射击，不会提前转移储能；R不触发装填，也不播放换弹动作。
 
-![实际主场景移动换弹连续帧](../reports/muzzle-rifle/moving-reload.gif)
+出生点左上方的能源补给点位于地图坐标(128,432)。靠近后按 **E** 可重复补满两把枪的可用能量和储能；离开范围、暂停、死亡或清场后不能补给。即使手持手雷，也能为枪械补能。
 
-换弹副手随真实 `reload_remaining/reload_total` 从腰包到弹匣再回握点；主手持续持枪。下身方向跟移动，上身方向跟瞄准，允许侧移和后退换弹。箱后描边使用实际合成身体 alpha，缓存保持有界。
+自动充能期间维持持枪姿势，移动继续迈步；暂停冻结充能与动画。原手动换弹动画与步频回归保留供非能量配置使用，[旧移动换弹动图](../reports/muzzle-rifle/moving-reload.gif) 仅为历史记录。箱后描边继续使用当前身体alpha。
 
 ## 装备与姿势依据
 
-两把枪各自保存弹匣、备弹和冷却。切换装备会取消未完成换弹，有0.12秒准备时间，切回不补弹；协议运行态、在途攻击和充能连续。暂停、死亡或清场后不能通过切装备恢复战斗。
+两把枪各自保存可用能量、储能与冷却。换枪有0.12秒准备时间，收起的枪继续充能，切回不会凭空补充能量；协议运行态和在途攻击保持连续。暂停、死亡或清场后不能通过切装备恢复战斗。
 
-K-9战斗数值保留：12发弹匣、60备弹、每秒4发、18基础伤害、1.1秒换弹、1050像素/秒弹速。AR-08基础数值未改。
+K-9容量12、储能60、每秒4发、18基础伤害、充能1.1秒、弹速1050像素/秒。AR-08容量30、储能120、每秒8发、25基础伤害、充能1.4秒；两枪每次射击消耗1单位可用能量。
 
 美术参考核实于2026-11-07，采用公开资料中的抵肩、前护木支撑和胸前双手前伸外观，简化到48×48像素角色。它是游戏姿势参考，不是动作捕捉或完整实兵训练模拟：
 
 - [U.S. Army Marksmanship Unit公开训练记录](https://www.army.mil/article-amp/71615/usamu_provides_advanced_marksmanship_training_amt)，原文日期2012-01-18：枪托与肩部、支撑手与护木的接触关系。
 - [USMC MCRP 3-01B Pistol Marksmanship](https://www.trngcmd.marines.mil/Portals/207/Docs/TBS/MCRP%203-01B%20Pistol%20Marksmanship.pdf)，图4-5：双手在身体前方合握手枪。官方索引内容可检索，当前PDF直读返回403。
 
-原Player/Game/Health、世界碰撞、摄像机、武器节点位置和旧保护基线本轮未改；本轮只调整单手道具的身体显示与物品绘制变换，保留既有枪械姿势和枪口弹道。缺少新上身素材时回退原全身动画。默认装备为每个武器浅复制数值配置，保持PNG引用共享，避免一局调参污染下一局。
+本轮修改武器能量状态、HUD与补给点接入，保留持握姿势和枪口弹道。Player/Health、世界碰撞、摄像机与武器节点位置不变；Game仅增加补给点接入，原保护基线没有重录。默认装备为每个武器浅复制数值配置，避免一局调参污染下一局。
 
 ## 运行和构建
 
-最新独立程序为 `builds/modular-armor-final/ZeroBoundary.exe`，双击运行，无需Godot。旧构建目录保留。其他操作为WASD移动、鼠标瞄准、按住左键射击、R换弹、Space冲刺、Esc暂停。
+最新独立程序为 `builds/energy-weapons-final/ZeroBoundary.exe`，双击运行，无需Godot。旧构建目录保留。操作为WASD移动、鼠标瞄准、按住左键射击、E靠近补给点补能、Space冲刺、Esc暂停；R不执行换弹。
 
 朋友首次获取源码，在Windows PowerShell执行：
 
@@ -65,8 +65,8 @@ $GodotPath = 'C:\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe'
 $TemplateDirectory = 'C:\Tools\Godot\export_templates\4.7.2.stable'
 & '.\tools\verify.ps1' -GodotPath $GodotPath -LogDirectory '.tools\local-reports\original-item-tests'
 & '.\tools\audit-resources.ps1' -LogDirectory '.tools\local-reports\original-item-tests'
-& '.\tools\build-modular-armor.ps1' -GodotPath $GodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\modular-armor-final'
-& '.\builds\modular-armor-final\ZeroBoundary.exe'
+& '.\tools\build-energy-weapons.ps1' -GodotPath $GodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\energy-weapons-final'
+& '.\builds\energy-weapons-final\ZeroBoundary.exe'
 ```
 
-EXE、引擎和日志不进入Git；源码、素材、截图和动图进入仓库。验证器执行27套测试；本轮结果、装甲对照和最终EXE/PCK证据见 [本轮交付报告](../reports/modular-armor/DELIVERY.md)。[裂隙与枪口交付记录](../reports/muzzle-rifle/DELIVERY.md) 和 [分类持握交付记录](../reports/weapon-grips/DELIVERY.md) 保留为历史证据，其中旧单手姿势已被本轮原始动作持物替代。
+EXE、引擎和日志不进入Git；源码、素材、截图和动图进入仓库。验证器执行28套测试；本轮结果、装甲对照和最终EXE/PCK证据见 [本轮交付报告](../reports/energy-weapons/DELIVERY.md)。[裂隙与枪口交付记录](../reports/muzzle-rifle/DELIVERY.md) 和 [分类持握交付记录](../reports/weapon-grips/DELIVERY.md) 保留为历史证据，其中旧单手姿势已被本轮原始动作持物替代。

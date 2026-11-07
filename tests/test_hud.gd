@@ -11,6 +11,7 @@ class FakeState extends RefCounted:
 	var reload_remaining: float = 0.0
 
 class FakeConfig extends Resource:
+	var uses_energy: bool = false
 	var magazine_size: int = 30
 	var reload_time: float = 1.4
 

@@ -5,11 +5,14 @@
 
 [resource]
 script = ExtResource("1_config")
+uses_energy = true
 weapon_id = "k9"
 display_name = "K-9 / 脉冲手枪"
 grip_profile = "pistol"
 texture_pivot = Vector2(8, 8)
 weapon_texture = ExtResource("2_texture")
+energy_glow_region = Rect2i(19, 7, 7, 1)
+energy_ready_color = Color(0.38431373, 0.81176471, 1, 1)
 primary_grip = Vector2(3, 3)
 support_grip = Vector2(4, 4)
 muzzle_offset = Vector2(20, 0)

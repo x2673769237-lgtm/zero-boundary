@@ -30,6 +30,7 @@ func run() -> void:
 			for sample in 8:
 				for state in ["idle","walk","reload","shoot"]:
 					weapon.state.cancel_reload()
+					weapon.config.uses_energy = state != "reload"
 					visual.animation.reset_animation()
 					var moving: bool = state in ["walk","reload"]
 					visual.animation.set_motion(Vector2.LEFT*100 if moving else Vector2.ZERO)
@@ -37,6 +38,7 @@ func run() -> void:
 					weapon.rotation = sample * TAU / 8.0
 					weapon.recoil = 4.0 if state == "shoot" else 0.0
 					if state == "reload":
+						# Dedicated legacy manual reload shoulder-layer fixture.
 						weapon.state.ammo = 0
 						weapon.state.start_reload()
 						weapon.state.reload_remaining = weapon.state.reload_total*0.5

@@ -86,6 +86,8 @@ func run() -> void:
 	check(outline._composed_contour.size() > 0 and outline._contours.is_empty(), "aim cache stores one bounded contour")
 	weapon.equip_weapon("ar08")
 	weapon.state.ammo = 0
+	# Exercise the retained manual reload pose only under a manual fixture.
+	weapon.config.uses_energy = false
 	weapon.state.start_reload()
 	var reload_hands := []
 	for progress in [0.0, 0.35, 0.7, 1.0]:

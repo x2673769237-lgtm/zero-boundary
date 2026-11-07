@@ -9,15 +9,17 @@ Windows 单人 2.5D 像素俯视战术射击原型，使用 Godot 标准版与 G
 - **M03 协议基础系统**：主入口仍为 `scenes/main.tscn`；独立协议试验场支持获得、单槽装备和卸载“动能回收”。有效命中积累 3 层，下一次有效命中额外造成 10 点伤害。尚无正式战利品、背包、撤离成长或完整关卡。详见 [M03 交付记录](../reports/m03/DELIVERY.md)。
 - **M04.1 独立工程预览**：`scenes/art_preview.tscn` 展示七种箱体规格、排序与透明遮挡对照。它是程序绘制的工程样板，没有真实战斗运行态，也没有接入正式游戏美术。五类计划 PNG 仍为 `planned`。详见 [实施规格](../docs/M04-ART-IMPLEMENTATION.md)。
 - **主角静止身体设计母版**：已有透明背景设计 PNG，实际为 **1254×1254**；不是 48×48 游戏切片，未完成动画、锚点对齐或正式接入。详见 [母版验收记录](../art/protagonist/v1/验收记录.md)。
-- **正式玩家动画、原始动作持物与枪口弹道（2026-11-07）**：**1** 为直接使用生成PNG的AR-08「裂隙」未来步枪、**2** 为K-9双手手枪、**3** 为手雷单手持物。单手道具保留原始人物完整动画，只把当前物品放到原画手位，不重画双臂、不随鼠标重新摆臂。枪械继续从真实枪口发射，移动换弹继续迈步。手雷暂不包含投掷/爆炸。当前位于 `codex/player-animations` 分支和 [PR #1](https://github.com/x2673769237-lgtm/zero-boundary/pull/1)，**尚未合并 main**。详见 [武器说明](../docs/WEAPON-GRIPS.md) 和 [本轮交付记录](../reports/modular-armor/DELIVERY.md)。
+- **正式玩家动画、原始动作持物与枪口弹道**：**1** 为直接使用生成PNG的AR-08「裂隙」未来步枪、**2** 为K-9双手手枪、**3** 为手雷单手持物。单手道具保留原始人物完整动画，只把当前物品放到原画手位，不重画双臂、不随鼠标重新摆臂。枪械继续从真实枪口发射。手雷暂不包含投掷/爆炸。当前位于 `codex/player-animations` 分支和 [PR #1](https://github.com/x2673769237-lgtm/zero-boundary/pull/1)，**尚未合并 main**。详见 [武器说明](../docs/WEAPON-GRIPS.md) 和 [本轮交付记录](../reports/energy-weapons/DELIVERY.md)。
 
 - **分层手臂与装甲外观（2026-11-08）**：持枪保留肩甲，按 **4** 在巡行装甲与沙灰装甲之间切换。装备外观贯穿持枪、单手持物和倒地。详见 [装甲接入说明](../docs/ARMOR-APPEARANCES.md)。
+
+- **能量武器与补能（2026-11-08）**：两枪耗空后自动充能，蓝/橙/红分别表示就绪/充能中/耗尽，R不换弹。靠近出生点左上方的能源补给点按 **E**，可重复补满两把枪。
 
 ![装甲外观与持枪肩甲](../reports/modular-armor/gpu/urban-equipment.png)
 
 [查看裂隙主武器贴图与正式游戏](../reports/muzzle-rifle/gpu/primary-art-and-game.png)
 
-[查看真实移动换弹动图](../reports/muzzle-rifle/moving-reload.gif)
+[查看旧手动武器移动换弹记录](../reports/muzzle-rifle/moving-reload.gif)
 
 [查看原四方向行走预览](../reports/player-animations/walk-preview.gif)
 
@@ -52,9 +54,9 @@ if (-not (Test-Path -LiteralPath $GodotPath -PathType Leaf)) { throw '请将 God
 & $GodotPath --editor --path .
 ```
 
-本轮 `Weapon` 已加入两枪库存与切换；`Player`、`Game`、`Health` 的原控制继续受保护。
+`Weapon` 管理两枪独立能量和切换；`Game` 接入能源补给点，原Player/Health控制与场景碰撞保持。
 
-主游戏操作：WASD 移动、鼠标瞄准、左键射击、R 换弹、空格冲刺、Esc 暂停；**1 / 2 / 3** 分别选择 AR-08 双手、K-9 双手、手雷单手持物。手雷为展示道具，不包含投掷/爆炸，也不能开火或换弹；两枪各自保存弹药和冷却。切换取消未完成换弹，有0.12秒准备时间，切回不补弹。协议试验与独立美术预览可分别运行：
+主游戏操作：WASD移动、鼠标瞄准、左键射击、空格冲刺、Esc暂停；**1 / 2 / 3** 分别选择AR-08双手、K-9双手、手雷单手持物，**4**切换装甲外观。两枪耗空后自动充能，AR-08需1.4秒、K-9需1.1秒，R不换弹；切枪有0.12秒准备时间，收起的枪继续充能。靠近出生点左上方(128,432)的补给点按 **E** 可重复补满两枪。手雷仍为展示道具，不包含投掷/爆炸。协议试验与独立美术预览可分别运行：
 
 ```powershell
 # 在同一 PowerShell 中，关闭上一次运行窗口后分别执行。
@@ -79,7 +81,7 @@ $LogDirectory = Join-Path 'C:\Dev\zero-boundary\.tools\local-reports' "verify-$R
 & '.\tools\audit-resources.ps1' -LogDirectory $LogDirectory
 ```
 
-`verify.ps1` 执行导入、现有 27 套测试及场景启动检查，包含原始持物帧、动画、真实游戏接入与视觉场景保护；遇到引擎错误或警告会失败。请以本次控制台输出和新日志为准；它不等于音效或长时游玩验收。本次没有新增 CI。
+`verify.ps1` 执行导入、现有 28 套测试及场景启动检查，包含原始持物帧、动画、真实游戏接入与视觉场景保护；遇到引擎错误或警告会失败。请以本次控制台输出和新日志为准；它不等于音效或长时游玩验收。本次没有新增 CI。
 
 构建还需要 `export_presets.cfg` 指定的本地 **4.7.2** Windows 导出模板。下面第一条命令会下载固定版本编辑器与模板到 `.tools/`；若该位置已有匹配文件，可跳过准备步骤：
 
@@ -87,11 +89,11 @@ $LogDirectory = Join-Path 'C:\Dev\zero-boundary\.tools\local-reports' "verify-$R
 & '.\tools\provision-engine.ps1' -Version '4.7.2'
 $BuildGodotPath = 'C:\Dev\zero-boundary\.tools\godot\editor\Godot_v4.7.2-stable_win64_console.exe'
 $TemplateDirectory = 'C:\Dev\zero-boundary\.tools\godot\export_templates\4.7.2.stable'
-& '.\tools\build-modular-armor.ps1' -GodotPath $BuildGodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\modular-armor-final'
-& '.\builds\modular-armor-final\ZeroBoundary.exe'
+& '.\tools\build-energy-weapons.ps1' -GodotPath $BuildGodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\energy-weapons-final'
+& '.\builds\energy-weapons-final\ZeroBoundary.exe'
 ```
 
-最新本地交付为 `builds/modular-armor-final/ZeroBoundary.exe`，内嵌 PCK，可单独运行；clone 后须自行构建。`build-modular-armor.ps1` 可指定编辑器、导出模板和输出目录，并检查内嵌装甲、原始手位数据及正式场景。旧 `builds/muzzle-rifle-final/`、`builds/player-integration-final/`、独立动画预览及 M02/M03 构建保留为历史版本。实际构建记录见 [本轮交付报告](../reports/modular-armor/DELIVERY.md)。
+最新本地交付为 `builds/energy-weapons-final/ZeroBoundary.exe`，内嵌 PCK，可单独运行；clone 后须自行构建。`build-energy-weapons.ps1` 可指定编辑器、导出模板和输出目录，并检查内嵌装甲、原始手位数据及正式场景。旧 `builds/muzzle-rifle-final/`、`builds/player-integration-final/`、独立动画预览及 M02/M03 构建保留为历史版本。实际构建记录见 [本轮交付报告](../reports/energy-weapons/DELIVERY.md)。
 
 ## 协作与许可
 
