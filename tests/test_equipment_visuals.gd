@@ -121,8 +121,14 @@ func _test_held_prop() -> void:
 	check(held != rifle and held.ammo == 0 and held.reserve == 0, "grenade gets a distinct empty state without phantom ammo")
 	check(gun.get_visual_scale() == 1.0, "small grenade artwork is not firearm-scaled")
 	gun.rotation = 0.0
-	check(game.player.to_local(gun.to_global(gun.get_visual_offset())).distance_to(Vector2(3, -10)) < 0.001, "grenade is held naturally beside hip rather than at firearm shoulder")
-	check(game.player.to_local(gun.to_global(gun.get_grip_points().primary)).distance_to(Vector2(5, -9)) < 0.001, "grenade grip targets its visible body")
+	var visual: Node = game.player.get_node("VisualController")
+	visual.set_process(false)
+	visual.animation.reset_animation()
+	visual.hold_pose.update_pose()
+	# Independent fixture: idle_south original glove is source pixel (32,31),
+	# with original frame offset (-24,-36) and grenade primary grip (2,1).
+	check(game.player.to_local(gun.to_global(gun.get_visual_offset())).distance_to(Vector2(6, -6)) < 0.001, "grenade artwork originates relative to the actual original glove")
+	check(game.player.to_local(gun.to_global(gun.get_grip_points().primary)).distance_to(Vector2(8, -5)) < 0.001, "grenade grip uses the authored idle hand socket")
 	var runtime: Node = gun.protocols
 	var generation: int = runtime.generation
 	var charges: int = runtime.charges

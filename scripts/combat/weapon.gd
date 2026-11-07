@@ -24,6 +24,8 @@ var _switch_remaining: float = 0.0
 var _terminal: bool = false
 var _aim_target: Vector2
 var _has_aim_target: bool = false
+var _held_item_anchor := Vector2.ZERO
+var _has_held_item_anchor := false
 
 func _ready() -> void:
 	wielder = get_parent() as CharacterBody2D
@@ -190,20 +192,37 @@ func _is_player_weapon() -> bool:
 func get_visual_offset() -> Vector2:
 	if not is_instance_valid(wielder) or not wielder.is_in_group("player"):
 		return Vector2.ZERO
+	if config.equipment_kind == "held_prop" and _has_held_item_anchor:
+		return to_local(wielder.to_global(_held_item_anchor - config.primary_grip))
 	# Cosmetic actor-space anchors survive aim rotation and transformed parents.
 	var actor_offset := Vector2(0, -9)
 	if _weapon_id == "k9":
 		actor_offset += Vector2.RIGHT.rotated(rotation) * 8.0
-	elif config.equipment_kind == "held_prop":
-		actor_offset = Vector2.RIGHT.rotated(rotation) * 3.0 + Vector2(0, -2)
 	var anchor: Vector2 = wielder.to_local(global_position)
 	return to_local(wielder.to_global(anchor + actor_offset))
+
+## Authored full-body frames supply this actor-local point; no gameplay node moves.
+func set_held_item_anchor(point: Vector2) -> void:
+	if not point.is_finite():
+		return
+	_held_item_anchor = point
+	_has_held_item_anchor = true
+	queue_redraw()
+
+func clear_held_item_anchor() -> void:
+	_has_held_item_anchor = false
+	queue_redraw()
 
 func get_grip_points() -> Dictionary:
 	var drawn: Transform2D = get_draw_transform()
 	return {"primary": drawn * config.primary_grip, "support": drawn * config.support_grip}
 
 func get_draw_transform() -> Transform2D:
+	if config.equipment_kind == "held_prop" and _is_player_weapon() and _has_held_item_anchor:
+		# Cancel the gameplay aim/scale only for item artwork. In actor space its
+		# original upright pixels follow the existing glove's authored socket.
+		var item_in_actor := Transform2D(0.0, _held_item_anchor - config.primary_grip)
+		return global_transform.affine_inverse() * wielder.global_transform * item_in_actor
 	return Transform2D(0.0, Vector2.ONE * get_visual_scale(), 0.0, get_visual_offset() - Vector2(recoil, 0))
 
 func get_muzzle_global_position() -> Vector2:
@@ -222,6 +241,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _draw() -> void:
+	# Missing original hand metadata leaves the original body visible; do not
+	# invent a floating item at the firearm's fallback anchor.
+	if config.equipment_kind == "held_prop" and _is_player_weapon() and not _has_held_item_anchor:
+		return
 	# 仅移动武器绘制，不移动节点、准星、玩家或Camera2D。
 	draw_set_transform_matrix(get_draw_transform())
 	if config.weapon_texture != null:

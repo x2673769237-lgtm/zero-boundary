@@ -50,6 +50,7 @@ func run() -> void:
 		signatures[selection[1]] = pose.get_composed_image().get_data()
 		pose.get_composed_image().save_png("user://weapon-grip-body-%s.png" % selection[1])
 	check(signatures.rifle != signatures.pistol and signatures.pistol != signatures.one_handed, "three profiles produce different real alpha/color images")
+	weapon.equip_weapon("ar08")
 	weapon.rotation = 0
 	weapon.recoil = 0
 	pose.update_pose()

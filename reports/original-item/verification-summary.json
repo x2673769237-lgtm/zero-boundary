@@ -1,0 +1,172 @@
+{
+  "date": "2026-11-07",
+  "renderer": "OpenGL 3.3 Compatibility / NVIDIA GeForce RTX 3080",
+  "gpu": {
+    "world_bodies": 11,
+    "socket_points": 56,
+    "fallback_pixel_comparison": true,
+    "proof": "gpu/original-and-item.png",
+    "scene": "res://scenes/main.tscn",
+    "original_frames": 28,
+    "warnings": 0,
+    "errors": 0,
+    "checks": 251,
+    "failures": 0,
+    "walk_proofs": [
+      "gpu/walk-south.png",
+      "gpu/walk-north.png",
+      "gpu/walk-west.png",
+      "gpu/walk-east.png"
+    ],
+    "enemies": 6
+  },
+  "pack": {
+    "method": "Editor --main-pack exported EXE, external verification script, actual packed main scene",
+    "exit": 0,
+    "errors": 0,
+    "checks": 244,
+    "failures": 0,
+    "warnings": 0
+  },
+  "standalone_exe": {
+    "warnings": 0,
+    "quit_after_frames": 180,
+    "errors": 0,
+    "gpu": true,
+    "exit": 0
+  },
+  "build": {
+    "export_exit": 0,
+    "bytes": 112242832,
+    "sha256": "3211AD9839D66110BB7608EDB9E0790693A378C133561E34AFD5E495E7C17300",
+    "import_exit": 0,
+    "path": "builds/original-item-final/ZeroBoundary.exe"
+  },
+  "verified_source_files": [
+    {
+      "path": "project.godot",
+      "sha256": "AFC31C4E6819065D765D319796F6D781D4AF277987F7283459F7B39F362B7BC9",
+      "matches_build_source": true
+    },
+    {
+      "path": "scenes/main.tscn",
+      "sha256": "97F8F16BC7B029F397A6F9BC52C60E4A5154F07315AC940B8A9BAC9B36B866BB",
+      "matches_build_source": true
+    },
+    {
+      "path": "scenes/player.tscn",
+      "sha256": "672D9385BCA97ECD86CAA357E76BC77F1EDC1D6FC03828468A44A5334DC37729",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/animation/player_animation.gd",
+      "sha256": "6727A6970BF5FFCB2E8704196E235D22494C2DFF096220AA072014B23D0AE52A",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/animation/player_hold_pose.gd",
+      "sha256": "F21E2ABB44277DDA685D33D8AA93C009F8E36459BA62743803C880EB3648AB46",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/animation/player_visual_controller.gd",
+      "sha256": "B9491ABF2525921B4D8BD5C66DFA10325405A1868F71DAE3C355001C0F099194",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/animation/weapon_hand_overlay.gd",
+      "sha256": "A2550BCE9525ADD6877146627CB71E2FC3951BB0BD72469271EFFCC310226E5B",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/animation/player_frame_outline.gd",
+      "sha256": "48A16DD946F916AEC0429F4C2457C78D94B66383B94716F79CB67CA03A3F1911",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/combat/weapon.gd",
+      "sha256": "CB2E030B932B1AEEFAC29EC386B545C89D109415717FE6A5342B7913DD7A73B5",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/combat/projectile.gd",
+      "sha256": "990BDB55BDB3E29486B8918A28D2F156B2E2E71664CBF6CC3C63C67515998932",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/combat/impact_effect.gd",
+      "sha256": "FA9E4B31708654896F33DEBC43AD55C909854A2A3623290746B5131F0C604D7A",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/combat/weapon_config.gd",
+      "sha256": "F077049008F362F06460FCCFC5398218C4943CA81E22265894239EF0C2284431",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/combat/weapon_state.gd",
+      "sha256": "574A4184FBFB1B419C07104FBC22829ECACEC26A98B069C59F3A6EADC6FBF322",
+      "matches_build_source": true
+    },
+    {
+      "path": "resources/animation/original_hand_sockets.json",
+      "sha256": "1EE15168A5D6C7F699C2CCCF4CA9CE40DF4AB6FE73322EDE7E4CB35647E7B763",
+      "matches_build_source": true
+    },
+    {
+      "path": "resources/weapons/ar08_rift_rifle.tres",
+      "sha256": "EC70DA95C28E574859B5862EA2FFC6870648AC110D5CE4179AEAEEF0FF5D9E27",
+      "matches_build_source": true
+    },
+    {
+      "path": "resources/weapons/k9_pulse_pistol.tres",
+      "sha256": "1EAEA4966480851E2494A6F425B6880FA198FD19BE2A3EE64630F7012070008E",
+      "matches_build_source": true
+    },
+    {
+      "path": "resources/weapons/held_grenade.tres",
+      "sha256": "E4437AD61069D75AE8454D22B123616FEAF1C7625E9445000C77310E631F1675",
+      "matches_build_source": true
+    },
+    {
+      "path": "art/protagonist/animations/manifest.json",
+      "sha256": "383F75CA6BCD383536D8CD6047F74E0E8BCBE8659CEB38C8E81D99ED511C89D6",
+      "matches_build_source": true
+    },
+    {
+      "path": "art/protagonist/animations/walk.png",
+      "sha256": "1493EC740A539F2EA22E4A000E0725BDECD20C2CA98DE440D2CF9A05AEFBF710",
+      "matches_build_source": true
+    },
+    {
+      "path": "art/protagonist/animations/actions.png",
+      "sha256": "05E0BE5572A2507BD1AD6DE7B8AB5072ADBC96DC58A91032293A798A54EA988E",
+      "matches_build_source": true
+    },
+    {
+      "path": "art/protagonist/animations/death.png",
+      "sha256": "9EEB5FDD8C66AB7DF3275879E7ED1A092901E6495AC884CCA9CC525660F07D06",
+      "matches_build_source": true
+    },
+    {
+      "path": "art/protagonist/holding/torso.png",
+      "sha256": "2ACF715B38E31F372ACF6C707D7820F831D7AF00D2D45F05FBAF29E6EDACCFDA",
+      "matches_build_source": true
+    },
+    {
+      "path": "art/weapons/ar08-rift-rifle.png",
+      "sha256": "D0D608BD011DEB946D263E34D65C091EB057DDB552532B660DA2FDD8E23F13FC",
+      "matches_build_source": true
+    },
+    {
+      "path": "art/weapons/k9-pulse-pistol.png",
+      "sha256": "E7F1EA19E7862B2C17FE1123DF3B87979FC5C0A6F2760FDDFFB7E67DB92D4AA6",
+      "matches_build_source": true
+    },
+    {
+      "path": "art/weapons/grenade-held.png",
+      "sha256": "EACB5A9A512889E4FE2B63D5D475F704DC5093834E47D09BC41B109247B3DF9C",
+      "matches_build_source": true
+    }
+  ]
+}

@@ -5,8 +5,10 @@ var pose: Node2D
 func get_overlay_hand_positions() -> Array:
 	if not is_instance_valid(pose) or not pose.is_holding():
 		return []
+	if pose.weapon.get_grip_profile() == "one_handed":
+		return [] # Both existing gloves are already present in the original frame.
 	var hands: Dictionary = pose.get_hand_positions()
-	return [hands.primary] if pose.weapon.get_grip_profile() == "one_handed" else hands.values()
+	return hands.values()
 
 func _draw() -> void:
 	if not is_instance_valid(pose) or not pose.is_holding():

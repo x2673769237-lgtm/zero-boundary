@@ -29,7 +29,7 @@ name="Zero Boundary Game"
 platform="Windows Desktop"
 runnable=true
 export_filter="all_resources"
-include_filter="art/protagonist/animations/manifest.json"
+include_filter="art/protagonist/animations/manifest.json,resources/animation/original_hand_sockets.json"
 exclude_filter=""
 script_export_mode=2
 [preset.0.options]

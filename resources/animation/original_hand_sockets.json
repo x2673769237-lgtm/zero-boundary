@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "frame_size": [
+    48,
+    48
+  ],
+  "anchor": [
+    24,
+    36
+  ],
+  "coordinate_space": "source_frame_pixels",
+  "notes": [
+    "Coordinates are zero-based source-frame pixels. Add the sprite offset (-24, -36) to obtain actor-local positions.",
+    "Primary follows the screen-right hand in south/north views and the visible near-side hand in west/east views.",
+    "Support follows the other visible hand; use the exposed wrist when the far-side hand overlaps the body.",
+    "Points were inspected on original opaque glove/wrist pixels in every frame. No source image or body pixels are modified.",
+    "Idle, hit, dash use actions atlas columns 0, 4, 5. Walk uses columns 0..3. Direction rows are south, north, west, east."
+  ],
+  "frames": {
+    "idle_south": [
+      {
+        "primary": [
+          32,
+          31
+        ],
+        "support": [
+          16,
+          31
+        ]
+      }
+    ],
+    "idle_north": [
+      {
+        "primary": [
+          32,
+          31
+        ],
+        "support": [
+          15,
+          31
+        ]
+      }
+    ],
+    "idle_west": [
+      {
+        "primary": [
+          27,
+          30
+        ],
+        "support": [
+          19,
+          29
+        ]
+      }
+    ],
+    "idle_east": [
+      {
+        "primary": [
+          20,
+          30
+        ],
+        "support": [
+          29,
+          29
+        ]
+      }
+    ],
+    "walk_south": [
+      {
+        "primary": [
+          31,
+          28
+        ],
+        "support": [
+          15,
+          28
+        ]
+      },
+      {
+        "primary": [
+          32,
+          30
+        ],
+        "support": [
+          15,
+          30
+        ]
+      },
+      {
+        "primary": [
+          32,
+          29
+        ],
+        "support": [
+          16,
+          29
+        ]
+      },
+      {
+        "primary": [
+          31,
+          29
+        ],
+        "support": [
+          16,
+          30
+        ]
+      }
+    ],
+    "walk_north": [
+      {
+        "primary": [
+          32,
+          27
+        ],
+        "support": [
+          15,
+          28
+        ]
+      },
+      {
+        "primary": [
+          32,
+          30
+        ],
+        "support": [
+          15,
+          30
+        ]
+      },
+      {
+        "primary": [
+          32,
+          29
+        ],
+        "support": [
+          16,
+          29
+        ]
+      },
+      {
+        "primary": [
+          31,
+          28
+        ],
+        "support": [
+          15,
+          29
+        ]
+      }
+    ],
+    "walk_west": [
+      {
+        "primary": [
+          28,
+          29
+        ],
+        "support": [
+          17,
+          28
+        ]
+      },
+      {
+        "primary": [
+          27,
+          29
+        ],
+        "support": [
+          19,
+          29
+        ]
+      },
+      {
+        "primary": [
+          28,
+          29
+        ],
+        "support": [
+          18,
+          28
+        ]
+      },
+      {
+        "primary": [
+          26,
+          29
+        ],
+        "support": [
+          21,
+          29
+        ]
+      }
+    ],
+    "walk_east": [
+      {
+        "primary": [
+          19,
+          28
+        ],
+        "support": [
+          29,
+          28
+        ]
+      },
+      {
+        "primary": [
+          20,
+          29
+        ],
+        "support": [
+          27,
+          29
+        ]
+      },
+      {
+        "primary": [
+          19,
+          29
+        ],
+        "support": [
+          30,
+          28
+        ]
+      },
+      {
+        "primary": [
+          23,
+          29
+        ],
+        "support": [
+          28,
+          28
+        ]
+      }
+    ],
+    "hit_south": [
+      {
+        "primary": [
+          34,
+          29
+        ],
+        "support": [
+          13,
+          29
+        ]
+      }
+    ],
+    "hit_north": [
+      {
+        "primary": [
+          36,
+          28
+        ],
+        "support": [
+          13,
+          28
+        ]
+      }
+    ],
+    "hit_west": [
+      {
+        "primary": [
+          30,
+          28
+        ],
+        "support": [
+          15,
+          27
+        ]
+      }
+    ],
+    "hit_east": [
+      {
+        "primary": [
+          16,
+          27
+        ],
+        "support": [
+          34,
+          27
+        ]
+      }
+    ],
+    "dash_south": [
+      {
+        "primary": [
+          35,
+          25
+        ],
+        "support": [
+          13,
+          26
+        ]
+      }
+    ],
+    "dash_north": [
+      {
+        "primary": [
+          35,
+          25
+        ],
+        "support": [
+          13,
+          26
+        ]
+      }
+    ],
+    "dash_west": [
+      {
+        "primary": [
+          34,
+          24
+        ],
+        "support": [
+          13,
+          25
+        ]
+      }
+    ],
+    "dash_east": [
+      {
+        "primary": [
+          13,
+          25
+        ],
+        "support": [
+          34,
+          26
+        ]
+      }
+    ]
+  }
+}

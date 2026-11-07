@@ -8,7 +8,11 @@
 
 手雷目前仅用于持物外观展示，没有投掷或爆炸功能；左键不会发射子弹，R不会装弹，也不会产生枪声或协议攻击。HUD显示“持物展示”。单手姿势可供后续其他轻型道具复用。
 
-单手副臂从真实非持物肩部自然向腰侧下垂，不再按瞄准左右符号翻肩；前臂和手套避开旋转后的道具，单手武器上层只补绘主手。已验证64角度、静止/8个步态阶段和两种父变换，并保留实际游戏32角接触表。
+单手道具直接使用原始48×48完整人物帧，保留身体、双臂和脚步像素，只在原画的手上增加当前物品。待机、四帧行走、受击和冲刺分别跟随原帧手位；鼠标转向不改变人物朝向或道具姿态。单手模式不再合成手臂，也不额外补绘手套。死亡使用原倒地动画并隐藏物品。
+
+手位记录在 `resources/animation/original_hand_sockets.json`，覆盖四向待机、行走、受击和冲刺共28帧；每帧坐标取自原图的手套或手腕像素。游戏与导出的EXE使用同一份数据。
+
+![原始全身动作与只添加道具的游戏画面](../reports/original-item/gpu/original-and-item.png)
 
 ## 枪口弹道
 
@@ -37,11 +41,11 @@ K-9战斗数值保留：12发弹匣、60备弹、每秒4发、18基础伤害、1
 - [U.S. Army Marksmanship Unit公开训练记录](https://www.army.mil/article-amp/71615/usamu_provides_advanced_marksmanship_training_amt)，原文日期2012-01-18：枪托与肩部、支撑手与护木的接触关系。
 - [USMC MCRP 3-01B Pistol Marksmanship](https://www.trngcmd.marines.mil/Portals/207/Docs/TBS/MCRP%203-01B%20Pistol%20Marksmanship.pdf)，图4-5：双手在身体前方合握手枪。官方索引内容可检索，当前PDF直读返回403。
 
-原Player/Game/Health、世界碰撞、摄像机、武器节点位置和旧保护基线本轮未改；本轮修改的是Weapon瞄准与玩家弹丸起点。缺少新上身素材时回退原全身动画。默认装备为每个武器浅复制数值配置，保持PNG引用共享，避免一局调参污染下一局。
+原Player/Game/Health、世界碰撞、摄像机、武器节点位置和旧保护基线本轮未改；本轮只调整单手道具的身体显示与物品绘制变换，保留既有枪械姿势和枪口弹道。缺少新上身素材时回退原全身动画。默认装备为每个武器浅复制数值配置，保持PNG引用共享，避免一局调参污染下一局。
 
 ## 运行和构建
 
-最新独立程序为 `builds/muzzle-rifle-final/ZeroBoundary.exe`，双击运行，无需Godot。旧构建目录保留。其他操作为WASD移动、鼠标瞄准、按住左键射击、R换弹、Space冲刺、Esc暂停。
+最新独立程序为 `builds/original-item-final/ZeroBoundary.exe`，双击运行，无需Godot。旧构建目录保留。其他操作为WASD移动、鼠标瞄准、按住左键射击、R换弹、Space冲刺、Esc暂停。
 
 朋友首次获取源码，在Windows PowerShell执行：
 
@@ -57,10 +61,10 @@ Set-Location -LiteralPath 'C:\Dev\zero-boundary'
 ```powershell
 $GodotPath = 'C:\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe'
 $TemplateDirectory = 'C:\Tools\Godot\export_templates\4.7.2.stable'
-& '.\tools\verify.ps1' -GodotPath $GodotPath -LogDirectory '.tools\local-reports\stance-tests'
-& '.\tools\audit-resources.ps1' -LogDirectory '.tools\local-reports\stance-tests'
-& '.\tools\build-muzzle-rifle.ps1' -GodotPath $GodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\muzzle-rifle-final'
-& '.\builds\muzzle-rifle-final\ZeroBoundary.exe'
+& '.\tools\verify.ps1' -GodotPath $GodotPath -LogDirectory '.tools\local-reports\original-item-tests'
+& '.\tools\audit-resources.ps1' -LogDirectory '.tools\local-reports\original-item-tests'
+& '.\tools\build-original-item.ps1' -GodotPath $GodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\original-item-final'
+& '.\builds\original-item-final\ZeroBoundary.exe'
 ```
 
-EXE、引擎和日志不进入Git；源码、素材、截图和动图进入仓库。实际24套测试和最终EXE/PCK证据见 [本轮交付报告](../reports/muzzle-rifle/DELIVERY.md)。上一版 [分类持握交付记录](../reports/weapon-grips/DELIVERY.md) 保留为历史证据。
+EXE、引擎和日志不进入Git；源码、素材、截图和动图进入仓库。验证器执行25套测试；本轮结果、原始帧对照和最终EXE/PCK证据见 [本轮交付报告](../reports/original-item/DELIVERY.md)。[裂隙与枪口交付记录](../reports/muzzle-rifle/DELIVERY.md) 和 [分类持握交付记录](../reports/weapon-grips/DELIVERY.md) 保留为历史证据，其中旧单手姿势已被本轮原始动作持物替代。

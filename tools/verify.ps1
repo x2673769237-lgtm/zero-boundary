@@ -37,6 +37,7 @@ Invoke-Check 'tests-weapon-grips' @('--headless','--path',$projectRoot,'--script
 Invoke-Check 'tests-player-locomotion' @('--headless','--path',$projectRoot,'--script','res://tests/test_player_locomotion.gd')
 Invoke-Check 'tests-equipment-visuals' @('--headless','--path',$projectRoot,'--script','res://tests/test_equipment_visuals.gd')
 Invoke-Check 'tests-singlehand-angles' @('--headless','--path',$projectRoot,'--script','res://tests/test_singlehand_angles.gd')
+Invoke-Check 'tests-original-item-pose' @('--headless','--path',$projectRoot,'--script','res://tests/test_original_item_pose.gd')
 Invoke-Check 'tests-muzzle-ballistics' @('--headless','--path',$projectRoot,'--script','res://tests/test_muzzle_ballistics.gd')
 Invoke-Check 'tests-future-primary' @('--headless','--path',$projectRoot,'--script','res://tests/test_future_primary.gd')
 Invoke-Check 'tests-m04-art' @('--headless','--path',$projectRoot,'--script','res://tests/test_m04_art.gd')
