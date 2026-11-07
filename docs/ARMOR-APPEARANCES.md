@@ -12,6 +12,8 @@
 
 ## 后续接入装备系统
 
+单件换装使用 [四槽部件模板与接口](ARMOR-PARTS.md)。下文的 `ArmorAppearance` 继续用于注册整套装甲。
+
 `scripts/equipment/armor_appearance.gd` 定义外观资源。每件装甲可提供自己的头胸贴图、八个肩甲区域、上臂/前臂/关节/手套材料颜色与调色映射，也可指定新的行走、动作和倒地图集。当前两件使用已有美术，通过不同配色验证换装；无需为每件装甲重写持枪算法。
 
 美术须保持现有48×48帧网格、脚底锚点(24,36)与原手位：头胸192×48，方向从左至右为南、北、西、东；行走192×192，动作288×192，倒地192×48。肩甲区域按南左右、北左右、西远近、东近远排列，使用单帧局部坐标。新图集改变肩甲、胸甲等外形时，要保持手部连接位置；改变动作骨架需要另配逐帧手位数据。
@@ -29,7 +31,7 @@ if equipment.register_armor(appearance):
 
 ## 运行与验证
 
-最新独立程序为 `builds/energy-weapons-final/ZeroBoundary.exe`。完整测试与截图见 [交付记录](../reports/energy-weapons/DELIVERY.md)。源码仍在 [PR #1](https://github.com/x2673769237-lgtm/zero-boundary/pull/1) 的 `codex/player-animations` 分支，尚未合并main。
+最新独立程序为 `builds/armor-parts-final/ZeroBoundary.exe`。完整测试与截图见 [交付记录](../reports/armor-parts/DELIVERY.md)。源码仍在 [PR #1](https://github.com/x2673769237-lgtm/zero-boundary/pull/1) 的 `codex/player-animations` 分支，尚未合并main。
 
 在项目根目录的Windows PowerShell执行，替换编辑器和导出模板为本机完整路径：
 
@@ -39,6 +41,6 @@ $GodotPath = 'C:\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe'
 $TemplateDirectory = 'C:\Tools\Godot\export_templates\4.7.2.stable'
 & '.\tools\verify.ps1' -GodotPath $GodotPath -LogDirectory '.tools\local-reports\armor-tests'
 & '.\tools\audit-resources.ps1' -LogDirectory '.tools\local-reports\armor-tests'
-& '.\tools\build-energy-weapons.ps1' -GodotPath $GodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\energy-weapons-final'
-& '.\builds\energy-weapons-final\ZeroBoundary.exe'
+& '.\tools\build-armor-parts.ps1' -GodotPath $GodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\armor-parts-final'
+& '.\builds\armor-parts-final\ZeroBoundary.exe'
 ```

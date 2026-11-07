@@ -24,7 +24,9 @@ var _original_color := Color.WHITE
 var _holding := false
 var _upper_face := "south"
 var _arms: Dictionary = {}
-var _appearance: Resource
+var _arm_appearance: Resource
+var _gun_lower_frames: SpriteFrames
+var _armor_revision := 0
 
 func configure(owner_actor: CharacterBody2D, player_animation: Node2D, equipped: Node2D) -> bool:
 	actor = owner_actor
@@ -78,13 +80,15 @@ func get_composed_image() -> Image:
 func get_composition_key() -> String:
 	return _key if _holding else ""
 
-func set_armor_appearance(appearance: Resource) -> bool:
+func set_armor_appearance(appearance: Resource, aim_override: Image = null, arms_override: Resource = null, lower_frames: SpriteFrames = null) -> bool:
 	if not is_instance_valid(body) or not is_instance_valid(hand_overlay) or appearance == null or not appearance.has_method("is_valid") or not appearance.is_valid():
 		return false
-	var torso: Image = appearance.get_torso_image()
+	var torso: Image = aim_override if aim_override != null else appearance.get_torso_image()
 	if torso == null or torso.get_size() != Vector2i(192,48):
 		return false
-	_appearance = appearance
+	_arm_appearance = arms_override if arms_override != null else appearance
+	_gun_lower_frames = lower_frames
+	_armor_revision += 1
 	_torso = torso
 	_sources.clear()
 	_key = ""
@@ -93,15 +97,15 @@ func set_armor_appearance(appearance: Resource) -> bool:
 
 func get_material_color(material_name: String) -> Color:
 	var defaults := {"sleeve_outline": Color("101d28"), "sleeve_shadow": Color("354d61"), "sleeve_light": Color("526c7d"), "joint_color": Color("1b2d3c"), "glove_color": Color("718b94")}
-	if is_instance_valid(_appearance):
-		return _appearance.map_color(_appearance.get(material_name))
+	if is_instance_valid(_arm_appearance):
+		return _arm_appearance.map_color(_arm_appearance.get(material_name))
 	return defaults.get(material_name, Color.WHITE)
 
 func get_shoulder_regions() -> Array:
-	return _appearance.shoulder_regions if is_instance_valid(_appearance) else SHOULDER_REGIONS
+	return _arm_appearance.shoulder_regions if is_instance_valid(_arm_appearance) else SHOULDER_REGIONS
 
 func _armor_key() -> String:
-	return str(_appearance.get_instance_id()) if is_instance_valid(_appearance) else "base"
+	return str(_armor_revision)
 
 func _load_hand_sockets() -> void:
 	_hand_sockets.clear()
@@ -211,7 +215,7 @@ func update_pose() -> void:
 	var support: Vector2 = actor.to_local(weapon.to_global(grips.support))
 	var moving: bool = animation.is_locomoting()
 	var leg_frame: int = animation.get_locomotion_frame()
-	var leg_texture: AtlasTexture = animation.get_locomotion_texture()
+	var leg_texture: AtlasTexture = animation.get_locomotion_texture(_gun_lower_frames)
 	var bob := 1 if moving and leg_frame % 2 == 1 else 0
 	var upper_shift := Vector2i((-heading * clampf(float(weapon.recoil) * 0.3, 0.0, 1.0)).round()) + Vector2i(0, bob)
 	var shoulder_span := 4.0 if _upper_face in ["west", "east"] else 7.0
@@ -236,7 +240,7 @@ func update_pose() -> void:
 	if next_key != _key:
 		_key = next_key
 		_image.fill(Color.TRANSPARENT)
-		var legs := _frame_image()
+		var legs := _frame_image(leg_texture)
 		if legs != null:
 			# Side gloves in the old atlas are deliberately excluded from the leg mask.
 			_image.blit_rect(legs, Rect2i(17, 28, 15, 6), Vector2i(17, 28))

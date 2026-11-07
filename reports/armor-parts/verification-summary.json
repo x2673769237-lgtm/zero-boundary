@@ -1,0 +1,276 @@
+{
+  "date": "2026-11-08",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "suites": [
+    {
+      "name": "tests-armor-equipment",
+      "checks": 159,
+      "failures": 0
+    },
+    {
+      "name": "tests-armor-parts",
+      "checks": 53,
+      "failures": 0
+    },
+    {
+      "name": "tests-armored-pose",
+      "checks": 519,
+      "failures": 0
+    },
+    {
+      "name": "tests-core-integration",
+      "checks": 51,
+      "failures": 0
+    },
+    {
+      "name": "tests-depth",
+      "checks": 24,
+      "failures": 0
+    },
+    {
+      "name": "tests-enemy",
+      "checks": 28,
+      "failures": 0
+    },
+    {
+      "name": "tests-energy-weapons",
+      "checks": 28,
+      "failures": 0
+    },
+    {
+      "name": "tests-equipment-visuals",
+      "checks": 75,
+      "failures": 0
+    },
+    {
+      "name": "tests-future-primary",
+      "checks": 12,
+      "failures": 0
+    },
+    {
+      "name": "tests-hud",
+      "checks": 83,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-ai",
+      "checks": 30,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-audio",
+      "checks": 6,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-combat",
+      "checks": 30,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-hud",
+      "checks": 65,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-protection",
+      "checks": 45,
+      "failures": 0
+    },
+    {
+      "name": "tests-m03-lab",
+      "checks": 17,
+      "failures": 0
+    },
+    {
+      "name": "tests-m03-protocol",
+      "checks": 159,
+      "failures": 0
+    },
+    {
+      "name": "tests-m03-resource",
+      "checks": 1,
+      "failures": 0
+    },
+    {
+      "name": "tests-m03-review",
+      "checks": 50,
+      "failures": 0
+    },
+    {
+      "name": "tests-m04-art",
+      "checks": 185,
+      "failures": 0
+    },
+    {
+      "name": "tests-muzzle-ballistics",
+      "checks": 428,
+      "failures": 0
+    },
+    {
+      "name": "tests-original-item-pose",
+      "checks": 324,
+      "failures": 0
+    },
+    {
+      "name": "tests-player-animation-integration",
+      "checks": 63,
+      "failures": 0
+    },
+    {
+      "name": "tests-player-animation",
+      "checks": 255,
+      "failures": 0
+    },
+    {
+      "name": "tests-player-locomotion",
+      "checks": 83,
+      "failures": 0
+    },
+    {
+      "name": "tests-player-visual-protection",
+      "checks": 12,
+      "failures": 0
+    },
+    {
+      "name": "tests-singlehand-angles",
+      "checks": 15362,
+      "failures": 0
+    },
+    {
+      "name": "tests-weapon-grips",
+      "checks": 180,
+      "failures": 0
+    },
+    {
+      "name": "tests-weapon-inventory",
+      "checks": 116,
+      "failures": 0
+    }
+  ],
+  "assertions": 18443,
+  "failures": 0,
+  "errors": 0,
+  "warnings": 0,
+  "scene_smokes": 3,
+  "resource_audit": {
+    "sourceFiles": 79,
+    "scripts": 63,
+    "scenes": 6,
+    "references": 244,
+    "missing": []
+  },
+  "gpu_boards": 2,
+  "pack": {
+    "failures": 0,
+    "checks": 53
+  },
+  "standalone_gpu_frames": 180,
+  "build": {
+    "bytes": 112360504,
+    "path": "builds/armor-parts-final/ZeroBoundary.exe",
+    "sha256": "FA63C8BF390E3E2D9641322DCA16B27D2435EFD1B95E4FBE4C00A44F62EF552B"
+  },
+  "build_source_hashes": [
+    {
+      "path": "scripts/animation/player_animation.gd",
+      "sha256": "41371CC393D10DCE6F1E9122CCC211EA85F5DFE1BC9EB4189292F61933C318EC"
+    },
+    {
+      "path": "scripts/animation/player_hold_pose.gd",
+      "sha256": "79C5D833EF51DE1EBC2EECD96190D361C9244C637B4293969BC1D5A6C0F70EC1"
+    },
+    {
+      "path": "scripts/equipment/player_armor.gd",
+      "sha256": "8D5A4C38C92B31D05D713C3E65EF7BE63618CF7D5A2957F80B7044A248542C60"
+    },
+    {
+      "path": "scripts/equipment/armor_part.gd",
+      "sha256": "F18E424A335EA0D48E62FC60F33268CA1A63A50FD167E6161FAC6D91B645552A"
+    },
+    {
+      "path": "scripts/equipment/armor_part_layers.gd",
+      "sha256": "CEB5DC6205C38C3B28C5C003284609C7D93EB635412E64304735C0E5D7A179D3"
+    },
+    {
+      "path": "resources/animation/armor_part_masks.json",
+      "sha256": "9251DAA9B6FE7BDC265BD1D616C2C5B0D6598107A5A5759729A7F9CD0FC2D80C"
+    },
+    {
+      "path": "resources/armor/parts/scout_torso.tres",
+      "sha256": "C81E3233393E94F42768F87A513FF0C9A6A7F8BE99AA161D5597E7F915E99CFA"
+    },
+    {
+      "path": "resources/armor/parts/scout_legs.tres",
+      "sha256": "0570472BC6D2BB22EA81DBAE1F0C49AEBC6519254A7FF510439F5BA3F5755EFB"
+    },
+    {
+      "path": "resources/armor/parts/scout_head.tres",
+      "sha256": "0BA65244EE5E2B028F4F0B1C368891BC409BD500577774249745DC03E747D3A9"
+    },
+    {
+      "path": "resources/armor/parts/scout_arms.tres",
+      "sha256": "414F4C7A82FE9955C1282DA5A9FA80440A123DFCE9110232EF669B772753FE66"
+    },
+    {
+      "path": "art/protagonist/parts/scout/torso/walk.png",
+      "sha256": "25E795495C8C16ADB62E077F505A051A9E73AA46F0F7497ADB4472EB74EE1797"
+    },
+    {
+      "path": "art/protagonist/parts/scout/torso/death.png",
+      "sha256": "EF79D971C6C93741CE62B670297F6A61DA3502C3B768474A97960A4FBD1782AC"
+    },
+    {
+      "path": "art/protagonist/parts/scout/torso/aim.png",
+      "sha256": "32EDD55967534C5849AA655515957968BCC294A14F0715C86426C886E985185B"
+    },
+    {
+      "path": "art/protagonist/parts/scout/torso/actions.png",
+      "sha256": "69A143F3D1A066B3DA22FC871D2330FB27EB4E60B8FE72568EE0F4D9F22C0D90"
+    },
+    {
+      "path": "art/protagonist/parts/scout/legs/walk.png",
+      "sha256": "0DF8B946F7E32C4A885E9BDB1D8D0B8472DD2C4E17691C4F332BA20EDF36C278"
+    },
+    {
+      "path": "art/protagonist/parts/scout/legs/death.png",
+      "sha256": "6A0D5853B6D03F331BAC167EF46C6547817D78728C2994E3D31CB1B2F6A37649"
+    },
+    {
+      "path": "art/protagonist/parts/scout/legs/actions.png",
+      "sha256": "3CFAA8885FBDDF060542AC01199849E97650F33B0686C3B71C5D0DE486BAFA77"
+    },
+    {
+      "path": "art/protagonist/parts/scout/head/walk.png",
+      "sha256": "E7F7A2AD8710C06DD38BB805CA726B718BB5BBE7132B610C17D6B09747E34804"
+    },
+    {
+      "path": "art/protagonist/parts/scout/head/death.png",
+      "sha256": "3A4A5A95E901918FADEA290E02B9584E1294335AB6A46B35970B7E7BA61446D0"
+    },
+    {
+      "path": "art/protagonist/parts/scout/head/aim.png",
+      "sha256": "CDEFCA02FF8FBEDA33A285B58D43D002842EC020D629DCAE55843E83B31C05C4"
+    },
+    {
+      "path": "art/protagonist/parts/scout/head/actions.png",
+      "sha256": "3837637404EEB4099A45A5DFF87D2808BFEDC4C878446D47353EABB1AE7519BF"
+    },
+    {
+      "path": "art/protagonist/parts/scout/arms/walk.png",
+      "sha256": "CC0DBAE6311ABB7568CCB50EC7D13722BCE3B6BF1883A61AD55D5FFCCECB455C"
+    },
+    {
+      "path": "art/protagonist/parts/scout/arms/death.png",
+      "sha256": "ED16EFB2E6087275CB06159C641F2C8D142D74845922491D0EB8028FA1562458"
+    },
+    {
+      "path": "art/protagonist/parts/scout/arms/aim.png",
+      "sha256": "E7941A1FC895E469C137AAEB12DBF097FD616F1A8BD4C467A78B0E8D61F8DC3E"
+    },
+    {
+      "path": "art/protagonist/parts/scout/arms/actions.png",
+      "sha256": "77B857CAB8946D1D5DE00EC07F9BB458081C1D8B08154F18A04EE5A4C8C9CEEB"
+    }
+  ]
+}

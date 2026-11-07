@@ -203,11 +203,12 @@ func get_locomotion_frame() -> int:
 		return 0
 	return mini(int(_locomotion_time * float(_definitions.walk.fps)), _definitions.walk.columns.size() - 1)
 
-func get_locomotion_texture() -> AtlasTexture:
+func get_locomotion_texture(frames: SpriteFrames = null) -> AtlasTexture:
 	if not _configured or not is_instance_valid(sprite):
 		return null
 	var name: String = str(sprite.animation) if _state == "death" else ("walk" if is_locomoting() else "idle") + "_" + _locomotion_face
-	return sprite.sprite_frames.get_frame_texture(name, get_locomotion_frame()) as AtlasTexture
+	var source := frames if frames != null else sprite.sprite_frames
+	return source.get_frame_texture(name, get_locomotion_frame()) as AtlasTexture
 
 
 func is_configured() -> bool:

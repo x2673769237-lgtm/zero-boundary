@@ -6,7 +6,7 @@
 
 ## 运行最新版本
 
-最新本地独立构建为 `builds/energy-weapons-final/ZeroBoundary.exe`，双击运行，无需安装 Godot。旧 `builds/muzzle-rifle-final/`、`builds/weapon-grips-final/` 和 `builds/player-integration-final/` 保留为历史版本。
+最新本地独立构建为 `builds/armor-parts-final/ZeroBoundary.exe`，双击运行，无需安装 Godot。旧 `builds/muzzle-rifle-final/`、`builds/weapon-grips-final/` 和 `builds/player-integration-final/` 保留为历史版本。
 
 源码位于 [PR #1](https://github.com/x2673769237-lgtm/zero-boundary/pull/1) 的 `codex/player-animations` 分支，尚未合并 `main`。朋友获取本轮源码，在 Windows PowerShell 执行：
 
@@ -56,12 +56,12 @@ $GodotPath = 'C:\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe'
 & '.\tools\audit-resources.ps1' -LogDirectory '.tools\local-reports\original-item-tests'
 ```
 
-验证器执行28套测试及场景启动检查，包含原始全身帧与单手物品锚点。实际运行结果与设备相关，以本次日志为准。构建使用匹配版本的编辑器和 Windows 导出模板，在隔离副本导出：
+验证器执行29套测试及场景启动检查，包含原始全身帧与单手物品锚点。实际运行结果与设备相关，以本次日志为准。构建使用匹配版本的编辑器和 Windows 导出模板，在隔离副本导出：
 
 ```powershell
 $TemplateDirectory = 'C:\Tools\Godot\export_templates\4.7.2.stable'
-& '.\tools\build-energy-weapons.ps1' -GodotPath $GodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\energy-weapons-final'
-& '.\builds\energy-weapons-final\ZeroBoundary.exe'
+& '.\tools\build-armor-parts.ps1' -GodotPath $GodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\armor-parts-final'
+& '.\builds\armor-parts-final\ZeroBoundary.exe'
 ```
 
-实际测试、正式 main 场景 GPU 对照和 EXE/PCK 证据见 [本轮交付记录](../reports/energy-weapons/DELIVERY.md)。[枪口弹道报告](../reports/muzzle-rifle/DELIVERY.md) 和 [动画接入报告](../reports/player-integration/DELIVERY.md) 保留为历史证据。本项目仍为单机开发原型，没有新增联网、存档或完整关卡。
+实际测试、正式 main 场景 GPU 对照和 EXE/PCK 证据见 [本轮交付记录](../reports/armor-parts/DELIVERY.md)。[枪口弹道报告](../reports/muzzle-rifle/DELIVERY.md) 和 [动画接入报告](../reports/player-integration/DELIVERY.md) 保留为历史证据。本项目仍为单机开发原型，没有新增联网、存档或完整关卡。

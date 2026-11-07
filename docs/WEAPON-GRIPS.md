@@ -47,7 +47,7 @@ K-9容量12、储能60、每秒4发、18基础伤害、充能1.1秒、弹速1050
 
 ## 运行和构建
 
-最新独立程序为 `builds/energy-weapons-final/ZeroBoundary.exe`，双击运行，无需Godot。旧构建目录保留。操作为WASD移动、鼠标瞄准、按住左键射击、E靠近补给点补能、Space冲刺、Esc暂停；R不执行换弹。
+最新独立程序为 `builds/armor-parts-final/ZeroBoundary.exe`，双击运行，无需Godot。旧构建目录保留。操作为WASD移动、鼠标瞄准、按住左键射击、E靠近补给点补能、Space冲刺、Esc暂停；R不执行换弹。
 
 朋友首次获取源码，在Windows PowerShell执行：
 
@@ -65,8 +65,8 @@ $GodotPath = 'C:\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe'
 $TemplateDirectory = 'C:\Tools\Godot\export_templates\4.7.2.stable'
 & '.\tools\verify.ps1' -GodotPath $GodotPath -LogDirectory '.tools\local-reports\original-item-tests'
 & '.\tools\audit-resources.ps1' -LogDirectory '.tools\local-reports\original-item-tests'
-& '.\tools\build-energy-weapons.ps1' -GodotPath $GodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\energy-weapons-final'
-& '.\builds\energy-weapons-final\ZeroBoundary.exe'
+& '.\tools\build-armor-parts.ps1' -GodotPath $GodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\armor-parts-final'
+& '.\builds\armor-parts-final\ZeroBoundary.exe'
 ```
 
-EXE、引擎和日志不进入Git；源码、素材、截图和动图进入仓库。验证器执行28套测试；本轮结果、装甲对照和最终EXE/PCK证据见 [本轮交付报告](../reports/energy-weapons/DELIVERY.md)。[裂隙与枪口交付记录](../reports/muzzle-rifle/DELIVERY.md) 和 [分类持握交付记录](../reports/weapon-grips/DELIVERY.md) 保留为历史证据，其中旧单手姿势已被本轮原始动作持物替代。
+EXE、引擎和日志不进入Git；源码、素材、截图和动图进入仓库。验证器执行29套测试；本轮结果、装甲对照和最终EXE/PCK证据见 [本轮交付报告](../reports/armor-parts/DELIVERY.md)。[裂隙与枪口交付记录](../reports/muzzle-rifle/DELIVERY.md) 和 [分类持握交付记录](../reports/weapon-grips/DELIVERY.md) 保留为历史证据，其中旧单手姿势已被本轮原始动作持物替代。
