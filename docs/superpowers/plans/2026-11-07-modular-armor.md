@@ -13,4 +13,4 @@
 - [x] Verify original-item frames, equip lifecycle, cache bounds, arm layering, exact grips and independent reload walking.
 - [x] Capture actual main GPU views of both armors and all equipment, and review them visually.
 - [x] Run full regression/resource audit; build and verify standalone EXE and embedded PCK.
-- [ ] Update current docs and delivery evidence, copy new build, commit/push and verify GitHub PR head.
+- [x] Update current docs and delivery evidence, copy new build, commit/push and verify GitHub PR head.
