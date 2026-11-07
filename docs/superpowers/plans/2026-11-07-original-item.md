@@ -27,4 +27,4 @@
 ### Task 3: Delivery
 - [x] Include socket metadata in export filters; run full regression and resource audit.
 - [x] Review original-vs-held main-game GPU frames and new EXE/PCK.
-- [ ] Copy final artifact, update current docs, commit/push/update PR and verify remote SHA.
+- [x] Copy final artifact, update current docs, commit/push/update PR and verify remote SHA.
