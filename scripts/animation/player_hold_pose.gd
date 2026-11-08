@@ -27,6 +27,7 @@ var _arms: Dictionary = {}
 var _arm_appearance: Resource
 var _gun_lower_frames: SpriteFrames
 var _armor_revision := 0
+var _display_scale := 1.0
 
 func configure(owner_actor: CharacterBody2D, player_animation: Node2D, equipped: Node2D) -> bool:
 	actor = owner_actor
@@ -69,10 +70,26 @@ func get_upper_facing() -> String:
 	return _upper_face
 
 func get_hand_positions() -> Dictionary:
-	return _hands.duplicate()
+	var positions := _hands.duplicate()
+	for side in positions:
+		positions[side] *= _display_scale
+	return positions
 
 func get_arm_points() -> Dictionary:
-	return _arms.duplicate(true)
+	var points := _arms.duplicate(true)
+	for arm in points.values():
+		for point in arm:
+			arm[point] *= _display_scale
+	return points
+
+func get_display_scale() -> float:
+	return _display_scale
+
+func set_display_scale(value: float) -> void:
+	_display_scale = value
+	if is_instance_valid(body):
+		body.scale = Vector2.ONE * value
+	update_pose()
 
 func get_composed_image() -> Image:
 	return _image if _holding else null
@@ -211,8 +228,8 @@ func update_pose() -> void:
 	_upper_face = ("east" if heading.x >= 0 else "west") if absf(heading.x) > absf(heading.y) else ("south" if heading.y >= 0 else "north")
 	var profile: String = weapon.get_grip_profile()
 	var grips: Dictionary = weapon.get_grip_points()
-	var primary: Vector2 = actor.to_local(weapon.to_global(grips.primary))
-	var support: Vector2 = actor.to_local(weapon.to_global(grips.support))
+	var primary: Vector2 = actor.to_local(weapon.to_global(grips.primary)) / _display_scale
+	var support: Vector2 = actor.to_local(weapon.to_global(grips.support)) / _display_scale
 	var moving: bool = animation.is_locomoting()
 	var leg_frame: int = animation.get_locomotion_frame()
 	var leg_texture: AtlasTexture = animation.get_locomotion_texture(_gun_lower_frames)

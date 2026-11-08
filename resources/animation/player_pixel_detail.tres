@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/player_pixel_detail.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art/protagonist/detail/player-detail-reference.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/material_sample = ExtResource("2")
+shader_parameter/use_material_sample = true
+shader_parameter/sample_region = Vector4(0.4371, 0.2802, 0.1307, 0.0934)

@@ -1,0 +1,218 @@
+{
+  "date": "2026-11-08",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "suites": [
+    {
+      "name": "tests-armor-equipment",
+      "checks": 159,
+      "failures": 0
+    },
+    {
+      "name": "tests-armor-parts",
+      "checks": 53,
+      "failures": 0
+    },
+    {
+      "name": "tests-armored-pose",
+      "checks": 519,
+      "failures": 0
+    },
+    {
+      "name": "tests-core-integration",
+      "checks": 51,
+      "failures": 0
+    },
+    {
+      "name": "tests-depth",
+      "checks": 24,
+      "failures": 0
+    },
+    {
+      "name": "tests-enemy",
+      "checks": 28,
+      "failures": 0
+    },
+    {
+      "name": "tests-energy-weapons",
+      "checks": 28,
+      "failures": 0
+    },
+    {
+      "name": "tests-equipment-visuals",
+      "checks": 75,
+      "failures": 0
+    },
+    {
+      "name": "tests-future-primary",
+      "checks": 12,
+      "failures": 0
+    },
+    {
+      "name": "tests-hud",
+      "checks": 83,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-ai",
+      "checks": 30,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-audio",
+      "checks": 6,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-combat",
+      "checks": 30,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-hud",
+      "checks": 65,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-protection",
+      "checks": 45,
+      "failures": 0
+    },
+    {
+      "name": "tests-m03-lab",
+      "checks": 17,
+      "failures": 0
+    },
+    {
+      "name": "tests-m03-protocol",
+      "checks": 159,
+      "failures": 0
+    },
+    {
+      "name": "tests-m03-resource",
+      "checks": 1,
+      "failures": 0
+    },
+    {
+      "name": "tests-m03-review",
+      "checks": 50,
+      "failures": 0
+    },
+    {
+      "name": "tests-m04-art",
+      "checks": 185,
+      "failures": 0
+    },
+    {
+      "name": "tests-muzzle-ballistics",
+      "checks": 428,
+      "failures": 0
+    },
+    {
+      "name": "tests-original-item-pose",
+      "checks": 324,
+      "failures": 0
+    },
+    {
+      "name": "tests-player-animation-integration",
+      "checks": 63,
+      "failures": 0
+    },
+    {
+      "name": "tests-player-animation",
+      "checks": 255,
+      "failures": 0
+    },
+    {
+      "name": "tests-player-locomotion",
+      "checks": 83,
+      "failures": 0
+    },
+    {
+      "name": "tests-player-visual-protection",
+      "checks": 12,
+      "failures": 0
+    },
+    {
+      "name": "tests-player-visual-scale",
+      "checks": 686,
+      "failures": 0
+    },
+    {
+      "name": "tests-singlehand-angles",
+      "checks": 15362,
+      "failures": 0
+    },
+    {
+      "name": "tests-weapon-grips",
+      "checks": 180,
+      "failures": 0
+    },
+    {
+      "name": "tests-weapon-inventory",
+      "checks": 116,
+      "failures": 0
+    }
+  ],
+  "assertions": 19129,
+  "failures": 0,
+  "errors": 0,
+  "warnings": 0,
+  "scene_smokes": 3,
+  "resource_audit": {
+    "sourceFiles": 81,
+    "scripts": 64,
+    "scenes": 6,
+    "references": 248,
+    "missing": []
+  },
+  "gpu": {
+    "checks": 16,
+    "unchanged_alpha": true,
+    "failures": 0,
+    "refined_source_pixels": 242
+  },
+  "pack": {
+    "checks": 686,
+    "failures": 0
+  },
+  "standalone_gpu_frames": 180,
+  "build": {
+    "sha256": "88882AB5BFA5508898CEF0DFE31147C82464C93AD82DE9C148AFB810723E77BD",
+    "path": "builds/player-detail-final/ZeroBoundary.exe",
+    "bytes": 112907552
+  },
+  "build_source_hashes": [
+    {
+      "path": "scripts/animation/player_visual_controller.gd",
+      "sha256": "F50F257AE2CC97FF8C948D7A0745191F3D1C1A20066342F1FBB57BCA278C49F8"
+    },
+    {
+      "path": "scripts/animation/player_hold_pose.gd",
+      "sha256": "A315FC31FC44C379C31DE1CF4428EA389217DA4797A2DC9596193243632F4219"
+    },
+    {
+      "path": "scripts/animation/weapon_hand_overlay.gd",
+      "sha256": "3D397E3ADCF648F41ACA036AF399F9066FE190AE92B3098C5E2D674B6B9C03F2"
+    },
+    {
+      "path": "scripts/combat/weapon.gd",
+      "sha256": "4EA70F6B7C2684A01BD32C5973183EA30984FB154D981AA182E790EFAFA89869"
+    },
+    {
+      "path": "scripts/ui/hud.gd",
+      "sha256": "BB91CBC3B433A68AAD4AFFDCE8E45DCF0321889BEAFE298FA57B547D3650F9FF"
+    },
+    {
+      "path": "resources/animation/player_pixel_detail.tres",
+      "sha256": "D2569E6037662EEE796779B690D6C42BB060227892B820DE01977EB2CE6D54E2"
+    },
+    {
+      "path": "shaders/player_pixel_detail.gdshader",
+      "sha256": "8ECDD81E03C8C50692E5806E896E417706C1349AF79B7885BD42F8407A20E39B"
+    },
+    {
+      "path": "art/protagonist/detail/player-detail-reference.png",
+      "sha256": "2E3A00F57889068314356A3CF592684A2B8A2D6121773EC924C38BF7BC946C2F"
+    }
+  ]
+}

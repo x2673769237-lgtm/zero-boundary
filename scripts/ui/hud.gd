@@ -204,7 +204,11 @@ func _refresh() -> void:
 		action_hint = " / E 能量补给"
 	elif can_fire and not uses_energy:
 		action_hint = " / R 换弹"
-	_controls.text = CONTROLS + action_hint
+	var visual := _player.get_node_or_null("VisualController")
+	var size_hint := ""
+	if is_instance_valid(visual) and visual.has_method("get_display_scale"):
+		size_hint = " / -/+ 体型 %d%%" % roundi(visual.get_display_scale() * 100.0)
+	_controls.text = CONTROLS + action_hint + size_hint
 	_ammo_text.text = "%02d" % ammo
 	_reserve_text.text = "/ %03d" % reserve
 	_magazine_bar.value = float(ammo) / float(capacity) * 100.0

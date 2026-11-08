@@ -4,6 +4,10 @@ const ANIMATION = preload("res://scripts/animation/player_animation.gd")
 const HOLD_POSE = preload("res://scripts/animation/player_hold_pose.gd")
 const FRAME_OUTLINE = preload("res://scripts/animation/player_frame_outline.gd")
 const ARMOR_EQUIPMENT = preload("res://scripts/equipment/player_armor.gd")
+const PIXEL_DETAIL = preload("res://resources/animation/player_pixel_detail.tres")
+const MIN_DISPLAY_SCALE := 0.85
+const MAX_DISPLAY_SCALE := 1.4
+const DISPLAY_SCALE_STEP := 0.1
 @export_file("*.json") var manifest_path: String = ANIMATION.MANIFEST
 var hold_pose: Node2D
 var animation: Node2D
@@ -19,6 +23,7 @@ var _outline_color: Color
 var _weapon_visible := true
 var _weapon_behind := false
 var _active := false
+var _display_scale := 1.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -35,6 +40,7 @@ func _ready() -> void:
 	animation.name = "PlayerAnimation"
 	add_child(animation)
 	animation.set_process(false)
+	animation.sprite.material = PIXEL_DETAIL
 	_root_color = actor.self_modulate
 	actor.self_modulate.a = 0
 	_active = true
@@ -58,6 +64,8 @@ func _bind_actor() -> void:
 	hold_pose.name = "PlayerHoldPose"
 	add_child(hold_pose)
 	hold_pose.configure(actor, animation, _weapon)
+	if is_instance_valid(hold_pose.body):
+		hold_pose.body.material = PIXEL_DETAIL
 	armor_equipment = ARMOR_EQUIPMENT.new()
 	armor_equipment.name = "ArmorEquipment"
 	add_child(armor_equipment)
@@ -126,7 +134,37 @@ func _attach_outline() -> void:
 	_frame_outline.name = "PlayerFrameOutline"
 	_frame_outline.animation = animation
 	_frame_outline.pose_provider = hold_pose
+	_frame_outline.scale = Vector2.ONE * _display_scale
 	_outline.add_child(_frame_outline)
+
+func get_display_scale() -> float:
+	return _display_scale
+
+func set_display_scale(value: float) -> bool:
+	if not is_finite(value) or value < MIN_DISPLAY_SCALE or value > MAX_DISPLAY_SCALE:
+		return false
+	if not _active or not is_inside_tree() or get_tree().paused or not is_instance_valid(_weapon) or not actor.is_alive() or _weapon.state.disabled:
+		return false
+	_display_scale = value
+	_weapon.set_visual_body_scale(value)
+	animation.sprite.scale = Vector2.ONE * value
+	hold_pose.set_display_scale(value)
+	if is_instance_valid(_frame_outline):
+		_frame_outline.scale = Vector2.ONE * value
+	return true
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	var code: Key = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+	var target := _display_scale
+	match code:
+		KEY_EQUAL, KEY_KP_ADD: target += DISPLAY_SCALE_STEP
+		KEY_MINUS, KEY_KP_SUBTRACT: target -= DISPLAY_SCALE_STEP
+		KEY_0: target = 1.0
+		_: return
+	if set_display_scale(clampf(target, MIN_DISPLAY_SCALE, MAX_DISPLAY_SCALE)):
+		get_viewport().set_input_as_handled()
 
 func _exit_tree() -> void:
 	if not _active:
@@ -142,6 +180,7 @@ func _exit_tree() -> void:
 	if is_instance_valid(_frame_outline):
 		_frame_outline.queue_free()
 	if is_instance_valid(_weapon):
+		_weapon.set_visual_body_scale(1.0)
 		_weapon.visible = _weapon_visible
 		_weapon.show_behind_parent = _weapon_behind
 		if _weapon.shot_fired.is_connected(_on_shot):

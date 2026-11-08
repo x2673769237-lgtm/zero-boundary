@@ -29,6 +29,7 @@ var _aim_target: Vector2
 var _has_aim_target: bool = false
 var _held_item_anchor := Vector2.ZERO
 var _has_held_item_anchor := false
+var _visual_body_scale := 1.0
 var _energy_glow_cache: Dictionary = {}
 
 func _ready() -> void:
@@ -91,11 +92,12 @@ func aim_at(target: Vector2) -> void:
 		_has_aim_target = true
 		# Solve in actor space: transformed parents must not turn a world-space
 		# heading into an unrelated local rotation. The barrel begins at the shoulder.
-		var heading: Vector2 = wielder.to_local(target) - (position + Vector2(0, -9))
+		var barrel_base := (position + Vector2(0, -9)) * _visual_body_scale
+		var heading: Vector2 = wielder.to_local(target) - barrel_base
 		if heading.length_squared() > 1.0:
 			# Nonzero model-space muzzle height needs a small analytic correction;
 			# recoil/forward pistol placement only translate along the barrel axis.
-			var muzzle_height: float = config.muzzle_offset.y * get_visual_scale() * scale.y
+			var muzzle_height: float = config.muzzle_offset.y * get_visual_scale() * scale.y * _visual_body_scale
 			rotation = heading.angle() - asin(clampf(muzzle_height / heading.length(), -1.0, 1.0))
 			queue_redraw()
 		return
@@ -203,6 +205,20 @@ func get_grip_profile() -> String:
 func get_visual_scale() -> float:
 	return config.visual_scale if config.equipment_kind == "firearm" and _is_player_weapon() else 1.0
 
+func set_visual_body_scale(value: float) -> void:
+	if not is_finite(value):
+		return
+	var next_scale := clampf(value, 0.85, 1.4)
+	if next_scale == _visual_body_scale:
+		return
+	_visual_body_scale = next_scale
+	if _has_aim_target and _is_player_weapon():
+		aim_at(_aim_target)
+	queue_redraw()
+
+func get_visual_body_scale() -> float:
+	return _visual_body_scale
+
 func _is_player_weapon() -> bool:
 	return is_instance_valid(wielder) and wielder.is_in_group("player")
 
@@ -235,12 +251,20 @@ func get_grip_points() -> Dictionary:
 	return {"primary": drawn * config.primary_grip, "support": drawn * config.support_grip}
 
 func get_draw_transform() -> Transform2D:
+	var drawn: Transform2D
 	if config.equipment_kind == "held_prop" and _is_player_weapon() and _has_held_item_anchor:
 		# Cancel the gameplay aim/scale only for item artwork. In actor space its
 		# original upright pixels follow the existing glove's authored socket.
 		var item_in_actor := Transform2D(0.0, _held_item_anchor - config.primary_grip)
-		return global_transform.affine_inverse() * wielder.global_transform * item_in_actor
-	return Transform2D(0.0, Vector2.ONE * get_visual_scale(), 0.0, get_visual_offset() - Vector2(recoil, 0))
+		drawn = global_transform.affine_inverse() * wielder.global_transform * item_in_actor
+	else:
+		drawn = Transform2D(0.0, Vector2.ONE * get_visual_scale(), 0.0, get_visual_offset() - Vector2(recoil, 0))
+	if _visual_body_scale == 1.0 or not _is_player_weapon():
+		return drawn
+	# Uniform scale around the actor's feet, expressed in weapon-local space.
+	var feet := to_local(wielder.global_position)
+	var size_from_feet := Transform2D(0.0, Vector2.ONE * _visual_body_scale, 0.0, feet * (1.0 - _visual_body_scale))
+	return size_from_feet * drawn
 
 func get_muzzle_global_position() -> Vector2:
 	return to_global(get_draw_transform() * config.muzzle_offset)

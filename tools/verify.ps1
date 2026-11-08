@@ -42,6 +42,7 @@ Invoke-Check 'tests-armored-pose' @('--headless','--path',$projectRoot,'--script
 Invoke-Check 'tests-armor-equipment' @('--headless','--path',$projectRoot,'--script','res://tests/test_armor_equipment.gd')
 Invoke-Check 'tests-energy-weapons' @('--headless','--path',$projectRoot,'--script','res://tests/test_energy_weapons.gd')
 Invoke-Check 'tests-armor-parts' @('--headless','--path',$projectRoot,'--script','res://tests/test_armor_parts.gd')
+Invoke-Check 'tests-player-visual-scale' @('--headless','--path',$projectRoot,'--script','res://tests/test_player_visual_scale.gd')
 Invoke-Check 'tests-muzzle-ballistics' @('--headless','--path',$projectRoot,'--script','res://tests/test_muzzle_ballistics.gd')
 Invoke-Check 'tests-future-primary' @('--headless','--path',$projectRoot,'--script','res://tests/test_future_primary.gd')
 Invoke-Check 'tests-m04-art' @('--headless','--path',$projectRoot,'--script','res://tests/test_m04_art.gd')
