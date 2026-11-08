@@ -3,6 +3,8 @@ extends Node
 signal armor_changed(armor_id: String)
 signal armor_parts_changed
 const BLUEPRINTS := [preload("res://resources/armor/scout_armor.tres"), preload("res://resources/armor/urban_armor.tres")]
+const VANGUARD_PATH := "res://resources/armor/vanguard_armor.tres"
+const VANGUARD_ID := "vanguard"
 const PART := preload("res://scripts/equipment/armor_part.gd")
 const LAYERS := preload("res://scripts/equipment/armor_part_layers.gd")
 var actor: CharacterBody2D
@@ -14,6 +16,7 @@ var _frame_cache: Dictionary = {}
 var _armor_id := ""
 var _part_catalog: Dictionary = {}
 var _part_overrides: Dictionary = {}
+var _tryout_previous: Dictionary = {}
 
 func configure(owner_actor: CharacterBody2D, player_animation: Node2D, hold_pose: Node2D) -> bool:
 	if not is_instance_valid(owner_actor) or not is_instance_valid(player_animation) or not is_instance_valid(hold_pose) or not hold_pose.has_method("set_armor_appearance"):
@@ -26,6 +29,8 @@ func configure(owner_actor: CharacterBody2D, player_animation: Node2D, hold_pose
 	for blueprint: Resource in BLUEPRINTS:
 		if not register_armor(blueprint):
 			return false
+	if ResourceLoader.exists(VANGUARD_PATH):
+		register_armor(load(VANGUARD_PATH))
 	return _apply_armor("scout")
 
 func register_armor(appearance: Resource) -> bool:
@@ -54,6 +59,22 @@ func list_armor_ids() -> Array:
 
 func equip_armor(id: String) -> bool:
 	return _can_equip() and _apply_armor(id)
+
+func has_vanguard_tryout() -> bool:
+	return _appearances.has(VANGUARD_ID)
+
+func is_vanguard_tryout_active() -> bool:
+	return not _tryout_previous.is_empty()
+
+func toggle_vanguard_tryout() -> bool:
+	if not _can_equip() or not has_vanguard_tryout():
+		return false
+	if is_vanguard_tryout_active():
+		return _apply_armor(_tryout_previous.id, _tryout_previous.parts)
+	if _armor_id == VANGUARD_ID and _part_overrides.is_empty():
+		return false
+	var previous := {"id": _armor_id, "parts": _part_overrides.duplicate()}
+	return _apply_armor(VANGUARD_ID, {}, previous)
 
 func _can_equip() -> bool:
 	return is_inside_tree() and not get_tree().paused and is_instance_valid(actor) and actor.is_alive() and is_instance_valid(pose) and not actor.weapon.state.disabled and not actor.weapon._terminal
@@ -99,21 +120,30 @@ func _set_part(slot: String, part: Resource) -> bool:
 	else:
 		next[slot] = part
 	var appearance := get_appearance()
-	var frames: SpriteFrames = _frame_cache.get(_armor_id) if next.is_empty() else _make_frames(appearance, next)
-	if frames == null:
-		return false
-	var lower_parts := next.duplicate()
-	lower_parts.erase("head")
-	lower_parts.erase("arms")
-	var lower_frames: SpriteFrames = _frame_cache.get(_armor_id) if lower_parts.is_empty() else _make_frames(appearance, lower_parts)
-	if lower_frames == null:
-		return false
-	var aim := LAYERS.compose(appearance.get_torso_image(), _part_images(next, "aim", null), "aim")
-	if aim == null or not _apply_visual(appearance, frames, aim, next.get("arms"), lower_frames if not next.is_empty() else null):
+	var base_frames: SpriteFrames = _frame_cache.get(_armor_id)
+	if base_frames == null or not _apply_loadout_visual(appearance, base_frames, next):
 		return false
 	_part_overrides = next
 	armor_parts_changed.emit()
 	return true
+
+func _apply_loadout_visual(appearance: Resource, base_frames: SpriteFrames, parts: Dictionary) -> bool:
+	if parts.is_empty():
+		return _apply_visual(appearance, base_frames)
+	for part: Resource in parts.values():
+		if part == null or not part.is_valid():
+			return false
+	var frames := _make_frames(appearance, parts)
+	if frames == null:
+		return false
+	var lower_parts := parts.duplicate()
+	lower_parts.erase("head")
+	lower_parts.erase("arms")
+	var lower_frames: SpriteFrames = base_frames if lower_parts.is_empty() else _make_frames(appearance, lower_parts)
+	if lower_frames == null:
+		return false
+	var aim := LAYERS.compose(appearance.get_torso_image(), _part_images(parts, "aim", null), "aim")
+	return aim != null and _apply_visual(appearance, frames, aim, parts.get("arms"), lower_frames)
 
 func _part_images(parts: Dictionary, atlas_key: String, original: Texture2D) -> Dictionary:
 	var images := {}
@@ -164,25 +194,27 @@ func _make_frames(appearance: Resource, parts: Dictionary = {}) -> SpriteFrames:
 			result.add_frame(clip, frame, _base_frames.get_frame_duration(clip,index))
 	return result
 
-func _apply_armor(id: String) -> bool:
+func _apply_armor(id: String, parts: Dictionary = {}, tryout_previous: Dictionary = {}) -> bool:
 	if not _appearances.has(id) or not is_instance_valid(animation) or not is_instance_valid(animation.sprite) or not is_instance_valid(pose):
 		return false
 	var appearance: Resource = _appearances[id]
 	if not appearance.is_valid():
 		return false
-	if _armor_id == id and _part_overrides.is_empty():
+	if _armor_id == id and _part_overrides == parts:
+		_tryout_previous = tryout_previous
 		return true
 	var frames: SpriteFrames = _frame_cache.get(id)
 	if frames == null:
 		frames = _make_frames(appearance)
-	if frames == null or not _apply_visual(appearance, frames):
+	if frames == null or not _apply_loadout_visual(appearance, frames, parts):
 		return false
 	_frame_cache[id] = frames
 	_armor_id = id
-	var had_parts := not _part_overrides.is_empty()
-	_part_overrides.clear()
+	var parts_changed := _part_overrides != parts
+	_part_overrides = parts
+	_tryout_previous = tryout_previous
 	armor_changed.emit(_armor_id)
-	if had_parts:
+	if parts_changed:
 		armor_parts_changed.emit()
 	return true
 
@@ -206,6 +238,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 	var code: Key = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+	if code == KEY_5:
+		if toggle_vanguard_tryout():
+			get_viewport().set_input_as_handled()
+		return
 	if code != KEY_4:
 		return
 	var ids := list_armor_ids()

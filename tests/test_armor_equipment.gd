@@ -27,7 +27,7 @@ func run() -> void:
 	var sprite: AnimatedSprite2D = animation.sprite
 	var weapon: Node2D = player.weapon
 	var base_frames := sprite.sprite_frames
-	check(equipment.get_armor_id() == "scout" and equipment.list_armor_ids() == ["scout","urban"], "two usable appearances start with scout")
+	check(equipment.get_armor_id() == "scout" and equipment.list_armor_ids() == ["scout","urban","vanguard"], "three usable appearances start with scout")
 	check(equipment.get_appearance().is_valid(), "default appearance valid")
 	game.hud._process(0)
 	var label: Label = game.hud.find_child("ArmorText",true,false)
@@ -99,10 +99,11 @@ func run() -> void:
 	event.physical_keycode = KEY_4
 	event.pressed = true
 	root.push_input(event,true)
-	check(equipment.get_armor_id() == "scout", "real key4 switches current equipment")
+	check(equipment.get_armor_id() == "vanguard", "real key4 cycles to Vanguard after Urban")
 	event.echo = true
 	root.push_input(event,true)
-	check(equipment.get_armor_id() == "scout", "key repeat does not repeatedly cycle armor")
+	check(equipment.get_armor_id() == "vanguard", "key repeat does not repeatedly cycle armor")
+	check(equipment.equip_armor("scout"), "restore original appearance for validation fixtures")
 	var bad: Resource = equipment._appearances.urban
 	var original_palette: PackedColorArray = bad.palette_to.duplicate()
 	bad.palette_to = PackedColorArray()

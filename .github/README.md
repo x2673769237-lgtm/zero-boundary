@@ -19,6 +19,8 @@ Windows 单人 2.5D 像素俯视战术射击原型，使用 Godot 标准版与 G
 
 - **细像素与可调体型**：角色采用二倍密度细节渲染。按 **- / +** 调整体型，按 **0** 恢复，枪械和道具一起缩放。见 [像素细节与体型说明](../docs/PLAYER-DETAIL.md)。
 
+- **锋卫试装**：生成的四向外观已做成正式动画图集。按 **5** 试装，再按 **5** 恢复之前的搭配。见 [试装说明](../docs/VANGUARD-TRIAL.md)。
+
 ![装甲外观与持枪肩甲](../reports/modular-armor/gpu/urban-equipment.png)
 
 [查看裂隙主武器贴图与正式游戏](../reports/muzzle-rifle/gpu/primary-art-and-game.png)
@@ -85,7 +87,7 @@ $LogDirectory = Join-Path 'C:\Dev\zero-boundary\.tools\local-reports' "verify-$R
 & '.\tools\audit-resources.ps1' -LogDirectory $LogDirectory
 ```
 
-`verify.ps1` 执行导入、现有 30 套测试及场景启动检查，包含原始持物帧、动画、真实游戏接入与视觉场景保护；遇到引擎错误或警告会失败。请以本次控制台输出和新日志为准；它不等于音效或长时游玩验收。本次没有新增 CI。
+`verify.ps1` 执行导入、现有 31 套测试及场景启动检查，包含原始持物帧、动画、真实游戏接入与视觉场景保护；遇到引擎错误或警告会失败。请以本次控制台输出和新日志为准；它不等于音效或长时游玩验收。本次没有新增 CI。
 
 构建还需要 `export_presets.cfg` 指定的本地 **4.7.2** Windows 导出模板。下面第一条命令会下载固定版本编辑器与模板到 `.tools/`；若该位置已有匹配文件，可跳过准备步骤：
 
@@ -93,11 +95,11 @@ $LogDirectory = Join-Path 'C:\Dev\zero-boundary\.tools\local-reports' "verify-$R
 & '.\tools\provision-engine.ps1' -Version '4.7.2'
 $BuildGodotPath = 'C:\Dev\zero-boundary\.tools\godot\editor\Godot_v4.7.2-stable_win64_console.exe'
 $TemplateDirectory = 'C:\Dev\zero-boundary\.tools\godot\export_templates\4.7.2.stable'
-& '.\tools\build-player-detail.ps1' -GodotPath $BuildGodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\player-detail-final'
-& '.\builds\player-detail-final\ZeroBoundary.exe'
+& '.\tools\build-vanguard.ps1' -GodotPath $BuildGodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\vanguard-final'
+& '.\builds\vanguard-final\ZeroBoundary.exe'
 ```
 
-最新本地交付为 `builds/player-detail-final/ZeroBoundary.exe`，内嵌 PCK，可单独运行；clone 后须自行构建。`build-player-detail.ps1` 可指定编辑器、导出模板和输出目录，并检查内嵌正式场景中的人物比例、武器握点和枪口。旧 `builds/muzzle-rifle-final/`、`builds/player-integration-final/`、独立动画预览及 M02/M03 构建保留为历史版本。实际构建记录见 [本轮交付报告](../reports/player-detail/DELIVERY.md)。
+最新本地交付为 `builds/vanguard-final/ZeroBoundary.exe`，内嵌 PCK，可单独运行；clone 后须自行构建。`build-vanguard.ps1` 可指定编辑器、导出模板和输出目录，并检查内嵌正式场景中的锋卫外观与试装切换。旧 `builds/muzzle-rifle-final/`、`builds/player-integration-final/`、独立动画预览及 M02/M03 构建保留为历史版本。实际构建记录见 [本轮交付报告](../reports/vanguard/DELIVERY.md)。
 
 ## 协作与许可
 

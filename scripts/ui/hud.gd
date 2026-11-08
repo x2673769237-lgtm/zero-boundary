@@ -77,8 +77,8 @@ func _build_ui() -> void:
 	_label(brand, "OperationSerial", "ZB / 01    零界行动", Rect2(16, 8, 252, 16), 10, CYAN)
 	_label(brand, "OperationTitle", "禁区掠夺者", Rect2(15, 24, 260, 28), 23)
 	_label(brand, "OperationSubtitle", "ZB / COMBAT LINK   /   战术链路已接入", Rect2(16, 51, 252, 12), 9, MUTED)
-	_armor_panel = _panel(_root, "ArmorPanel", Rect2(16, 88, 180, 29))
-	_armor_text = _label(_armor_panel, "ArmorText", "4 / 装甲", Rect2(10, 5, 162, 19), 11, MUTED)
+	_armor_panel = _panel(_root, "ArmorPanel", Rect2(16, 88, 226, 29))
+	_armor_text = _label(_armor_panel, "ArmorText", "4 / 装甲", Rect2(10, 5, 206, 19), 11, MUTED)
 
 	var sector := _panel(_root, "SectorPanel", Rect2(-196, 14, 180, 67), true)
 	_label(sector, "SectorLabel", "工业禁区  /  SECTOR 07", Rect2(12, 8, 156, 15), 10, MUTED)
@@ -169,6 +169,8 @@ func _refresh() -> void:
 	_armor_panel.visible = equipment != null and equipment.has_method("get_display_name") and not equipment.get_display_name().is_empty()
 	if _armor_panel.visible:
 		_armor_text.text = "4 切换装甲 / " + equipment.get_display_name()
+		if equipment.has_vanguard_tryout():
+			_armor_text.text += " / 5 还原" if equipment.is_vanguard_tryout_active() else " / 5 试装"
 	var health: Node = _player.get("health")
 	var weapon: Node = _player.get("weapon")
 	if not is_instance_valid(health) or not is_instance_valid(weapon):
