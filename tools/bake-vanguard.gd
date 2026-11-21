@@ -19,11 +19,17 @@ const PANELS := [
 ]
 
 var reference: Image
+var density := 1
 
 func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
+	density = 3 if "--detail" in OS.get_cmdline_user_args() else 1
+	var output := OUTPUT.path_join("detail") if density == 3 else OUTPUT
+	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(output)) != OK:
+		quit(1)
+		return
 	reference = Image.load_from_file(ProjectSettings.globalize_path(REFERENCE))
 	if reference == null or reference.get_size() != Vector2i(1261,1247):
 		push_error("Vanguard reference size does not match the authored crop map")
@@ -41,6 +47,8 @@ func run() -> void:
 			return
 		var result := original.duplicate() as Image
 		result.convert(Image.FORMAT_RGBA8)
+		if density > 1:
+			result.resize(original.get_width()*density, original.get_height()*density, Image.INTERPOLATE_NEAREST)
 		var grid: Vector2i = LAYERS.GRIDS[key]
 		for row in grid.y:
 			for column in grid.x:
@@ -55,7 +63,7 @@ func run() -> void:
 					var layer: Image = parts[slot].get_region(frame)
 					stamp_part(result, frame.position, layer, center, PANELS[face][slot], key == "aim" and slot == "arms", lying)
 				count += 1
-		var path := ProjectSettings.globalize_path(OUTPUT.path_join(key + ".png"))
+		var path := ProjectSettings.globalize_path(output.path_join(key + ".png"))
 		if FileAccess.file_exists(path) and "--replace" not in OS.get_cmdline_user_args():
 			var existing := Image.load_from_file(path)
 			if existing == null or existing.get_data() != result.get_data():
@@ -66,7 +74,7 @@ func run() -> void:
 			push_error("Cannot save " + path)
 			quit(1)
 			return
-	print("VANGUARD BAKE: %d aligned frames in four replacement atlases" % count)
+	print("VANGUARD BAKE: %d aligned %dx%d frames in four replacement atlases" % [count,48*density,48*density])
 	quit()
 
 func stamp_part(result: Image, origin: Vector2i, layer: Image, center: Vector2i, panels: Array, shoulder_only: bool, lying: bool) -> void:
@@ -93,19 +101,21 @@ func stamp_part(result: Image, origin: Vector2i, layer: Image, center: Vector2i,
 		if shoulder_only:
 			source.size.y = mini(source.size.y,70)
 		for point in points[side]:
-			var uv := (point-min_point+Vector2(0.5,0.5))/target_size
-			if lying:
-				uv = Vector2(uv.y,1.0-uv.x)
 			var original := layer.get_pixelv(Vector2i(point))
-			var art := sample_panel(source,uv,original)
-			# Keep the original occlusion shadows on silhouettes and at the seams.
-			# Interior armor is painted from the new panels instead of a global tint.
 			var luminance := original.get_luminance()
 			var weight := 0.84 if luminance > 0.12 else 0.30
 			var shading := 0.82 + luminance * 0.34
-			var color := original.lerp(Color(minf(art.r*shading,1.0),minf(art.g*shading,1.0),minf(art.b*shading,1.0),original.a),weight)
-			color.a = original.a
-			result.set_pixelv(origin+Vector2i(point),color)
+			for y in density:
+				for x in density:
+					# Sample the turntable separately for each pixel in the new grid.
+					var subpixel := Vector2(x+0.5,y+0.5) / density
+					var uv := (point-min_point+subpixel)/target_size
+					if lying:
+						uv = Vector2(uv.y,1.0-uv.x)
+					var art := sample_panel(source,uv,original)
+					var color := original.lerp(Color(minf(art.r*shading,1.0),minf(art.g*shading,1.0),minf(art.b*shading,1.0),original.a),weight)
+					color.a = original.a
+					result.set_pixelv((origin+Vector2i(point))*density+Vector2i(x,y),color)
 
 func sample_panel(rect: Rect2i, uv: Vector2, fallback: Color) -> Color:
 	var point := rect.position + Vector2i(uv*Vector2(rect.size))

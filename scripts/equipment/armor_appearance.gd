@@ -6,6 +6,11 @@ extends Resource
 @export var walk_texture: Texture2D
 @export var actions_texture: Texture2D
 @export var death_texture: Texture2D
+## Optional complete 3x raster set; gameplay frames and sockets remain 48px.
+@export var detail_torso_texture: Texture2D
+@export var detail_walk_texture: Texture2D
+@export var detail_actions_texture: Texture2D
+@export var detail_death_texture: Texture2D
 @export var palette_from := PackedColorArray()
 @export var palette_to := PackedColorArray()
 @export var sleeve_outline := Color("101d28")
@@ -30,6 +35,14 @@ func is_valid() -> bool:
 	for entry in [[walk_texture,Vector2(192,192)],[actions_texture,Vector2(288,192)],[death_texture,Vector2(192,48)]]:
 		if entry[0] != null and entry[0].get_size() != entry[1]:
 			return false
+	var detail_count := 0
+	for entry in [[detail_torso_texture,Vector2(576,144)],[detail_walk_texture,Vector2(576,576)],[detail_actions_texture,Vector2(864,576)],[detail_death_texture,Vector2(576,144)]]:
+		if entry[0] != null:
+			if entry[0].get_size() != entry[1]:
+				return false
+			detail_count += 1
+	if detail_count != 0 and detail_count != 4:
+		return false
 	var seen := {}
 	for index in palette_from.size():
 		if not _valid_color(palette_from[index]) or not _valid_color(palette_to[index]) or seen.has(palette_from[index].to_rgba32()):
@@ -81,3 +94,11 @@ func get_atlas_override(path: String) -> Texture2D:
 
 func has_atlas_overrides() -> bool:
 	return walk_texture != null or actions_texture != null or death_texture != null
+
+func has_detail_textures() -> bool:
+	return detail_torso_texture != null and detail_walk_texture != null and detail_actions_texture != null and detail_death_texture != null
+
+func get_detail_images() -> Dictionary:
+	if not has_detail_textures() or not is_valid():
+		return {}
+	return {"aim": remap_image(detail_torso_texture.get_image()), "walk": remap_image(detail_walk_texture.get_image()), "actions": remap_image(detail_actions_texture.get_image()), "death": remap_image(detail_death_texture.get_image())}

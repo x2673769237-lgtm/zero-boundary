@@ -183,8 +183,9 @@ func _test_rifle_shoulder() -> void:
 				# World/local float32 round trips near world (192,480) lose about 0.00007px.
 				check(shifted_origin.distance_to(Vector2(0, -17)) < 0.001, "rifle render origin remains at shoulder for angle %.2f transform %s recoil %.1f" % [angle, transformed, kick])
 				var grips: Dictionary = gun.get_grip_points()
-				var primary_shift: Vector2 = player.to_local(gun.to_global(grips.primary)) - player.to_local(gun.to_global(gun.config.primary_grip * gun.get_visual_scale() - Vector2(kick, 0)))
-				var support_shift: Vector2 = player.to_local(gun.to_global(grips.support)) - player.to_local(gun.to_global(gun.config.support_grip * gun.get_visual_scale() - Vector2(kick, 0)))
+				var model_scale := Vector2(1.0, -1.0 if angle == PI else 1.0) * float(gun.get_visual_scale())
+				var primary_shift: Vector2 = player.to_local(gun.to_global(grips.primary)) - player.to_local(gun.to_global(gun.config.primary_grip * model_scale - Vector2(kick, 0)))
+				var support_shift: Vector2 = player.to_local(gun.to_global(grips.support)) - player.to_local(gun.to_global(gun.config.support_grip * model_scale - Vector2(kick, 0)))
 				check(primary_shift.distance_to(Vector2(0, -9)) < 0.001 and support_shift.distance_to(Vector2(0, -9)) < 0.001, "both rifle hands share the actor-space lift and local recoil")
 				check(gun.position == Vector2(0, -8) and gun.transform == original_transform, "visual shoulder lift preserves weapon node transform")
 			if angle == 0.0 or angle == PI:

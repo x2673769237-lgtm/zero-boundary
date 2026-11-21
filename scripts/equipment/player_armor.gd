@@ -227,7 +227,9 @@ func _apply_visual(appearance: Resource, frames: SpriteFrames, aim: Image = null
 	sprite.sprite_frames = frames
 	sprite.animation = clip
 	sprite.set_frame_and_progress(frame,progress)
-	if not pose.set_armor_appearance(appearance, aim, arms, lower):
+	# Mixed slots retain their existing 48px composition and detail shader. A full
+	# native set can only be shown when all visible parts come from that set.
+	if not pose.set_armor_appearance(appearance, aim, arms, lower, aim == null and arms == null and lower == null):
 		sprite.sprite_frames = previous_frames
 		sprite.animation = clip
 		sprite.set_frame_and_progress(frame,progress)

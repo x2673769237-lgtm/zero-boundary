@@ -28,6 +28,13 @@ var _arm_appearance: Resource
 var _gun_lower_frames: SpriteFrames
 var _armor_revision := 0
 var _display_scale := 1.0
+var _detail_sources: Dictionary = {}
+var _detail_image: Image
+var _detail_texture: ImageTexture
+var _detail_key := ""
+var _native_material_active := false
+var _fallback_material: Material
+const DETAIL_SCALE := 3
 
 func configure(owner_actor: CharacterBody2D, player_animation: Node2D, equipped: Node2D) -> bool:
 	actor = owner_actor
@@ -87,9 +94,33 @@ func get_display_scale() -> float:
 
 func set_display_scale(value: float) -> void:
 	_display_scale = value
-	if is_instance_valid(body):
-		body.scale = Vector2.ONE * value
+	_sync_display_surface()
 	update_pose()
+
+func get_display_raster_scale() -> int:
+	return DETAIL_SCALE if not _detail_sources.is_empty() else 1
+
+func get_detail_image() -> Image:
+	return _detail_image if not _detail_sources.is_empty() and is_instance_valid(body) and body.visible else null
+
+func _sync_display_surface() -> void:
+	if not is_instance_valid(body):
+		return
+	var native := not _detail_sources.is_empty()
+	if native:
+		if not _native_material_active:
+			_fallback_material = body.material
+			_native_material_active = true
+		body.material = null
+		body.texture = _detail_texture
+	else:
+		if _native_material_active:
+			body.material = _fallback_material
+			_native_material_active = false
+		body.texture = _texture
+	var density := get_display_raster_scale()
+	body.offset = OFFSET * density
+	body.scale = Vector2.ONE * _display_scale / density
 
 func get_composed_image() -> Image:
 	return _image if _holding else null
@@ -97,12 +128,22 @@ func get_composed_image() -> Image:
 func get_composition_key() -> String:
 	return _key if _holding else ""
 
-func set_armor_appearance(appearance: Resource, aim_override: Image = null, arms_override: Resource = null, lower_frames: SpriteFrames = null) -> bool:
+func set_armor_appearance(appearance: Resource, aim_override: Image = null, arms_override: Resource = null, lower_frames: SpriteFrames = null, use_detail: bool = true) -> bool:
 	if not is_instance_valid(body) or not is_instance_valid(hand_overlay) or appearance == null or not appearance.has_method("is_valid") or not appearance.is_valid():
 		return false
 	var torso: Image = aim_override if aim_override != null else appearance.get_torso_image()
 	if torso == null or torso.get_size() != Vector2i(192,48):
 		return false
+	var detail_sources: Dictionary = appearance.get_detail_images() if use_detail and appearance.has_method("get_detail_images") else {}
+	for source: Image in detail_sources.values():
+		if source == null:
+			return false
+	_detail_sources = detail_sources
+	_detail_key = ""
+	if not _detail_sources.is_empty() and _detail_image == null:
+		_detail_image = Image.create(48 * DETAIL_SCALE,48 * DETAIL_SCALE,false,Image.FORMAT_RGBA8)
+		_detail_texture = ImageTexture.create_from_image(_detail_image)
+	_sync_display_surface()
 	_arm_appearance = arms_override if arms_override != null else appearance
 	_gun_lower_frames = lower_frames
 	_armor_revision += 1
@@ -166,6 +207,31 @@ func _frame_image(frame: AtlasTexture = null) -> Image:
 		_sources[id] = source
 	return (_sources[id] as Image).get_region(Rect2i(frame.region))
 
+func _detail_frame(frame: AtlasTexture) -> Image:
+	if _detail_sources.is_empty() or frame == null or frame.atlas == null:
+		return null
+	var atlas_key := "death"
+	match Vector2i(frame.atlas.get_size()):
+		Vector2i(192,192): atlas_key = "walk"
+		Vector2i(288,192): atlas_key = "actions"
+	var region := Rect2i(Vector2i(frame.region.position) * DETAIL_SCALE,Vector2i(frame.region.size) * DETAIL_SCALE)
+	return (_detail_sources[atlas_key] as Image).get_region(region)
+
+func _upload_composite() -> void:
+	_texture.update(_image)
+	if not _detail_sources.is_empty():
+		_detail_texture.update(_detail_image)
+
+func _show_detail_death() -> void:
+	var frame: AtlasTexture = animation.sprite.sprite_frames.get_frame_texture(animation.sprite.animation,animation.sprite.frame)
+	var key := "death:%s:%s" % [frame.region,_armor_revision]
+	if key != _detail_key:
+		_detail_key = key
+		_detail_image.copy_from(_detail_frame(frame))
+		_detail_texture.update(_detail_image)
+	body.visible = true
+	animation.sprite.self_modulate.a = 0
+
 func _original_item_sample() -> Dictionary:
 	var sprite: AnimatedSprite2D = animation.sprite
 	if animation.get_state() in ["hit", "dash"]:
@@ -206,12 +272,18 @@ func _update_original_item_pose() -> void:
 	if next_key != _key:
 		_key = next_key
 		_image.copy_from(original)
-		_texture.update(_image)
+		if not _detail_sources.is_empty():
+			_detail_image.copy_from(_detail_frame(sample.frame))
+		_upload_composite()
 	animation.sprite.self_modulate.a = 0
 	hand_overlay.visible = false
 	hand_overlay.queue_redraw()
 
 func update_pose() -> void:
+	if is_instance_valid(weapon):
+		var direction := Vector2.RIGHT.rotated(weapon.rotation)
+		_upper_face = ("east" if direction.x >= 0 else "west") if absf(direction.x) > absf(direction.y) else ("south" if direction.y >= 0 else "north")
+		weapon.show_behind_parent = _upper_face == "north"
 	if _torso == null or not is_instance_valid(animation) or not is_instance_valid(weapon):
 		_restore_sprite()
 		return
@@ -220,12 +292,13 @@ func update_pose() -> void:
 	hand_overlay.visible = _holding
 	if not _holding:
 		_restore_sprite()
+		if not _detail_sources.is_empty():
+			_show_detail_death()
 		return
 	if weapon.get_grip_profile() == "one_handed":
 		_update_original_item_pose()
 		return
 	var heading := Vector2.RIGHT.rotated(weapon.rotation)
-	_upper_face = ("east" if heading.x >= 0 else "west") if absf(heading.x) > absf(heading.y) else ("south" if heading.y >= 0 else "north")
 	var profile: String = weapon.get_grip_profile()
 	var grips: Dictionary = weapon.get_grip_points()
 	var primary: Vector2 = actor.to_local(weapon.to_global(grips.primary)) / _display_scale
@@ -235,9 +308,16 @@ func update_pose() -> void:
 	var leg_texture: AtlasTexture = animation.get_locomotion_texture(_gun_lower_frames)
 	var bob := 1 if moving and leg_frame % 2 == 1 else 0
 	var upper_shift := Vector2i((-heading * clampf(float(weapon.recoil) * 0.3, 0.0, 1.0)).round()) + Vector2i(0, bob)
-	var shoulder_span := 4.0 if _upper_face in ["west", "east"] else 7.0
-	var dominant := Vector2(-shoulder_span if _upper_face == "west" else shoulder_span, -17) + Vector2(upper_shift)
-	var other := Vector2(shoulder_span if _upper_face == "west" else -shoulder_span, -17) + Vector2(upper_shift)
+	# Place the sleeves under the actual equipped shoulder plates. In profile
+	# the near sleeve starts behind the grip and the far sleeve reaches ahead.
+	var side_view := _upper_face in ["west", "east"]
+	var row := FACES.find(_upper_face) * 2
+	var shoulders := get_shoulder_regions()
+	var near_index := 1 if _upper_face in ["west", "north"] else 0
+	var near_plate: Rect2i = shoulders[row + near_index]
+	var far_plate: Rect2i = shoulders[row + 1 - near_index]
+	var dominant := Vector2(near_plate.get_center() + upper_shift) + OFFSET
+	var other := Vector2(far_plate.get_center() + upper_shift) + OFFSET
 	if weapon.state.reloading:
 		var progress := clampf(1.0 - float(weapon.state.reload_remaining) / maxf(0.00001, weapon.state.reload_total), 0.0, 1.0)
 		# Withdraw to the belt, visit magazine well, return to the exact support grip.
@@ -250,28 +330,48 @@ func update_pose() -> void:
 		else:
 			support = magazine.lerp(support, (progress - 0.7) / 0.3)
 	_hands = {"primary": primary, "support": support}
-	var elbow := dominant.lerp(primary, 0.55) + Vector2(0, 4 if profile == "rifle" else 1)
-	var support_elbow := other.lerp(support, 0.5) + Vector2(0, 4 if profile == "rifle" else 1)
+	var elbow := dominant.lerp(primary, 0.33)
+	var support_elbow := other.lerp(support, 0.36)
+	if side_view:
+		# Offset elbows vertically to expose the two forearms below the side of
+		# the gun even when the cursor is slightly above shoulder height.
+		elbow.y = maxf(dominant.y, elbow.y) + (5.5 if profile == "rifle" else 3.0)
+		support_elbow.y = maxf(other.y, support_elbow.y) + (4.0 if profile == "rifle" else 2.0)
+	else:
+		elbow += Vector2(signf(dominant.x) * 1.5, 3.5)
+		support_elbow += Vector2(signf(other.x) * 1.5, 3.0)
 	_arms = {"primary": {"shoulder": dominant, "elbow": elbow, "hand": primary}, "support": {"shoulder": other, "elbow": support_elbow, "hand": support}}
 	var next_key := "%s:%d:%s:%s:%s:%s:%s:%d:%s:%s:%s" % [animation.sprite.animation, animation.sprite.frame, _upper_face, profile, primary, support, support_elbow, bob, leg_texture.atlas.get_instance_id(), leg_texture.region, _armor_key()]
 	if next_key != _key:
 		_key = next_key
 		_image.fill(Color.TRANSPARENT)
+		if not _detail_sources.is_empty():
+			_detail_image.fill(Color.TRANSPARENT)
 		var legs := _frame_image(leg_texture)
 		if legs != null:
 			# Side gloves in the old atlas are deliberately excluded from the leg mask.
 			_image.blit_rect(legs, Rect2i(17, 28, 15, 6), Vector2i(17, 28))
 			_image.blit_rect(legs, Rect2i(0, 34, 48, 14), Vector2i(0, 34))
+			if not _detail_sources.is_empty():
+				var detail_legs := _detail_frame(leg_texture)
+				_detail_image.blit_rect(detail_legs, Rect2i(51,84,45,18),Vector2i(51,84))
+				_detail_image.blit_rect(detail_legs, Rect2i(0,102,144,42),Vector2i(0,102))
 		# Sleeves start beneath the chest/shoulder armor. Forearms reach forward
 		# over the vest, while back-facing arms are naturally hidden by the torso.
 		_draw_upper_arms()
+		if side_view or _upper_face == "north":
+			_draw_forearm(_arms.support)
 		if _upper_face == "north":
-			_draw_forearms()
+			_draw_forearm(_arms.primary)
 		_image.blend_rect(_torso, Rect2i(FACES.find(_upper_face) * 48, 0, 48, 48), upper_shift)
+		if not _detail_sources.is_empty():
+			_detail_image.blend_rect(_detail_sources.aim,Rect2i(FACES.find(_upper_face)*144,0,144,144),upper_shift*DETAIL_SCALE)
 		if _upper_face != "north":
-			_draw_forearms()
+			_draw_forearm(_arms.primary)
+		if _upper_face == "south":
+			_draw_forearm(_arms.support)
 		_draw_shoulder_plates(upper_shift)
-		_texture.update(_image)
+		_upload_composite()
 	animation.sprite.self_modulate.a = 0
 	hand_overlay.queue_redraw()
 
@@ -281,14 +381,12 @@ func _draw_upper_arms() -> void:
 		_tapered_segment(arm.shoulder, arm.elbow, 2, 1, get_material_color("sleeve_light"))
 		_dot(arm.elbow, 1, get_material_color("joint_color"))
 
-func _draw_forearms() -> void:
-	for arm: Dictionary in _arms.values():
-		_tapered_segment(arm.elbow, arm.hand, 1, 1, get_material_color("sleeve_shadow"))
-		# A short cuff separates sleeve from the existing small glove.
-		var cuff: Vector2 = arm.hand.lerp(arm.elbow, 0.22)
-		_dot(cuff, 1, get_material_color("joint_color"))
-		_dot(arm.hand, 1, get_material_color("sleeve_outline"))
-		_dot(arm.hand, 0, get_material_color("glove_color"))
+func _draw_forearm(arm: Dictionary) -> void:
+	_tapered_segment(arm.elbow, arm.hand, 1, 1, get_material_color("sleeve_shadow"))
+	var cuff: Vector2 = arm.hand.lerp(arm.elbow, 0.22)
+	_dot(cuff, 1, get_material_color("joint_color"))
+	_dot(arm.hand, 1, get_material_color("sleeve_outline"))
+	_dot(arm.hand, 0, get_material_color("glove_color"))
 
 func _tapered_segment(a: Vector2, b: Vector2, start_radius: int, end_radius: int, fabric: Color) -> void:
 	var count := maxi(1, ceili(a.distance_to(b) * 2))
@@ -307,6 +405,8 @@ func _draw_shoulder_plates(shift: Vector2i) -> void:
 		var region: Rect2i = regions[row*2+side]
 		# Reuse current armor's authored pixels, not a hard-coded shoulder blob.
 		_image.blend_rect(_torso, Rect2i(region.position+Vector2i(row*48,0),region.size), region.position+shift)
+		if not _detail_sources.is_empty():
+			_detail_image.blend_rect(_detail_sources.aim,Rect2i((region.position+Vector2i(row*48,0))*DETAIL_SCALE,region.size*DETAIL_SCALE),(region.position+shift)*DETAIL_SCALE)
 
 func _dot(point: Vector2, radius: int, color: Color) -> void:
 	var center := Vector2i((point - OFFSET).round())
@@ -314,6 +414,8 @@ func _dot(point: Vector2, radius: int, color: Color) -> void:
 		for x in range(center.x - radius, center.x + radius + 1):
 			if x >= 0 and x < 48 and y >= 0 and y < 48:
 				_image.set_pixel(x, y, color)
+				if not _detail_sources.is_empty():
+					_detail_image.fill_rect(Rect2i(x*DETAIL_SCALE,y*DETAIL_SCALE,DETAIL_SCALE,DETAIL_SCALE),color)
 
 func _restore_sprite() -> void:
 	_holding = false

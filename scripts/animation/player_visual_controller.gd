@@ -81,7 +81,6 @@ func _process(delta: float) -> void:
 	var motion: Vector2 = actor.get_real_velocity() if actor.is_physics_processing() and alive else Vector2.ZERO
 	animation.set_motion(motion)
 	animation.advance(delta)
-	_weapon.show_behind_parent = sin(_weapon.rotation) < -0.01
 	if not alive:
 		_on_death()
 		return

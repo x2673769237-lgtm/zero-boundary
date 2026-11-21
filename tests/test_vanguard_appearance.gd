@@ -89,7 +89,7 @@ func exercise(game: Node, actor: CharacterBody2D, visual: Node, equipment: Node)
 		return
 	check(sprite.animation == &"walk_east" and sprite.frame == 1 and sprite.frame_progress == previous_progress and animation.get_locomotion_phase() == previous_phase, "tryout preserves movement phase and frame")
 	check(pose.get_hand_positions() == previous_hands and pose.get_composed_image().get_data() != previous_image, "new drawing preserves current sockets")
-	check(pose.body.material == detail_material and detail_material != null and visual.get_display_scale() == 1.25 and gun.get_visual_body_scale() == 1.25, "tryout keeps detail renderer and scale")
+	check(detail_material != null and pose.body.material == null and pose.get_display_raster_scale() == 3 and visual.get_display_scale() == 1.25 and gun.get_visual_body_scale() == 1.25, "tryout selects native detail at the existing body and weapon scale")
 	game.hud._process(0)
 	var label: Label = game.hud.find_child("ArmorText", true, false)
 	check(label.text.contains("锋卫试装") and label.text.contains("5 还原"), "HUD identifies tryout and restore key")

@@ -7,6 +7,8 @@ extends Resource
 @export var uses_energy: bool = false
 @export_enum("rifle", "pistol", "one_handed") var grip_profile: String = "rifle"
 @export var weapon_texture: Texture2D
+## Optional three-times detail art in the same model coordinate system.
+@export var detail_texture: Texture2D
 ## Pixel region on the weapon texture reserved for the energy indicator.
 @export var energy_glow_region: Rect2i
 ## Transparent keeps the original indicator pixels in the ready state.

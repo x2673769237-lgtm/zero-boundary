@@ -5,6 +5,7 @@ signal equipped_changed(id: String, profile: String)
 
 const ENERGY_CHARGING_COLOR := Color("ffad65")
 const ENERGY_EMPTY_COLOR := Color("ff6a65")
+const DETAIL_TEXTURE_FACTOR := 3
 
 var _config_explicit: bool = false
 @export var config: Resource = preload("res://scripts/combat/weapon_config.gd").new():
@@ -27,6 +28,8 @@ var _switch_remaining: float = 0.0
 var _terminal: bool = false
 var _aim_target: Vector2
 var _has_aim_target: bool = false
+var _aimed_rotation := 0.0
+var _aimed_mirror_y := 1.0
 var _held_item_anchor := Vector2.ZERO
 var _has_held_item_anchor := false
 var _visual_body_scale := 1.0
@@ -95,10 +98,12 @@ func aim_at(target: Vector2) -> void:
 		var barrel_base := (position + Vector2(0, -9)) * _visual_body_scale
 		var heading: Vector2 = wielder.to_local(target) - barrel_base
 		if heading.length_squared() > 1.0:
+			_aimed_mirror_y = -1.0 if heading.x < 0.0 else 1.0
 			# Nonzero model-space muzzle height needs a small analytic correction;
 			# recoil/forward pistol placement only translate along the barrel axis.
-			var muzzle_height: float = config.muzzle_offset.y * get_visual_scale() * scale.y * _visual_body_scale
+			var muzzle_height: float = config.muzzle_offset.y * get_visual_scale() * scale.y * _visual_body_scale * _aimed_mirror_y
 			rotation = heading.angle() - asin(clampf(muzzle_height / heading.length(), -1.0, 1.0))
+			_aimed_rotation = rotation
 			queue_redraw()
 		return
 	var aim_origin: Vector2 = wielder.global_position if is_instance_valid(wielder) else global_position
@@ -250,6 +255,15 @@ func get_grip_points() -> Dictionary:
 	var drawn: Transform2D = get_draw_transform()
 	return {"primary": drawn * config.primary_grip, "support": drawn * config.support_grip}
 
+func get_artwork_mirror_y() -> float:
+	if not _is_player_weapon() or config.equipment_kind != "firearm":
+		return 1.0
+	# Near a vertical cursor, the muzzle-height correction can put the barrel
+	# across the facing boundary. Keep the cursor's chosen side for that solve.
+	if _has_aim_target and absf(angle_difference(rotation, _aimed_rotation)) < 0.00001:
+		return _aimed_mirror_y
+	return -1.0 if cos(rotation) < -0.00001 else 1.0
+
 func get_draw_transform() -> Transform2D:
 	var drawn: Transform2D
 	if config.equipment_kind == "held_prop" and _is_player_weapon() and _has_held_item_anchor:
@@ -258,7 +272,8 @@ func get_draw_transform() -> Transform2D:
 		var item_in_actor := Transform2D(0.0, _held_item_anchor - config.primary_grip)
 		drawn = global_transform.affine_inverse() * wielder.global_transform * item_in_actor
 	else:
-		drawn = Transform2D(0.0, Vector2.ONE * get_visual_scale(), 0.0, get_visual_offset() - Vector2(recoil, 0))
+		var artwork_scale := Vector2(1.0, get_artwork_mirror_y()) * get_visual_scale()
+		drawn = Transform2D(0.0, artwork_scale, 0.0, get_visual_offset() - Vector2(recoil, 0))
 	if _visual_body_scale == 1.0 or not _is_player_weapon():
 		return drawn
 	# Uniform scale around the actor's feet, expressed in weapon-local space.
@@ -269,12 +284,23 @@ func get_draw_transform() -> Transform2D:
 func get_muzzle_global_position() -> Vector2:
 	return to_global(get_draw_transform() * config.muzzle_offset)
 
-## Texture used by the draw call, with only the authored energy region recolored.
+## The original-resolution artwork and its energy state.
 func get_draw_texture() -> Texture2D:
-	var source: Texture2D = config.weapon_texture
+	return _get_energy_texture(config.weapon_texture, 1)
+
+## The authored display pixels. The original model dimensions still set the draw size.
+func get_display_texture() -> Texture2D:
+	var original: Texture2D = config.weapon_texture
+	var detail: Texture2D = config.detail_texture
+	if original != null and detail != null and detail.get_size() == original.get_size() * DETAIL_TEXTURE_FACTOR:
+		return _get_energy_texture(detail, DETAIL_TEXTURE_FACTOR)
+	return get_draw_texture()
+
+func _get_energy_texture(source: Texture2D, pixel_factor: int) -> Texture2D:
 	if source == null or state == null or not _is_player_weapon() or not config.uses_energy:
 		return source
-	var region: Rect2i = config.energy_glow_region
+	var logical_region: Rect2i = config.energy_glow_region
+	var region := Rect2i(logical_region.position * pixel_factor, logical_region.size * pixel_factor)
 	if not region.has_area():
 		return source
 	var status: String = state.get_energy_status()
@@ -286,7 +312,7 @@ func get_draw_texture() -> Texture2D:
 		_: return source
 	if tint.a == 0.0:
 		return source
-	var cache_key := "%s:%s" % [_weapon_id, status]
+	var cache_key := "%s:%d:%s" % [_weapon_id, pixel_factor, status]
 	var cached: Dictionary = _energy_glow_cache.get(cache_key, {})
 	if cached.get("source") == source and cached.get("region") == region and cached.get("tint") == tint:
 		return cached.texture
@@ -336,9 +362,9 @@ func _draw() -> void:
 		return
 	# 仅移动武器绘制，不移动节点、准星、玩家或Camera2D。
 	draw_set_transform_matrix(get_draw_transform())
-	var texture := get_draw_texture()
+	var texture := get_display_texture()
 	if texture != null:
-		draw_texture(texture, -config.texture_pivot)
+		draw_texture_rect(texture, Rect2(-config.texture_pivot, config.weapon_texture.get_size()), false)
 	elif _weapon_id == "ar08":
 		_draw_rifle()
 	if flash > 0.0:

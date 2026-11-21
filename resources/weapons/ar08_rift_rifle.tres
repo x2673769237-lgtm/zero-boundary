@@ -1,7 +1,8 @@
-[gd_resource type="Resource" load_steps=3 format=3]
+[gd_resource type="Resource" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/combat/weapon_config.gd" id="1_config"]
 [ext_resource type="Texture2D" path="res://art/weapons/ar08-rift-rifle.png" id="2_texture"]
+[ext_resource type="Texture2D" path="res://art/weapons/detail/ar08.png" id="3_detail"]
 
 [resource]
 script = ExtResource("1_config")
@@ -12,6 +13,7 @@ equipment_kind = "firearm"
 can_fire = true
 grip_profile = "rifle"
 weapon_texture = ExtResource("2_texture")
+detail_texture = ExtResource("3_detail")
 energy_glow_region = Rect2i(16, 6, 3, 2)
 visual_scale = 1.0
 texture_pivot = Vector2(8, 7)

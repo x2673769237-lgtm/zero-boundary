@@ -1,10 +1,14 @@
-[gd_resource type="Resource" load_steps=6 format=3]
+[gd_resource type="Resource" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/equipment/armor_appearance.gd" id="1"]
 [ext_resource type="Texture2D" path="res://art/protagonist/vanguard/aim.png" id="aim"]
 [ext_resource type="Texture2D" path="res://art/protagonist/vanguard/walk.png" id="walk"]
 [ext_resource type="Texture2D" path="res://art/protagonist/vanguard/actions.png" id="actions"]
 [ext_resource type="Texture2D" path="res://art/protagonist/vanguard/death.png" id="death"]
+[ext_resource type="Texture2D" path="res://art/protagonist/vanguard/detail/aim.png" id="hd_aim"]
+[ext_resource type="Texture2D" path="res://art/protagonist/vanguard/detail/walk.png" id="hd_walk"]
+[ext_resource type="Texture2D" path="res://art/protagonist/vanguard/detail/actions.png" id="hd_actions"]
+[ext_resource type="Texture2D" path="res://art/protagonist/vanguard/detail/death.png" id="hd_death"]
 
 [resource]
 script = ExtResource("1")
@@ -14,6 +18,10 @@ torso_texture = ExtResource("aim")
 walk_texture = ExtResource("walk")
 actions_texture = ExtResource("actions")
 death_texture = ExtResource("death")
+detail_torso_texture = ExtResource("hd_aim")
+detail_walk_texture = ExtResource("hd_walk")
+detail_actions_texture = ExtResource("hd_actions")
+detail_death_texture = ExtResource("hd_death")
 sleeve_outline = Color(0.048, 0.062, 0.09, 1)
 sleeve_shadow = Color(0.16, 0.19, 0.255, 1)
 sleeve_light = Color(0.32, 0.38, 0.47, 1)
