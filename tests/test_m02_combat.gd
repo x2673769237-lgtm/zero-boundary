@@ -172,9 +172,11 @@ func _test_held_fire() -> void:
 	game.player.weapon.state.ammo = 2
 	game.player.weapon.state.cooldown = 0.0
 	Input.action_press("shoot")
-	for i: int in range(30):
+	for i: int in range(60):
 		await physics_frame
+		if game.player.weapon.state.get_energy_status() == "charging":
+			break
 	Input.action_release("shoot")
-	check(game.player.weapon.state.ammo == 0 and game.player.weapon.state.reserve == 120, "实际持续射击在空弹时停止且不消耗备弹")
+	check(game.player.weapon.state.ammo == 0 and game.player.weapon.state.reserve == 120 and game.player.weapon.state.get_energy_status() == "charging" and not game.player.weapon.state.reloading, "实际持续射击耗空后自动充能，完成前不提前转移储能")
 	game.queue_free()
 	await process_frame

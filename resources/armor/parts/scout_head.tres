@@ -1,0 +1,17 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/equipment/armor_part.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/protagonist/parts/scout/head/walk.png" id="walk"]
+[ext_resource type="Texture2D" path="res://art/protagonist/parts/scout/head/actions.png" id="actions"]
+[ext_resource type="Texture2D" path="res://art/protagonist/parts/scout/head/death.png" id="death"]
+[ext_resource type="Texture2D" path="res://art/protagonist/parts/scout/head/aim.png" id="aim"]
+
+[resource]
+script = ExtResource("1")
+part_id = "scout_head"
+display_name = "巡行头盔"
+slot = "head"
+walk_texture = ExtResource("walk")
+actions_texture = ExtResource("actions")
+death_texture = ExtResource("death")
+aim_texture = ExtResource("aim")

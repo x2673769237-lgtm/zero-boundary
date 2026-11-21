@@ -40,6 +40,8 @@ func _new_game() -> Node2D:
 
 func _freeze_simulation(game: Node) -> void:
 	# Freeze external inputs and AI only; state changes below use production APIs.
+	# This legacy suite intentionally exercises manual-magazine HUD compatibility.
+	game.player.weapon.config.uses_energy = false
 	game.set_process(false)
 	game.player.set_physics_process(false)
 	game.hud.set_process(false)

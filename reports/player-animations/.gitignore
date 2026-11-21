@@ -1,0 +1,7 @@
+# Keep representative GPU captures in Git; full local capture sets remain on disk.
+/gpu/*
+!/gpu/overview.png
+!/gpu/north-walk.png
+!/gpu/south-walk.png
+!/gpu/north-reload.png
+!/gpu/south-death.png

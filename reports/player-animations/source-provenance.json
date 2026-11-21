@@ -1,0 +1,23 @@
+[
+  {
+    "Sheet": "walk",
+    "Width": 1254,
+    "Height": 1254,
+    "Sha256": "54A3F4E26E6A4FAB4E57CB1D26CA0F284B835034B27D39F7A64074F70ABE1CB2",
+    "FinalAtlas": "walk.png"
+  },
+  {
+    "Sheet": "actions",
+    "Width": 1536,
+    "Height": 1024,
+    "Sha256": "96CB0BC2383751FA3ADE0F3D3DC81BD57104F2A02F1777DD31B735B2EC736C34",
+    "FinalAtlas": "actions.png"
+  },
+  {
+    "Sheet": "death",
+    "Width": 2172,
+    "Height": 724,
+    "Sha256": "80B55B1CC9C6CCFE0509CAE5581A8B056C905C5836F1A4D3876BCBE8F8634C6C",
+    "FinalAtlas": "death.png"
+  }
+]

@@ -18,6 +18,8 @@ func _ready() -> void:
 	player = preload("res://scenes/player.tscn").instantiate()
 	player.position = arena.player_spawn
 	add_child(player)
+	if scene_file_path == "res://scenes/main.tscn":
+		add_child(preload("res://scripts/world/energy_supply.gd").new())
 	for cargo: Node2D in arena.cargo_visuals:
 		cargo.set_observer(player)
 	var outline: Node2D = preload("res://scripts/visual/occlusion_outline.gd").new()

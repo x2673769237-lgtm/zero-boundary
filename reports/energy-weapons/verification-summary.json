@@ -1,0 +1,218 @@
+{
+  "date": "2026-11-08",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "suites": [
+    {
+      "name": "tests-armor-equipment",
+      "checks": 159,
+      "failures": 0
+    },
+    {
+      "name": "tests-armored-pose",
+      "checks": 519,
+      "failures": 0
+    },
+    {
+      "name": "tests-core-integration",
+      "checks": 51,
+      "failures": 0
+    },
+    {
+      "name": "tests-depth",
+      "checks": 24,
+      "failures": 0
+    },
+    {
+      "name": "tests-enemy",
+      "checks": 28,
+      "failures": 0
+    },
+    {
+      "name": "tests-energy-weapons",
+      "checks": 28,
+      "failures": 0
+    },
+    {
+      "name": "tests-equipment-visuals",
+      "checks": 75,
+      "failures": 0
+    },
+    {
+      "name": "tests-future-primary",
+      "checks": 12,
+      "failures": 0
+    },
+    {
+      "name": "tests-hud",
+      "checks": 83,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-ai",
+      "checks": 30,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-audio",
+      "checks": 6,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-combat",
+      "checks": 30,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-hud",
+      "checks": 65,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-protection",
+      "checks": 45,
+      "failures": 0
+    },
+    {
+      "name": "tests-m03-lab",
+      "checks": 17,
+      "failures": 0
+    },
+    {
+      "name": "tests-m03-protocol",
+      "checks": 159,
+      "failures": 0
+    },
+    {
+      "name": "tests-m03-resource",
+      "checks": 1,
+      "failures": 0
+    },
+    {
+      "name": "tests-m03-review",
+      "checks": 50,
+      "failures": 0
+    },
+    {
+      "name": "tests-m04-art",
+      "checks": 185,
+      "failures": 0
+    },
+    {
+      "name": "tests-muzzle-ballistics",
+      "checks": 428,
+      "failures": 0
+    },
+    {
+      "name": "tests-original-item-pose",
+      "checks": 324,
+      "failures": 0
+    },
+    {
+      "name": "tests-player-animation-integration",
+      "checks": 63,
+      "failures": 0
+    },
+    {
+      "name": "tests-player-animation",
+      "checks": 255,
+      "failures": 0
+    },
+    {
+      "name": "tests-player-locomotion",
+      "checks": 83,
+      "failures": 0
+    },
+    {
+      "name": "tests-player-visual-protection",
+      "checks": 12,
+      "failures": 0
+    },
+    {
+      "name": "tests-singlehand-angles",
+      "checks": 15362,
+      "failures": 0
+    },
+    {
+      "name": "tests-weapon-grips",
+      "checks": 180,
+      "failures": 0
+    },
+    {
+      "name": "tests-weapon-inventory",
+      "checks": 116,
+      "failures": 0
+    }
+  ],
+  "assertions": 18390,
+  "failures": 0,
+  "errors": 0,
+  "warnings": 0,
+  "scene_smokes": 3,
+  "resource_audit": {
+    "sourceFiles": 72,
+    "scripts": 60,
+    "scenes": 6,
+    "references": 211,
+    "missing": []
+  },
+  "gpu": {
+    "checks": 24,
+    "failures": 0
+  },
+  "pack": {
+    "checks": 21,
+    "failures": 0
+  },
+  "standalone_gpu_frames": 180,
+  "build": {
+    "bytes": 112263680,
+    "sha256": "05F4FBA74D5F67C73418A4A157FE3C5B80B25B3E43EEC438D292D9D84DFE1E6A",
+    "path": "builds/energy-weapons-final/ZeroBoundary.exe"
+  },
+  "build_source_hashes": [
+    {
+      "path": "scenes/main.tscn",
+      "sha256": "97F8F16BC7B029F397A6F9BC52C60E4A5154F07315AC940B8A9BAC9B36B866BB"
+    },
+    {
+      "path": "scripts/game.gd",
+      "sha256": "BD4EA6F27CE531611123AEB8A55485366AF7F0821E16B5A5E85155D39985E7C1"
+    },
+    {
+      "path": "scripts/world/energy_supply.gd",
+      "sha256": "D0E1754428012DD3CECA015F10C91C0AA96D2342363EF6DB039AB119B99565C8"
+    },
+    {
+      "path": "scripts/combat/weapon_config.gd",
+      "sha256": "018C4E1607B9A0C1935134145C0D4EDE608D6C441A8F2FE3AE46B1153B36552F"
+    },
+    {
+      "path": "scripts/combat/weapon_state.gd",
+      "sha256": "7EA8E7EBC111F64234EDBC5A288064C35EDEC7339D6BC0ECF5A3BA8FCA6F6E2A"
+    },
+    {
+      "path": "scripts/combat/weapon.gd",
+      "sha256": "57C4BDCE3578CA52670E29E47A9120323A3B90687CCAA126D37A352660C7AEE6"
+    },
+    {
+      "path": "scripts/ui/hud.gd",
+      "sha256": "7144D3A999B9CC65F5EDF5F23149F1A9F443DC53A266B9D449423D5511D8AEC9"
+    },
+    {
+      "path": "resources/weapons/ar08_rift_rifle.tres",
+      "sha256": "8B4CEECA434C3059C5259D31975CF75EDE40E697B4043DEC2D8E8F1693F19C4C"
+    },
+    {
+      "path": "resources/weapons/k9_pulse_pistol.tres",
+      "sha256": "40F0D8744401E461FA0A89FD991A41AA4889F954100C8959919B9D6411BD2F5C"
+    },
+    {
+      "path": "art/weapons/ar08-rift-rifle.png",
+      "sha256": "D0D608BD011DEB946D263E34D65C091EB057DDB552532B660DA2FDD8E23F13FC"
+    },
+    {
+      "path": "art/weapons/k9-pulse-pistol.png",
+      "sha256": "E7F1EA19E7862B2C17FE1123DF3B87979FC5C0A6F2760FDDFFB7E67DB92D4AA6"
+    }
+  ]
+}

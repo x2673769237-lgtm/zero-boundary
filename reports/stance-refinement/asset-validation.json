@@ -1,0 +1,27 @@
+{
+  "path": "art/weapons/grenade-held.png",
+  "width": 64,
+  "height": 16,
+  "visible_box": [
+    7,
+    4,
+    7,
+    9
+  ],
+  "pivot": [
+    8,
+    8
+  ],
+  "primary_grip": [
+    2,
+    1
+  ],
+  "opaque_pixels": 51,
+  "partial_alpha_pixels": 0,
+  "sha256": "EACB5A9A512889E4FE2B63D5D475F704DC5093834E47D09BC41B109247B3DF9C",
+  "generation": "Built-in image_gen",
+  "source": "art/weapons/source/grenade-source.png",
+  "prompt": "art/weapons/source/grenade-prompt.txt",
+  "exporter": "tools/export-held-grenade.ps1",
+  "processing": "Crop, nearest-neighbor 7x9 mapping, fixed palette, binary alpha"
+}

@@ -1,0 +1,38 @@
+{
+  "path": "art/weapons/ar08-rift-rifle.png",
+  "canvas": [
+    64,
+    24
+  ],
+  "visible_box": [
+    4,
+    4,
+    24,
+    9
+  ],
+  "opaque_pixels": 105,
+  "partial_alpha_pixels": 0,
+  "pivot": [
+    8,
+    7
+  ],
+  "primary_grip": [
+    4,
+    3
+  ],
+  "support_grip": [
+    13,
+    1
+  ],
+  "muzzle": [
+    20,
+    0
+  ],
+  "runtime_scale": 1.0,
+  "sha256": "D0D608BD011DEB946D263E34D65C091EB057DDB552532B660DA2FDD8E23F13FC",
+  "tool": "Built-in image_gen",
+  "source": "art/weapons/source/ar08-rift-source.png",
+  "prompt": "art/weapons/source/ar08-rift-prompt.txt",
+  "exporter": "tools/export-rift-rifle.ps1",
+  "processing": "Alpha crop, nearest-neighbor native 24x9 mapping, palette quantization"
+}

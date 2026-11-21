@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-07",
+  "generation": "Built-in image_gen; original torso references the approved operator identity",
+  "prompts": "art/protagonist/holding/source/prompts.json",
+  "raw_sources": [
+    "art/protagonist/holding/source/torso-base.png",
+    "art/protagonist/holding/source/torso-east-source.png",
+    "art/weapons/source/k9-source.png"
+  ],
+  "mechanical_export": "tools/export-weapon-grip-assets.ps1; crop, nearest-neighbor alignment and palette quantization only",
+  "torso_order": [
+    "south",
+    "north",
+    "west",
+    "east"
+  ],
+  "assets": [
+    {
+      "path": "art/protagonist/holding/torso.png",
+      "width": 192,
+      "height": 48,
+      "cells": 4,
+      "transparent_pixels": 8091,
+      "opaque_pixels": 1125,
+      "partial_alpha_pixels": 0,
+      "sha256": "2ACF715B38E31F372ACF6C707D7820F831D7AF00D2D45F05FBAF29E6EDACCFDA"
+    },
+    {
+      "path": "art/weapons/k9-pulse-pistol.png",
+      "width": 64,
+      "height": 16,
+      "cells": 1,
+      "transparent_pixels": 910,
+      "opaque_pixels": 114,
+      "partial_alpha_pixels": 0,
+      "sha256": "E7F1EA19E7862B2C17FE1123DF3B87979FC5C0A6F2760FDDFFB7E67DB92D4AA6"
+    }
+  ]
+}

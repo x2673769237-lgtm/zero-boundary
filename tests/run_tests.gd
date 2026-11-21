@@ -233,9 +233,16 @@ func _test_player_physics() -> void:
 	Input.parse_input_event(key)
 	await physics_frame
 	await physics_frame
-	check(player.weapon.state.reloading, "逻辑R键事件触发真实换弹")
+	check(player.weapon.config.uses_energy and not player.weapon.state.reloading and player.weapon.state.ammo == 29 and player.weapon.state.get_energy_status() == "ready", "正式能量枪忽略R，不换弹或重置现有能量")
 	key.pressed = false
 	Input.parse_input_event(key)
+	player.set_physics_process(false)
+	player.weapon.tick(0.2)
+	player.weapon.state.ammo = 1
+	check(player.weapon.try_shoot() and player.weapon.state.ammo == 0 and player.weapon.state.get_energy_status() == "charging" and not player.weapon.state.reloading, "最后一发自动开始充能且不进入换弹")
+	var reserve_before: int = player.weapon.state.reserve
+	player.weapon.tick(player.weapon.state.charge_remaining)
+	check(player.weapon.state.ammo == 30 and player.weapon.state.reserve == reserve_before-30 and player.weapon.state.get_energy_status() == "ready", "自动充能完成后转移储能并恢复就绪")
 	game.queue_free()
 	await process_frame
 

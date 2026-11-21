@@ -1,0 +1,124 @@
+{
+  "date": "2026-11-07",
+  "checked_at": "2026-11-07T01:49:10.9630025+08:00",
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "renderer": "OpenGL 3.3 Compatibility / NVIDIA GeForce RTX 3080",
+  "gpu_capture": {
+    "checks": 146,
+    "failures": 0,
+    "full_frame_size": [
+      1280,
+      720
+    ],
+    "moving_reload_samples": 6,
+    "camera_zoom": [
+      1,
+      1
+    ],
+    "warnings": 0,
+    "world_bodies": 11,
+    "errors": 0,
+    "actual_velocity_x_about": 170,
+    "enemies": 6,
+    "screenshots": 20,
+    "independent_boot_images_minimum": 3,
+    "grip_comparison": "gpu/grip-comparison.png",
+    "moving_reload_comparison": "gpu/moving-reload-comparison.png",
+    "scene": "res://scenes/main.tscn"
+  },
+  "embedded_pack": {
+    "warnings": 0,
+    "exit": 0,
+    "errors": 0,
+    "launch_directory": "builds/stance-refinement-final",
+    "entry": "Editor --main-pack exported EXE with external capture script; actual packed main",
+    "checks": 97,
+    "failures": 0
+  },
+  "standalone_exe": {
+    "quit_after_frames": 180,
+    "errors": 0,
+    "warnings": 0,
+    "exit": 0,
+    "gpu": true
+  },
+  "build": {
+    "import_exit": 0,
+    "export_exit": 0,
+    "path": "builds/stance-refinement-final/ZeroBoundary.exe",
+    "sha256": "C6481A6A8BC93210B659385CA93CC4951E60C537E85FF2D3573A195EAB7296E4",
+    "bytes": 112230080
+  },
+  "verified_source_files": [
+    {
+      "path": "scripts/animation/player_animation.gd",
+      "sha256": "6727A6970BF5FFCB2E8704196E235D22494C2DFF096220AA072014B23D0AE52A",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/animation/player_hold_pose.gd",
+      "sha256": "ADF341B5078D5BF1548D972A4C8487135EBA61ACF3992518D8395193AFD3CF6F",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/animation/weapon_hand_overlay.gd",
+      "sha256": "AD6F5EB977C302DF2ABEC8C9BEA613BCF9A30D02F407B054A6421A03C8C4037F",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/animation/player_visual_controller.gd",
+      "sha256": "B9491ABF2525921B4D8BD5C66DFA10325405A1868F71DAE3C355001C0F099194",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/animation/player_frame_outline.gd",
+      "sha256": "48A16DD946F916AEC0429F4C2457C78D94B66383B94716F79CB67CA03A3F1911",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/combat/weapon.gd",
+      "sha256": "932C78A65DE47BE6FDD9F53288A69DAFCFF47CF655043DE171C070B0C4A5B03E",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/combat/weapon_config.gd",
+      "sha256": "371E58FEABBB0704C15038326E92C586FABAB93604453D4EFBDCE636921BDF2A",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/combat/weapon_state.gd",
+      "sha256": "574A4184FBFB1B419C07104FBC22829ECACEC26A98B069C59F3A6EADC6FBF322",
+      "matches_build_source": true
+    },
+    {
+      "path": "scripts/ui/hud.gd",
+      "sha256": "00E71C7F61387139D061BC2E1FC370BBBDC69A05C7F1F6C5DFCF012158464913",
+      "matches_build_source": true
+    },
+    {
+      "path": "resources/weapons/k9_pulse_pistol.tres",
+      "sha256": "1EAEA4966480851E2494A6F425B6880FA198FD19BE2A3EE64630F7012070008E",
+      "matches_build_source": true
+    },
+    {
+      "path": "resources/weapons/held_grenade.tres",
+      "sha256": "E4437AD61069D75AE8454D22B123616FEAF1C7625E9445000C77310E631F1675",
+      "matches_build_source": true
+    },
+    {
+      "path": "art/protagonist/holding/torso.png",
+      "sha256": "2ACF715B38E31F372ACF6C707D7820F831D7AF00D2D45F05FBAF29E6EDACCFDA",
+      "matches_build_source": true
+    },
+    {
+      "path": "art/weapons/k9-pulse-pistol.png",
+      "sha256": "E7F1EA19E7862B2C17FE1123DF3B87979FC5C0A6F2760FDDFFB7E67DB92D4AA6",
+      "matches_build_source": true
+    },
+    {
+      "path": "art/weapons/grenade-held.png",
+      "sha256": "EACB5A9A512889E4FE2B63D5D475F704DC5093834E47D09BC41B109247B3DF9C",
+      "matches_build_source": true
+    }
+  ]
+}

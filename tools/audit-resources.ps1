@@ -1,4 +1,4 @@
-param([string]$LogDirectory = 'reports')
+﻿param([string]$LogDirectory = 'reports')
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $sourceFiles = @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'scripts'),(Join-Path $projectRoot 'scenes'),(Join-Path $projectRoot 'tests'),(Join-Path $projectRoot 'resources') -Recurse -File | Where-Object Extension -in '.gd','.tscn','.tres')
@@ -6,7 +6,7 @@ $missing = @()
 $references = 0
 foreach ($source in $sourceFiles) {
     $content = Get-Content -LiteralPath $source.FullName -Raw
-    foreach ($match in [regex]::Matches($content, 'res://[^"''\s)]+')) {
+    foreach ($match in [regex]::Matches($content, 'res://[^"''\\\s)]+')) {
         $references++
         $relative = $match.Value.Substring(6).Replace('/', [IO.Path]::DirectorySeparatorChar)
         if (-not (Test-Path -LiteralPath (Join-Path $projectRoot $relative))) {

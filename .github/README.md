@@ -2,15 +2,36 @@
 
 Windows 单人 2.5D 像素俯视战术射击原型，使用 Godot 标准版与 GDScript。[本仓库](https://github.com/x2673769237-lgtm/zero-boundary)用于受邀朋友私下协作，主分支为 `main`。
 
-当前协作说明更新于 **2026-11-06**。根目录 `README.md` 保留为 M02 历史说明；当前工程入口、阶段边界和协作方法以本页及 [CONTRIBUTING.md](../CONTRIBUTING.md) 为准。
+当前协作说明更新于 **2026-11-21**。根目录 `README.md` 保留为 M02 历史说明。当前工程入口和协作方法见本页及 [CONTRIBUTING.md](../CONTRIBUTING.md)。
 
 ## 当前内容
 
 - **M03 协议基础系统**：主入口仍为 `scenes/main.tscn`；独立协议试验场支持获得、单槽装备和卸载“动能回收”。有效命中积累 3 层，下一次有效命中额外造成 10 点伤害。尚无正式战利品、背包、撤离成长或完整关卡。详见 [M03 交付记录](../reports/m03/DELIVERY.md)。
 - **M04.1 独立工程预览**：`scenes/art_preview.tscn` 展示七种箱体规格、排序与透明遮挡对照。它是程序绘制的工程样板，没有真实战斗运行态，也没有接入正式游戏美术。五类计划 PNG 仍为 `planned`。详见 [实施规格](../docs/M04-ART-IMPLEMENTATION.md)。
 - **主角静止身体设计母版**：已有透明背景设计 PNG，实际为 **1254×1254**；不是 48×48 游戏切片，未完成动画、锚点对齐或正式接入。详见 [母版验收记录](../art/protagonist/v1/验收记录.md)。
+- **正式玩家动画、原始动作持物与枪口弹道**：**1** 为直接使用生成PNG的AR-08「裂隙」未来步枪、**2** 为K-9双手手枪、**3** 为手雷单手持物。单手道具保留原始人物完整动画，只把当前物品放到原画手位，不重画双臂、不随鼠标重新摆臂。枪械继续从真实枪口发射。手雷暂不包含投掷/爆炸。当前位于 `codex/player-animations` 分支和 [PR #1](https://github.com/x2673769237-lgtm/zero-boundary/pull/1)，**尚未合并 main**。详见 [武器说明](../docs/WEAPON-GRIPS.md) 和 [本轮交付记录](../reports/armor-parts/DELIVERY.md)。
 
-![主角静止身体设计母版，尚非游戏切片](/art/protagonist/v1/player-idle-design-v1.png)
+- **分层手臂与装甲外观（2026-11-08）**：持枪保留肩甲，按 **4** 在巡行装甲与沙灰装甲之间切换。装备外观贯穿持枪、单手持物和倒地。详见 [装甲接入说明](../docs/ARMOR-APPEARANCES.md)。
+
+- **能量武器与补能（2026-11-08）**：两枪耗空后自动充能，蓝/橙/红分别表示就绪/充能中/耗尽，R不换弹。靠近出生点左上方的能源补给点按 **E**，可重复补满两把枪。
+
+- **四槽装甲部件**：头部、躯干、手臂和腿脚各有透明图集与独立装备接口。未来背包可按槽安装部件。详见 [部件模板与接入说明](../docs/ARMOR-PARTS.md)。
+
+- **细像素与可调体型**：角色采用二倍密度细节渲染。按 **- / +** 调整体型，按 **0** 恢复，枪械和道具一起缩放。见 [像素细节与体型说明](../docs/PLAYER-DETAIL.md)。
+
+- **锋卫试装**：生成的四向外观已做成正式动画图集。按 **5** 试装，再按 **5** 恢复之前的搭配。见 [试装说明](../docs/VANGUARD-TRIAL.md)。
+
+锋卫整套使用 144×144 动画帧，裂隙步枪和 K-9 手枪使用三倍密度贴图。左右转身时枪柄保持朝下，侧身略向上瞄准时双手与枪身依然可见。[操作说明](../docs/NATIVE-DETAIL.md)
+
+![朝左略向下瞄准时的步枪握姿对照](../reports/native-detail/gpu/scout-ar08-before-after.png)
+
+[查看裂隙主武器贴图与正式游戏](../reports/muzzle-rifle/gpu/primary-art-and-game.png)
+
+[查看旧手动武器移动换弹记录](../reports/muzzle-rifle/moving-reload.gif)
+
+[查看原四方向行走预览](../reports/player-animations/walk-preview.gif)
+
+[查看原主角静止设计母版](/art/protagonist/v1/player-idle-design-v1.png)
 
 M03 历史报告记录了 585 项断言通过；M04.1 历史证据见 [该阶段交付报告](../reports/m04.1/DELIVERY.md)。这些数字属于对应日期的历史运行，不能作为本次 clone 或你的设备已经验证通过的证明。
 
@@ -22,7 +43,7 @@ M03 历史报告记录了 585 项断言通过；M04.1 历史证据见 [该阶段
 
 ```powershell
 New-Item -ItemType Directory -Path 'C:\Dev' -Force | Out-Null
-git clone 'https://github.com/x2673769237-lgtm/zero-boundary.git' 'C:\Dev\zero-boundary'
+git clone --branch 'codex/player-animations' 'https://github.com/x2673769237-lgtm/zero-boundary.git' 'C:\Dev\zero-boundary'
 if ($LASTEXITCODE -ne 0) { throw '克隆失败，请检查仓库权限与 Git 认证。' }
 Set-Location -LiteralPath 'C:\Dev\zero-boundary'
 git branch --show-current
@@ -41,7 +62,9 @@ if (-not (Test-Path -LiteralPath $GodotPath -PathType Leaf)) { throw '请将 God
 & $GodotPath --editor --path .
 ```
 
-主游戏操作：WASD 移动、鼠标瞄准、左键射击、R 换弹、空格冲刺、Esc 暂停。协议试验与独立美术预览可分别运行：
+`Weapon` 管理两枪独立能量和切换；`Game` 接入能源补给点，原Player/Health控制与场景碰撞保持。
+
+主游戏操作：WASD移动、鼠标瞄准、左键射击、空格冲刺、Esc暂停；**1 / 2 / 3** 分别选择AR-08双手、K-9双手、手雷单手持物，**4**切换装甲外观。两枪耗空后自动充能，AR-08需1.4秒、K-9需1.1秒，R不换弹；切枪有0.12秒准备时间，收起的枪继续充能。靠近出生点左上方(128,432)的补给点按 **E** 可重复补满两枪。手雷仍为展示道具，不包含投掷/爆炸。协议试验与独立美术预览可分别运行：
 
 ```powershell
 # 在同一 PowerShell 中，关闭上一次运行窗口后分别执行。
@@ -66,19 +89,19 @@ $LogDirectory = Join-Path 'C:\Dev\zero-boundary\.tools\local-reports' "verify-$R
 & '.\tools\audit-resources.ps1' -LogDirectory $LogDirectory
 ```
 
-`verify.ps1` 执行导入、现有 13 套测试及场景启动检查，遇到引擎错误或警告会失败。请以本次控制台输出和新日志为准；它不等于视觉、音效或长时游玩验收。本次没有新增 CI。
+`verify.ps1` 执行导入、35 套测试及场景启动检查。覆盖高清资源、握姿、枪口、原始持物帧和换装。
 
 构建还需要 `export_presets.cfg` 指定的本地 **4.7.2** Windows 导出模板。下面第一条命令会下载固定版本编辑器与模板到 `.tools/`；若该位置已有匹配文件，可跳过准备步骤：
 
 ```powershell
 & '.\tools\provision-engine.ps1' -Version '4.7.2'
 $BuildGodotPath = 'C:\Dev\zero-boundary\.tools\godot\editor\Godot_v4.7.2-stable_win64_console.exe'
-$BuildLogDirectory = Join-Path 'C:\Dev\zero-boundary\.tools\local-reports' ('build-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
-& '.\tools\build-windows.ps1' -GodotPath $BuildGodotPath -OutputDirectory 'builds\local\windows' -LogDirectory $BuildLogDirectory
-& '.\builds\local\windows\ZeroBoundary.exe'
+$TemplateDirectory = 'C:\Dev\zero-boundary\.tools\godot\export_templates\4.7.2.stable'
+& '.\tools\build-native-detail.ps1' -GodotPath $BuildGodotPath -TemplateDirectory $TemplateDirectory -OutputDirectory 'builds\native-detail-final'
+& '.\builds\native-detail-final\ZeroBoundary.exe'
 ```
 
-输出为 `C:\Dev\zero-boundary\builds\local\windows\ZeroBoundary.exe`，内嵌 PCK，构建后可单独运行。`build-m03.ps1` 固定写入 `builds/M03/windows` 和 `reports/m03/export.log`，会覆盖同名本地历史日志，因此日常协作使用上面的通用构建命令。现有构建工具附带的根目录说明仍是历史内容。
+本地交付位于 `builds/native-detail-final/ZeroBoundary.exe`，游戏资源已内嵌。构建脚本会启动独立 EXE，并对内嵌资源验证高清贴图、左右握姿和枪口位置。[实机画面](../reports/native-detail/gpu/gameplay-left.png)
 
 ## 协作与许可
 

@@ -1,0 +1,222 @@
+{
+  "date": "2026-11-08",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "suites": [
+    {
+      "name": "tests-armor-equipment",
+      "checks": 160,
+      "failures": 0
+    },
+    {
+      "name": "tests-armor-parts",
+      "checks": 53,
+      "failures": 0
+    },
+    {
+      "name": "tests-armored-pose",
+      "checks": 777,
+      "failures": 0
+    },
+    {
+      "name": "tests-core-integration",
+      "checks": 51,
+      "failures": 0
+    },
+    {
+      "name": "tests-depth",
+      "checks": 24,
+      "failures": 0
+    },
+    {
+      "name": "tests-enemy",
+      "checks": 28,
+      "failures": 0
+    },
+    {
+      "name": "tests-energy-weapons",
+      "checks": 28,
+      "failures": 0
+    },
+    {
+      "name": "tests-equipment-visuals",
+      "checks": 75,
+      "failures": 0
+    },
+    {
+      "name": "tests-future-primary",
+      "checks": 12,
+      "failures": 0
+    },
+    {
+      "name": "tests-hud",
+      "checks": 83,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-ai",
+      "checks": 30,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-audio",
+      "checks": 6,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-combat",
+      "checks": 30,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-hud",
+      "checks": 65,
+      "failures": 0
+    },
+    {
+      "name": "tests-m02-protection",
+      "checks": 45,
+      "failures": 0
+    },
+    {
+      "name": "tests-m03-lab",
+      "checks": 17,
+      "failures": 0
+    },
+    {
+      "name": "tests-m03-protocol",
+      "checks": 159,
+      "failures": 0
+    },
+    {
+      "name": "tests-m03-resource",
+      "checks": 1,
+      "failures": 0
+    },
+    {
+      "name": "tests-m03-review",
+      "checks": 50,
+      "failures": 0
+    },
+    {
+      "name": "tests-m04-art",
+      "checks": 185,
+      "failures": 0
+    },
+    {
+      "name": "tests-muzzle-ballistics",
+      "checks": 428,
+      "failures": 0
+    },
+    {
+      "name": "tests-original-item-pose",
+      "checks": 324,
+      "failures": 0
+    },
+    {
+      "name": "tests-player-animation-integration",
+      "checks": 63,
+      "failures": 0
+    },
+    {
+      "name": "tests-player-animation",
+      "checks": 255,
+      "failures": 0
+    },
+    {
+      "name": "tests-player-locomotion",
+      "checks": 83,
+      "failures": 0
+    },
+    {
+      "name": "tests-player-visual-protection",
+      "checks": 12,
+      "failures": 0
+    },
+    {
+      "name": "tests-player-visual-scale",
+      "checks": 686,
+      "failures": 0
+    },
+    {
+      "name": "tests-singlehand-angles",
+      "checks": 15362,
+      "failures": 0
+    },
+    {
+      "name": "tests-vanguard-appearance",
+      "checks": 85,
+      "failures": 0
+    },
+    {
+      "name": "tests-weapon-grips",
+      "checks": 180,
+      "failures": 0
+    },
+    {
+      "name": "tests-weapon-inventory",
+      "checks": 116,
+      "failures": 0
+    }
+  ],
+  "assertions": 19473,
+  "failures": 0,
+  "errors": 0,
+  "warnings": 0,
+  "scene_smokes": 3,
+  "resource_audit": {
+    "sourceFiles": 83,
+    "scripts": 65,
+    "scenes": 6,
+    "references": 257,
+    "missing": []
+  },
+  "gpu": {
+    "checks": 442,
+    "capture_count": 11,
+    "failures": 0
+  },
+  "pack": {
+    "failures": 0,
+    "checks": 85
+  },
+  "standalone_gpu_frames": 180,
+  "build": {
+    "bytes": 113385624,
+    "sha256": "6EE189A2637D8FB95D56338177975F6F89561BBB8E68863581E4630D41095BFD",
+    "path": "builds/vanguard-final/ZeroBoundary.exe"
+  },
+  "build_source_hashes": [
+    {
+      "path": "scripts/equipment/player_armor.gd",
+      "sha256": "FB06B00A17AA6515958E4F012D71AC343B1EBBB291EA3AA679160014971BE373"
+    },
+    {
+      "path": "scripts/ui/hud.gd",
+      "sha256": "C2782FD507372D6B3CC26A8E79BC894EEBA3A30A7995AE2786DEF38BDBAA47FC"
+    },
+    {
+      "path": "resources/armor/vanguard_armor.tres",
+      "sha256": "6CA6ED962FFD423985750015B230CE9B1573FE2AA0DC142483379305E870556C"
+    },
+    {
+      "path": "art/protagonist/vanguard/aim.png",
+      "sha256": "C9402B0E6C7D3547C788B9A86DD51C9F3B94B449249D4D1647F8D620704BCBBD"
+    },
+    {
+      "path": "art/protagonist/vanguard/walk.png",
+      "sha256": "33BAC2C34481ACBE931894332728939E5103E612ED169A6969CA040CF6FB2D04"
+    },
+    {
+      "path": "art/protagonist/vanguard/actions.png",
+      "sha256": "27F1EE0373D26136B011C84D284B9A6EDEAB78CDF23683F8B4F92C1F052A2E84"
+    },
+    {
+      "path": "art/protagonist/vanguard/death.png",
+      "sha256": "1CE3715D0A615BAC442616026A46E71E334AB5AA26D08B205EBCB5A8F3A21871"
+    },
+    {
+      "path": "art/protagonist/vanguard/source/turntable.png",
+      "sha256": "C11DA3F1D99B15DDFC949C5CD26A9DFE816ABD82F0AF90B3B978D314BDD0A675"
+    }
+  ]
+}

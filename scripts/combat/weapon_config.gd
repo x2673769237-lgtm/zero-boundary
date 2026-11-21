@@ -1,5 +1,23 @@
 extends Resource
 ## 静态配置；运行时弹药与计时不写入此资源。
+@export var weapon_id: String = "ar08"
+@export var display_name: String = "AR-08 / 突击步枪"
+@export_enum("firearm", "held_prop") var equipment_kind: String = "firearm"
+@export var can_fire: bool = true
+@export var uses_energy: bool = false
+@export_enum("rifle", "pistol", "one_handed") var grip_profile: String = "rifle"
+@export var weapon_texture: Texture2D
+## Optional three-times detail art in the same model coordinate system.
+@export var detail_texture: Texture2D
+## Pixel region on the weapon texture reserved for the energy indicator.
+@export var energy_glow_region: Rect2i
+## Transparent keeps the original indicator pixels in the ready state.
+@export var energy_ready_color := Color.TRANSPARENT
+@export_range(0.1, 2.0, 0.05) var visual_scale: float = 0.65
+@export var texture_pivot: Vector2 = Vector2(8, 8)
+@export var primary_grip: Vector2 = Vector2(6, 3)
+@export var support_grip: Vector2 = Vector2(12, 0)
+@export var muzzle_offset: Vector2 = Vector2(30, 0)
 @export var magazine_size: int = 30
 @export var starting_reserve: int = 120
 @export var fire_rate: float = 8.0

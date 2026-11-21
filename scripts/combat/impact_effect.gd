@@ -8,14 +8,17 @@ var elapsed: float = 0.0
 var surface_normal: Vector2 = Vector2.LEFT
 var actor_hit: bool = false
 var audio: AudioStreamPlayer2D
+var draw_offset: Vector2 = DEPTH.HAND_OFFSET
 
-static func spawn(parent: Node, point: Vector2, normal: Vector2, hit_actor: bool, stream: AudioStream = null, volume_db: float = -18.0) -> Node2D:
+static func spawn(parent: Node, point: Vector2, normal: Vector2, hit_actor: bool, stream: AudioStream = null, volume_db: float = -18.0, render_offset: Vector2 = DEPTH.HAND_OFFSET) -> Node2D:
 	if not is_instance_valid(parent) or not parent.is_inside_tree() or parent.is_queued_for_deletion():
 		return null
 	if parent.get_tree().get_nodes_in_group("combat_feedback").size() >= MAX_EFFECTS:
 		return null
 	var effect: Node2D = load("res://scripts/combat/impact_effect.gd").new()
+	effect.top_level = true
 	effect.position = point
+	effect.draw_offset = render_offset
 	effect.surface_normal = normal.normalized() if not normal.is_zero_approx() else Vector2.LEFT
 	effect.actor_hit = hit_actor
 	parent.add_child(effect)
@@ -42,7 +45,7 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	draw_set_transform(DEPTH.HAND_OFFSET)
+	draw_set_transform(draw_offset)
 	var color: Color = Color("8ce9da") if actor_hit else Color("e7be7b")
 	var travel: float = minf(elapsed / VISUAL_DURATION, 1.0)
 	for i: int in range(4):

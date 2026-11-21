@@ -4,10 +4,12 @@ extends CanvasLayer
 const INK := Color("d8e7e9")
 const MUTED := Color("7d9aab")
 const CYAN := Color("56e6de")
+const ENERGY_BLUE := Color("62cfff")
 const ORANGE := Color("ffad65")
 const RED := Color("ff6a65")
 const PANEL := Color(0.025, 0.050, 0.070, 0.94)
 const EDGE := Color("304957")
+const CONTROLS := "WASD 移动 / 鼠标 瞄准 / 左键 射击 / SPACE 冲刺 / 1 步枪 / 2 手枪 / 3 手雷展示 / ESC 暂停"
 
 var _player: Node
 var _game: Node
@@ -18,6 +20,10 @@ var _health_status: Label
 var _ammo_text: Label
 var _reserve_text: Label
 var _weapon_status: Label
+var _weapon_label: Label
+var _armor_panel: Control
+var _armor_text: Label
+var _controls: Label
 var _reload_bar: ProgressBar
 var _magazine_bar: ProgressBar
 var _dash_text: Label
@@ -71,6 +77,8 @@ func _build_ui() -> void:
 	_label(brand, "OperationSerial", "ZB / 01    零界行动", Rect2(16, 8, 252, 16), 10, CYAN)
 	_label(brand, "OperationTitle", "禁区掠夺者", Rect2(15, 24, 260, 28), 23)
 	_label(brand, "OperationSubtitle", "ZB / COMBAT LINK   /   战术链路已接入", Rect2(16, 51, 252, 12), 9, MUTED)
+	_armor_panel = _panel(_root, "ArmorPanel", Rect2(16, 88, 226, 29))
+	_armor_text = _label(_armor_panel, "ArmorText", "4 / 装甲", Rect2(10, 5, 206, 19), 11, MUTED)
 
 	var sector := _panel(_root, "SectorPanel", Rect2(-196, 14, 180, 67), true)
 	_label(sector, "SectorLabel", "工业禁区  /  SECTOR 07", Rect2(12, 8, 156, 15), 10, MUTED)
@@ -102,7 +110,7 @@ func _build_ui() -> void:
 
 	var ammo := _panel(_root, "WeaponPanel", Rect2(-240, -119, 224, 86), true, true)
 	_accent(ammo, Vector2(221, 0), Vector2(3, 86), CYAN)
-	_label(ammo, "WeaponLabel", "AR-08 / 突击步枪", Rect2(13, 8, 198, 16), 10, MUTED)
+	_weapon_label = _label(ammo, "WeaponLabel", "AR-08 / 突击步枪", Rect2(13, 8, 198, 16), 10, MUTED)
 	_ammo_text = _label(ammo, "AmmoText", "30", Rect2(10, 24, 76, 43), 36)
 	_reserve_text = _label(ammo, "ReserveText", "/ 120", Rect2(78, 39, 68, 21), 16, MUTED)
 	_weapon_status = _label(ammo, "WeaponStatus", "全自动", Rect2(145, 42, 65, 16), 10, CYAN)
@@ -112,7 +120,7 @@ func _build_ui() -> void:
 	_reload_bar.visible = false
 
 	var footer := _panel(_root, "ControlStrip", Rect2(16, -26, -16, 20), false, true, true)
-	_label(footer, "Controls", "WASD 移动   /   鼠标 瞄准   /   左键 射击   /   R 换弹   /   SPACE 冲刺   /   ESC 暂停", Rect2(8, 2, 820, 16), 10, MUTED)
+	_controls = _label(footer, "Controls", CONTROLS, Rect2(8, 2, 820, 16), 10, MUTED)
 	var protocol := _label(footer, "Protocol", "P0 / LIVE", Rect2(-84, 2, 76, 16), 9, CYAN)
 	protocol.anchor_left = 1.0
 	protocol.anchor_right = 1.0
@@ -157,6 +165,12 @@ func _build_overlay() -> void:
 func _refresh() -> void:
 	if not is_instance_valid(_game) or not is_instance_valid(_player):
 		return
+	var equipment := _player.get_node_or_null("VisualController/ArmorEquipment")
+	_armor_panel.visible = equipment != null and equipment.has_method("get_display_name") and not equipment.get_display_name().is_empty()
+	if _armor_panel.visible:
+		_armor_text.text = "4 切换装甲 / " + equipment.get_display_name()
+		if equipment.has_vanguard_tryout():
+			_armor_text.text += " / 5 还原" if equipment.is_vanguard_tryout_active() else " / 5 试装"
 	var health: Node = _player.get("health")
 	var weapon: Node = _player.get("weapon")
 	if not is_instance_valid(health) or not is_instance_valid(weapon):
@@ -165,6 +179,10 @@ func _refresh() -> void:
 	var config: Object = weapon.get("config")
 	if state == null or config == null:
 		return
+	var display_name: Variant = config.get("display_name")
+	_weapon_label.text = display_name if display_name is String and not display_name.is_empty() else "AR-08 / 突击步枪"
+	if weapon.has_method("get_grip_profile") and weapon.get_grip_profile() == "one_handed":
+		_weapon_label.text += " · 单手"
 
 	var current := maxf(0.0, float(health.get("current")))
 	var maximum := maxf(1.0, float(health.get("max_health")))
@@ -179,12 +197,80 @@ func _refresh() -> void:
 	var ammo := maxi(0, int(state.get("ammo")))
 	var reserve := maxi(0, int(state.get("reserve")))
 	var capacity := maxi(1, int(config.get("magazine_size")))
-	var reloading := bool(state.get("reloading"))
-	var reload_remaining := maxf(0.0, float(state.get("reload_remaining")))
+	# Older HUD fixtures without this field continue to present normal firearms.
+	var can_fire_value: Variant = config.get("can_fire")
+	var can_fire: bool = can_fire_value if can_fire_value is bool else true
+	var uses_energy := bool(config.get("uses_energy"))
+	var action_hint := ""
+	if _game.has_node("EnergySupply"):
+		action_hint = " / E 能量补给"
+	elif can_fire and not uses_energy:
+		action_hint = " / R 换弹"
+	var visual := _player.get_node_or_null("VisualController")
+	var size_hint := ""
+	if is_instance_valid(visual) and visual.has_method("get_display_scale"):
+		size_hint = " / -/+ 体型 %d%%" % roundi(visual.get_display_scale() * 100.0)
+	_controls.text = CONTROLS + action_hint + size_hint
 	_ammo_text.text = "%02d" % ammo
 	_reserve_text.text = "/ %03d" % reserve
-	_ammo_text.add_theme_color_override("font_color", ORANGE if ammo <= 5 else INK)
 	_magazine_bar.value = float(ammo) / float(capacity) * 100.0
+	if not can_fire:
+		_ammo_text.text = "—"
+		_reserve_text.text = ""
+		_ammo_text.add_theme_color_override("font_color", MUTED)
+		_magazine_bar.visible = false
+		_reload_bar.visible = false
+		_weapon_status.text = "持物展示"
+		_weapon_status.add_theme_color_override("font_color", CYAN)
+	elif uses_energy:
+		_refresh_energy(state)
+	else:
+		_refresh_reload(state, config, ammo, reserve)
+
+	var cooldown := maxf(0.0, float(_player.get("dash_cooldown_remaining")))
+	_dash_text.text = "冷却 %.1fs" % cooldown if cooldown > 0.0 else "就绪  /  READY"
+	_dash_text.add_theme_color_override("font_color", MUTED if cooldown > 0.0 else CYAN)
+	# A full strip means ready. The numeric countdown is authoritative.
+	_dash_bar.value = 100.0 if cooldown <= 0.0 else 0.0
+	var remaining := maxi(0, int(_game.get("remaining")))
+	var elapsed := maxf(0.0, float(_game.get("elapsed")))
+	var clock := _format_time(elapsed)
+	_enemy_text.text = "%02d" % remaining
+	_time_text.text = clock
+	_objective_text.text = "剩余威胁\n维持机动，寻找掩体" if remaining > 0 else "目标已清除\n区域扫描完成"
+	_refresh_overlay(String(_game.get("status")), remaining, clock)
+
+
+func _refresh_energy(state: Object) -> void:
+	var status: String = state.get_energy_status()
+	var color := ENERGY_BLUE
+	var charging := status == "charging" and not bool(state.get("disabled"))
+	_magazine_bar.visible = not charging
+	_reload_bar.visible = charging
+	if bool(state.get("disabled")):
+		_weapon_status.text = "武器离线"
+		color = MUTED
+	elif charging:
+		var duration: float = maxf(0.01, float(state.get("charge_total")))
+		var remaining: float = maxf(0.0, float(state.get("charge_remaining")))
+		_reload_bar.value = clampf(1.0 - remaining / duration, 0.0, 1.0) * 100.0 if remaining > 0.0 else 0.0
+		_weapon_status.text = "补能 %.1fs" % remaining
+		color = ORANGE
+	elif status == "empty":
+		_weapon_status.text = "能量耗尽"
+		color = RED
+	else:
+		_weapon_status.text = "能量就绪"
+	(_magazine_bar.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = ENERGY_BLUE
+	_ammo_text.add_theme_color_override("font_color", color)
+	_weapon_status.add_theme_color_override("font_color", color)
+
+
+func _refresh_reload(state: Object, config: Object, ammo: int, reserve: int) -> void:
+	var reloading := bool(state.get("reloading"))
+	var reload_remaining := maxf(0.0, float(state.get("reload_remaining")))
+	_ammo_text.add_theme_color_override("font_color", ORANGE if ammo <= 5 else INK)
+	(_magazine_bar.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = CYAN
 	_magazine_bar.visible = not reloading
 	_reload_bar.visible = reloading
 	if reloading:
@@ -205,19 +291,6 @@ func _refresh() -> void:
 	else:
 		_weapon_status.text = "R 换弹" if ammo == 0 and reserve > 0 else ("弹药耗尽" if ammo == 0 else "全自动")
 	_weapon_status.add_theme_color_override("font_color", ORANGE if reloading or ammo <= 5 else CYAN)
-
-	var cooldown := maxf(0.0, float(_player.get("dash_cooldown_remaining")))
-	_dash_text.text = "冷却 %.1fs" % cooldown if cooldown > 0.0 else "就绪  /  READY"
-	_dash_text.add_theme_color_override("font_color", MUTED if cooldown > 0.0 else CYAN)
-	# A full strip means ready. The numeric countdown is authoritative.
-	_dash_bar.value = 100.0 if cooldown <= 0.0 else 0.0
-	var remaining := maxi(0, int(_game.get("remaining")))
-	var elapsed := maxf(0.0, float(_game.get("elapsed")))
-	var clock := _format_time(elapsed)
-	_enemy_text.text = "%02d" % remaining
-	_time_text.text = clock
-	_objective_text.text = "剩余威胁\n维持机动，寻找掩体" if remaining > 0 else "目标已清除\n区域扫描完成"
-	_refresh_overlay(String(_game.get("status")), remaining, clock)
 
 
 func _refresh_overlay(status: String, remaining: int, clock: String) -> void:
